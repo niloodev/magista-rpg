@@ -2,9 +2,11 @@ import { createStore } from "zustand/vanilla";
 
 import { createArenaSlice } from "@/modules/arena/store";
 import { createSessionSlice } from "@/modules/auth/store";
+import { createImagesSlice } from "@/modules/images/store";
 import { createLibrarySlice } from "@/modules/library/store";
 import { createMarkedSlice } from "@/modules/marked/store";
 import { createSheetSlice } from "@/modules/sheet/store";
+import { createShowcaseSlice } from "@/modules/showcase/store";
 import { createTableSlice } from "@/modules/table/store";
 
 import type { AppStore } from "./appSlice.types";
@@ -20,5 +22,7 @@ export function createAppStore() {
     ...createLibrarySlice(...args),
     ...createMarkedSlice(...args),
     ...createArenaSlice(...args),
+    ...createImagesSlice(...args),
+    ...createShowcaseSlice(...args),
   }));
 }

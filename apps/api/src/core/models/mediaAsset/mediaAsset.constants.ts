@@ -1,8 +1,14 @@
 /** Postgres unique violation (Prisma code). */
 export const UNIQUE_VIOLATION = "P2002";
 
+/** Lock key that serializes the order writes of the image library (uploads land at the top of a folder). */
+export const IMAGE_ORDER_LOCK = 7_340_201;
+
+/** Most places listed when an image in use cannot be deleted. */
+export const IMAGE_USAGES_LIMIT = 50;
+
 /**
- * Minutes an asset stays safe after an upload linked it: the link is written right after the upload returns,
- * so a release or sweep in that window must not delete it.
+ * Seconds an image stays undeletable after something linked it (a sheet, scene or token being pointed to it
+ * while the GM deletes it in the library would otherwise be left with a missing file).
  */
-export const LINK_GRACE_MINUTES = 10;
+export const LINK_GRACE_SECONDS = 15;

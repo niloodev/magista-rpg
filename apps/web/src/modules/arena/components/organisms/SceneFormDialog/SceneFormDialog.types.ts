@@ -1,6 +1,9 @@
+import type { ILibraryImage } from "@magista/shared";
+
 export interface ISceneFormValues {
   name: string;
-  file: File | null;
+  /** Map chosen in the image library. */
+  picked: ILibraryImage | null;
 }
 
 export interface SceneFormDialogProps {
@@ -12,7 +15,8 @@ export interface SceneFormDialogProps {
   /** Shows the map field (optional when creating, required when changing the map). */
   withMap: boolean;
   mapRequired?: boolean;
-  currentMapUrl?: string | null;
+  /** Path of the saved map ("/media/..."). */
+  currentMapPath?: string | null;
   onSubmit: (values: ISceneFormValues) => Promise<string | null>;
   onClose: () => void;
 }

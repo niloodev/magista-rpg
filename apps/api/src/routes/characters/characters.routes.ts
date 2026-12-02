@@ -15,6 +15,7 @@ import {
   syncCharacterAccess,
   refreshMarkedShare,
   syncMarkedCharacter,
+  broadcastImagesChanged,
 } from "@/realtime";
 
 import { sendResult, viewerOf, type AuthedResponse } from "@/routes/routes.utils";
@@ -124,6 +125,21 @@ characterRoutes.put("/:id/images/:kind", async (req, res: AuthedResponse) => {
   if (!changed) return;
   broadcastCharacterImages(changed.images);
   broadcastArenaRefresh();
+  broadcastImagesChanged();
+});
+
+characterRoutes.put("/:id/images/:kind/asset", async (req, res: AuthedResponse) => {
+  const result = await characterController.setImageFromAsset(
+    viewerOf(res),
+    req.params.id ?? "",
+    req.params.kind ?? "",
+    req.body,
+  );
+  const changed = sendResult(res, result, CHARACTER_ERROR_STATUS);
+  if (!changed) return;
+  broadcastCharacterImages(changed.images);
+  broadcastArenaRefresh();
+  broadcastImagesChanged();
 });
 
 characterRoutes.delete("/:id/images/:kind", async (req, res: AuthedResponse) => {
@@ -136,6 +152,7 @@ characterRoutes.delete("/:id/images/:kind", async (req, res: AuthedResponse) => 
   if (!changed) return;
   broadcastCharacterImages(changed.images);
   broadcastArenaRefresh();
+  broadcastImagesChanged();
 });
 
 characterRoutes.put("/:id/token", async (req, res: AuthedResponse) => {

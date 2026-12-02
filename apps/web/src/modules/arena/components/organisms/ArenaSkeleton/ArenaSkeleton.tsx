@@ -11,9 +11,11 @@ import {
   ARENA_TURN_TEXTS,
   SCENE_TEXTS,
 } from "@/modules/arena/arena.constants";
+import { ImageLibraryTreeSkeleton } from "@/modules/images/components/molecules";
+import { IMAGE_TEXTS } from "@/modules/images/images.constants";
 import { CharacterLibrarySkeleton } from "@/modules/library/components/organisms";
 import { RollFeed } from "@/modules/table/components/organisms";
-import { Icon, Skeleton, skeletonSample, Text } from "@/shared/components/atoms";
+import { Icon, Input, Skeleton, skeletonSample, Text } from "@/shared/components/atoms";
 import { ButtonSkeleton, SkeletonRegion, Tabs } from "@/shared/components/molecules";
 
 import {
@@ -29,7 +31,7 @@ import {
 } from "../../molecules";
 import { ArenaMobileNotice } from "../ArenaMobileNotice";
 import { ARENA_ROLLS_PANEL_CLASSES, ARENA_ROLLS_TAB_KEY } from "../ArenaRollsPanel";
-import { ARENA_SIDEBAR_CLASSES, ARENA_SIDEBAR_TABS } from "../ArenaSidebar";
+import { ARENA_GM_TABS, ARENA_SIDEBAR_CLASSES, ARENA_SIDEBAR_TABS } from "../ArenaSidebar";
 import { ARENA_BACK_LINK_CLASSES, ARENA_TOP_BAR_CLASSES } from "../ArenaTopBar";
 import {
   ARENA_SKELETON_ROLLS_PREFIX,
@@ -49,7 +51,9 @@ import { ignoreAction, ignoreTab } from "./ArenaSkeleton.utils";
 export function ArenaSkeleton({ gm = false }: ArenaSkeletonProps) {
   const { trayRows, noScene, nameLength, people, sidebarWidth, rollsWidth, tab, known } =
     useArenaSkeleton();
-  const tabs = gm ? ARENA_SIDEBAR_TABS : ARENA_SIDEBAR_TABS.filter((item) => item.key !== "scenes");
+  const tabs = gm
+    ? ARENA_SIDEBAR_TABS
+    : ARENA_SIDEBAR_TABS.filter((item) => !ARENA_GM_TABS.includes(item.key));
   const activeTab = gm ? tab : "characters";
   return (
     <>
@@ -198,7 +202,36 @@ export function ArenaSkeleton({ gm = false }: ArenaSkeletonProps) {
                 </div>
               </div>
               <div inert className="min-h-0 flex-1 overflow-hidden p-4">
-                {activeTab === "scenes" ? (
+                {activeTab === "images" ? (
+                  <div className="flex flex-col gap-4">
+                    <div className="flex gap-2">
+                      <ButtonSkeleton
+                        label={IMAGE_TEXTS.upload}
+                        variant="primary"
+                        size="sm"
+                        icon="upload"
+                        className="flex-1"
+                      />
+                      <ButtonSkeleton
+                        label={IMAGE_TEXTS.newFolder}
+                        size="sm"
+                        icon="folder-plus"
+                        className="flex-1"
+                      />
+                    </div>
+                    <p className="font-sans text-xs text-muted-strong">
+                      {noScene ? IMAGE_TEXTS.noScene : IMAGE_TEXTS.tokenHint}
+                    </p>
+                    <Input
+                      type="search"
+                      aria-label={IMAGE_TEXTS.searchLabel}
+                      placeholder={IMAGE_TEXTS.search}
+                      value=""
+                      readOnly
+                    />
+                    <ImageLibraryTreeSkeleton announce={false} />
+                  </div>
+                ) : activeTab === "scenes" ? (
                   <div className="flex flex-col gap-4">
                     <div className="flex gap-2">
                       <ButtonSkeleton

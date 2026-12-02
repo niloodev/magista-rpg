@@ -193,6 +193,7 @@ export const ARENA_SIDEBAR_TEXTS = {
   tabs: "Seções da barra lateral",
   characters: "Fichas",
   scenes: "Mapas",
+  images: "Imagens",
   open: "Abrir barra lateral",
   close: "Recolher barra lateral",
   resize: "Largura da barra lateral",
@@ -300,7 +301,7 @@ export const ARENA_PLACEMENT_TEXTS = {
     "Um token sem ficha (NPC, criatura ou objeto). Ele entra no centro da vista, selecionado, e só o Mestre o controla.",
   npcName: "Nome",
   npcImage: "Imagem",
-  npcImageHint: "PNG, JPG, WEBP ou GIF, até 8 MB. Sem imagem, o token mostra a inicial.",
+  npcImageHint: "Da biblioteca, até 4096 px de lado. Sem imagem, o token mostra a inicial.",
   npcSubmit: "Criar token",
   cancel: "Cancelar",
   nameRequired: "Dê um nome ao token.",
@@ -309,7 +310,7 @@ export const ARENA_PLACEMENT_TEXTS = {
   noScene: "Abra uma cena para colocar tokens.",
   styleLegend: "Formato do token",
   styleNeedsImage: "Escolha uma imagem para usar o formato isométrico.",
-  figureImageHint: "PNG ou WEBP com fundo transparente, até 8 MB, em qualquer proporção.",
+  figureImageHint: "Imagem com fundo transparente, em qualquer proporção, até 4096 px de lado.",
   dropTitle: (count: number) => (count === 1 ? "Token da imagem" : `Tokens de ${count} imagens`),
   dropHelp: (count: number) =>
     count === 1

@@ -82,6 +82,16 @@ export function uploadArenaTokenImage(
 }
 
 /**
+ * Points an NPC token to an image of the library (GM).
+ */
+export function setArenaTokenImageFromAsset(
+  tokenId: string,
+  assetId: string,
+): Promise<ControllerResult<unknown>> {
+  return apiRequest(`/arena/tokens/${tokenId}/image/asset`, { method: "PUT", body: { assetId } });
+}
+
+/**
  * Takes the own image off an NPC token (GM).
  */
 export function removeArenaTokenImage(tokenId: string): Promise<ControllerResult<unknown>> {

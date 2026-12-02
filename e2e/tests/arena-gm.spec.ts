@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 
 import { expect, type APIRequestContext } from "@playwright/test";
 
@@ -6,13 +6,14 @@ import { apiAs, payloadOf } from "../support/api";
 import { createArenaScene, openArena, readArena, setLiveScene } from "../support/arena";
 import { GM, PLAYER } from "../support/env";
 import { e2eState } from "../support/fixtures";
+import { dropImageFile, imageField } from "../support/images";
 import { loginAs, openSheet } from "../support/session";
 import { test } from "../support/test";
 
 const SCENE = "Cripta de teste";
 const FOLDER = "Arco de teste";
 const BOARD_SCENE = "Tabuleiro de teste";
-const MAP = readFileSync(new URL("../fixtures/map.png", import.meta.url));
+const MAP_FILE = fileURLToPath(new URL("../fixtures/map.png", import.meta.url));
 
 interface Library {
   scenes: { id: string; name: string; folderId: string | null }[];
@@ -56,11 +57,7 @@ test.describe("arena: ferramentas do Mestre", () => {
     await gmPage.getByRole("menuitem", { name: "Nova cena aqui" }).click();
     const sceneDialog = gmPage.getByRole("dialog", { name: "Nova cena" });
     await sceneDialog.getByLabel("Nome da cena").fill(SCENE);
-    await sceneDialog.locator('input[type="file"]').setInputFiles({
-      name: "map.png",
-      mimeType: "image/png",
-      buffer: MAP,
-    });
+    await dropImageFile(imageField(sceneDialog, "Mapa"), MAP_FILE);
     await sceneDialog.getByRole("button", { name: "Criar" }).click();
 
     await expect(gmPage.getByRole("heading", { level: 1, name: SCENE })).toBeVisible();
@@ -156,6 +153,9 @@ test.describe("arena: ferramentas do Mestre", () => {
     await page.keyboard.press("End");
     await expect(handle).toHaveAttribute("aria-valuenow", "560");
     await page.reload();
+    await expect(
+      page.getByRole("progressbar", { name: "Carregando os recursos da Arena" }),
+    ).toHaveCount(0, { timeout: 40_000 });
     await expect(page.getByRole("separator", { name: "Largura da barra lateral" })).toHaveAttribute(
       "aria-valuenow",
       "560",

@@ -1,5 +1,4 @@
 import {
-  ARENA_IMAGE_FIELD,
   type ControllerResult,
   type IArenaBoardInput,
   type IArenaFolder,
@@ -37,15 +36,13 @@ export function createArenaScene(
 }
 
 /**
- * Sends a new map image for a scene (replaces the previous one).
+ * Points a scene to a map of the image library (replaces the previous one; tokens follow like an upload).
  */
-export function uploadArenaSceneMap(
+export function setArenaSceneMapFromAsset(
   sceneId: string,
-  file: File,
+  assetId: string,
 ): Promise<ControllerResult<unknown>> {
-  const formData = new FormData();
-  formData.append(ARENA_IMAGE_FIELD, file);
-  return apiRequest(`/arena/scenes/${sceneId}/map`, { method: "PUT", formData });
+  return apiRequest(`/arena/scenes/${sceneId}/map/asset`, { method: "PUT", body: { assetId } });
 }
 
 export function setArenaSceneBoard(

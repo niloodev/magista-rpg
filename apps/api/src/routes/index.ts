@@ -6,3 +6,4 @@ export * from "./folders";
 export * from "./health";
 export * from "./library";
 export * from "./media";
+export * from "./images";

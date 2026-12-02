@@ -121,7 +121,7 @@ export function arenaHint(
     Math.min(sceneName?.length ?? 0, ARENA_NAME_MAX_LENGTH),
     panels.open ? panels.width : 0,
     panels.rollsOpen ? panels.rollsWidth : 0,
-    panels.tab === "scenes" ? 1 : 0,
+    panels.tab === "scenes" ? 1 : panels.tab === "images" ? 2 : 0,
   ];
 }
 
@@ -162,7 +162,7 @@ export function parseArenaHint(value: unknown): IArenaHint {
     nameLength: clamp(name, ARENA_NAME_MAX_LENGTH),
     sidebarWidth: panelWidth(sidebar, ARENA_SIDEBAR_WIDTH, true),
     rollsWidth: panelWidth(rolls, ARENA_ROLLS_WIDTH, true),
-    tab: tab === 1 ? "scenes" : "characters",
+    tab: tab === 1 ? "scenes" : tab === 2 ? "images" : "characters",
   };
 }
 
@@ -174,7 +174,7 @@ export function parseSidebarState(raw: string | null): IArenaSidebarState {
   if (!raw) return DEFAULT_SIDEBAR;
   try {
     const value = JSON.parse(raw) as Partial<IArenaSidebarState>;
-    const tabs: IArenaSidebarState["tab"][] = ["characters", "scenes"];
+    const tabs: IArenaSidebarState["tab"][] = ["characters", "scenes", "images"];
     return {
       open: typeof value.open === "boolean" ? value.open : DEFAULT_SIDEBAR.open,
       tab: value.tab && tabs.includes(value.tab) ? value.tab : DEFAULT_SIDEBAR.tab,

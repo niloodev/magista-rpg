@@ -1,8 +1,9 @@
 "use client";
 
 import { SCENE_TEXTS } from "@/modules/arena/arena.constants";
+import { LibraryImageField } from "@/modules/images/components/organisms/LibraryImageField";
 import { Button, Icon, Input } from "@/shared/components/atoms";
-import { FormField, ImageField, Modal } from "@/shared/components/molecules";
+import { FormField, Modal } from "@/shared/components/molecules";
 
 import { useSceneFormDialog } from "./SceneFormDialog.hook";
 import type { SceneFormDialogProps } from "./SceneFormDialog.types";
@@ -14,12 +15,23 @@ export function SceneFormDialog({
   initialName,
   withMap,
   mapRequired,
-  currentMapUrl = null,
+  currentMapPath = null,
   onSubmit,
   onClose,
 }: SceneFormDialogProps) {
-  const { formId, name, file, nameError, mapError, pending, onNameChange, onFileChange, submit } =
-    useSceneFormDialog({ nameLabel, initialName, mapRequired, onSubmit });
+  const {
+    formId,
+    name,
+    picked,
+    nameError,
+    mapError,
+    pending,
+    onNameChange,
+    onMapChange,
+    submit,
+    busy,
+    busyHandler,
+  } = useSceneFormDialog({ nameLabel, initialName, mapRequired, onSubmit });
   return (
     <Modal
       open
@@ -36,7 +48,7 @@ export function SceneFormDialog({
             form={formId}
             variant="primary"
             size="sm"
-            loading={pending}
+            loading={pending || busy}
             icon={<Icon name="check" size={14} />}
           >
             {submitLabel}
@@ -58,16 +70,18 @@ export function SceneFormDialog({
           </FormField>
         )}
         {withMap && (
-          <ImageField
+          <LibraryImageField
             id={`${formId}-map`}
             label={SCENE_TEXTS.map}
             hint={SCENE_TEXTS.mapHint}
             shape="landscape"
-            file={file}
-            currentUrl={currentMapUrl}
+            use="map"
+            onBusyChange={busyHandler("map")}
+            value={picked}
+            currentPath={currentMapPath}
             error={mapError}
-            onFileChange={onFileChange}
-            onRemoveCurrent={() => onFileChange(null)}
+            onChange={onMapChange}
+            onRemoveCurrent={() => onMapChange(null)}
           />
         )}
       </form>

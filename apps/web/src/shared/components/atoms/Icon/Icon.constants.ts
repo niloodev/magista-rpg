@@ -1,4 +1,7 @@
 import {
+  ExternalLink,
+  Images,
+  Presentation,
   ArrowLeft,
   ClipboardPaste,
   ChevronsUp,
@@ -81,6 +84,9 @@ import {
 } from "lucide-react";
 
 export const ICONS = {
+  "external-link": ExternalLink,
+  images: Images,
+  presentation: Presentation,
   "arrow-left": ArrowLeft,
   "chevrons-up": ChevronsUp,
   crown: Crown,

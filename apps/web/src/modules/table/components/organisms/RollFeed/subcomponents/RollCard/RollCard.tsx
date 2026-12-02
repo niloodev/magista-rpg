@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { memo } from "react";
 
 import { toMediaUrl } from "@/core/services/http";
@@ -6,11 +7,13 @@ import {
   ROLL_CARD_STYLES,
   ROLLED_BY_GM_LABEL,
   ROLL_KIND_ICONS,
+  SHOWCASE_CARD_LABEL,
 } from "@/modules/table/table.constants";
 import { hasCritical, splitNotes } from "@/modules/table/table.utils";
 import { Avatar, Icon } from "@/shared/components/atoms";
 import { ExpandableText } from "@/shared/components/molecules";
 
+import { useRollCard } from "./RollCard.hook";
 import type { RollCardProps } from "./RollCard.types";
 import { formatTime } from "./RollCard.utils";
 import { RollRow } from "./subcomponents";
@@ -19,6 +22,7 @@ export const RollCard = memo(function RollCard({ roll }: RollCardProps) {
   const notes = splitNotes(roll.notes);
   const critical = hasCritical(roll.rows);
   const variant = critical ? "critical" : roll.kind === "levelUp" ? "levelUp" : "normal";
+  const { openImage, imageUrl, onImageError } = useRollCard(roll);
   return (
     <li
       className={`animate-roll-in relative shrink-0 overflow-hidden border transition-colors ${ROLL_CARD_STYLES[variant]}`}
@@ -29,7 +33,7 @@ export const RollCard = memo(function RollCard({ roll }: RollCardProps) {
           <p className="truncate font-sans text-sm font-semibold text-foreground">
             {roll.characterName}
           </p>
-          {roll.rolledByGm && (
+          {roll.rolledByGm && !roll.image && (
             <p className="truncate font-sans text-xs text-teal-300">{ROLLED_BY_GM_LABEL}</p>
           )}
         </div>
@@ -44,7 +48,7 @@ export const RollCard = memo(function RollCard({ roll }: RollCardProps) {
       </div>
       <div className="relative space-y-3 p-3">
         <p
-          className={`flex min-w-0 items-center gap-2 font-sans text-[15px] font-bold tracking-wide ${critical ? "text-gold-300" : roll.kind === "levelUp" ? "text-teal-300" : "text-accent-text"}`}
+          className={`flex min-w-0 items-center gap-2 font-sans text-[15px] font-bold tracking-wide ${critical || roll.image ? "text-gold-300" : roll.kind === "levelUp" ? "text-teal-300" : "text-accent-text"}`}
         >
           <Icon name={ROLL_KIND_ICONS[roll.kind]} size={16} />
           <span className="truncate">{roll.title}</span>
@@ -52,6 +56,36 @@ export const RollCard = memo(function RollCard({ roll }: RollCardProps) {
             {roll.subtitle}
           </span>
         </p>
+        {roll.image && (
+          <button
+            type="button"
+            onClick={openImage}
+            aria-label={`${SHOWCASE_CARD_LABEL}: ${roll.title}`}
+            className="magista-checker relative block aspect-video w-full cursor-pointer overflow-hidden border border-white/10 transition-colors hover:border-gold-400/60"
+          >
+            {imageUrl ? (
+              <Image
+                src={imageUrl}
+                alt=""
+                fill
+                sizes="320px"
+                unoptimized
+                loading="lazy"
+                decoding="async"
+                onError={onImageError}
+                className="object-contain"
+              />
+            ) : (
+              <span className="flex h-full items-center justify-center">
+                <Icon name="image" size={24} aria-hidden="true" className="text-muted-strong" />
+              </span>
+            )}
+            <span className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-2 bg-black/75 py-1.5 font-sans text-xs font-semibold tracking-wider text-gold-300 uppercase">
+              <Icon name="eye" size={14} aria-hidden="true" />
+              {SHOWCASE_CARD_LABEL}
+            </span>
+          </button>
+        )}
         {roll.rows.map((row, index) => (
           <RollRow key={row.label} row={row} primary={index === 0} />
         ))}

@@ -1,5 +1,8 @@
 "use client";
 
+import dynamic from "next/dynamic";
+
+import { ImageLibraryTreeSkeleton } from "@/modules/images/components/molecules";
 import {
   ARENA_LOAD_ERROR_TITLE,
   ARENA_LOAD_RETRY_LABEL,
@@ -40,6 +43,14 @@ import {
   SceneLibrary,
 } from "../../organisms";
 import { useArenaPage } from "./ArenaPage.hook";
+
+const ArenaImagesTab = dynamic(
+  () =>
+    import("@/modules/arena/components/organisms/ArenaImagesTab").then(
+      (module) => module.ArenaImagesTab,
+    ),
+  { loading: () => <ImageLibraryTreeSkeleton announce={false} /> },
+);
 
 export function ArenaPage() {
   const {
@@ -128,6 +139,7 @@ export function ArenaPage() {
     isOverMap,
     tokenPreviewSize,
     onPlaceCharacter,
+    onPlaceImage,
     onDropCharacter,
     npcDialogOpen,
     onNewNpc,
@@ -325,6 +337,14 @@ export function ArenaPage() {
               onPlaceCharacter={onPlaceCharacter}
               onDropCharacter={onDropCharacter}
               onNewNpc={onNewNpc}
+              isOverMap={isOverMap}
+              tokenPreviewSize={tokenPreviewSize}
+            />
+          }
+          images={
+            <ArenaImagesTab
+              canPlace={canPlace}
+              onPlaceImage={onPlaceImage}
               isOverMap={isOverMap}
               tokenPreviewSize={tokenPreviewSize}
             />

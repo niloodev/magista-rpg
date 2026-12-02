@@ -1,3 +1,4 @@
+import { fetchMediaBlob } from "@/core/services/http";
 import { ARENA_TRANSPARENCY_PROBE_PX } from "@/modules/arena/arena.constants";
 import { hasTransparentEdges } from "@/modules/arena/arena.utils";
 
@@ -5,7 +6,7 @@ import { hasTransparentEdges } from "@/modules/arena/arena.utils";
  * Reads an image on a small canvas and tells whether its border is transparent (a cut-out isometric figure);
  * false when the browser cannot decode it.
  */
-export async function looksLikeFigure(file: File): Promise<boolean> {
+export async function looksLikeFigure(file: Blob): Promise<boolean> {
   try {
     const side = ARENA_TRANSPARENCY_PROBE_PX;
     const bitmap = await createImageBitmap(file, { resizeWidth: side, resizeHeight: side });
@@ -20,6 +21,17 @@ export async function looksLikeFigure(file: File): Promise<boolean> {
     context.drawImage(bitmap, 0, 0);
     bitmap.close();
     return hasTransparentEdges(context.getImageData(0, 0, side, side).data, side, side);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Same check for an image already stored (its thumbnail is downloaded once, CORS-clean).
+ */
+export async function urlLooksLikeFigure(url: string): Promise<boolean> {
+  try {
+    return await looksLikeFigure(await fetchMediaBlob(url));
   } catch {
     return false;
   }

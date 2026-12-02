@@ -1,4 +1,4 @@
-import { LOGIN_MAX_LENGTH } from "@magista/shared";
+import { contextImageName, LOGIN_MAX_LENGTH } from "@magista/shared";
 
 import { accountModels } from "@/core/models/account";
 import { characterModels } from "@/core/models/character";
@@ -66,7 +66,11 @@ export function createImporterController(deps: IImporterControllerDeps): IImport
         ] as const;
         for (const [kind, body] of images) {
           if (!body) continue;
-          const stored = await deps.assets.ingest(body);
+          const stored = await deps.assets.ingest(body, {
+            name: contextImageName(parsed.name, kind === "avatar" ? "avatar" : "arte"),
+            folderId: null,
+            linked: true,
+          });
           if (!stored) {
             mediaWarning = importerErrors.mediaFailed;
             continue;

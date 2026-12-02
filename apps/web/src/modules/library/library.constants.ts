@@ -1,6 +1,6 @@
 import type { CharacterImageKind } from "@magista/shared";
 
-import { FIGURE_HINT, IMAGE_HINT, type ImageFieldShape } from "@/shared/components/molecules";
+import type { ImageFieldShape } from "@/shared/components/molecules";
 
 import type { ILibraryShape } from "./library.types";
 
@@ -65,21 +65,18 @@ export const CHARACTER_IMAGE_FIELDS: {
   label: string;
   description: string;
   shape: ImageFieldShape;
-  hint: string;
 }[] = [
   {
     kind: "avatar",
     label: "Avatar",
     description: "Rosto em círculo, usado nos retratos da mesa e da biblioteca.",
     shape: "circle",
-    hint: IMAGE_HINT,
   },
   {
     kind: "art",
     label: "Arte",
     description: 'Arte completa do personagem, aberta em "Ver arte completa".',
     shape: "portrait",
-    hint: IMAGE_HINT,
   },
   {
     kind: "figure",
@@ -87,7 +84,6 @@ export const CHARACTER_IMAGE_FIELDS: {
     description:
       "Variante do avatar para a Arena: imagem com fundo transparente, em qualquer proporção, desenhada inteira (sem círculo). Boa para mobs e monstros.",
     shape: "figure",
-    hint: FIGURE_HINT,
   },
 ];
 

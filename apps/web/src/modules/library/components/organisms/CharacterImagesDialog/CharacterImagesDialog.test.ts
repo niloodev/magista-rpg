@@ -1,16 +1,31 @@
+import type { ILibraryImage } from "@magista/shared";
 import { describe, expect, it } from "vitest";
 
 import { EMPTY_DRAFT } from "./CharacterImagesDialog.constants";
 import { imageChangeOf } from "./CharacterImagesDialog.utils";
 
-const file = new File(["x"], "a.png", { type: "image/png" });
+const picked: ILibraryImage = {
+  id: "img",
+  name: "Talis",
+  folderId: null,
+  position: 0,
+  url: "/media/media/img/full.webp",
+  thumbUrl: null,
+  displayUrl: null,
+  width: 10,
+  height: 10,
+  bytes: 10,
+  contentType: "image/webp",
+  createdAt: "2026-12-01T00:00:00.000Z",
+  usageCount: 0,
+};
 
 describe("imageChangeOf", () => {
-  it("uploads a chosen file, even over a saved image", () => {
-    expect(imageChangeOf("avatar", { ...EMPTY_DRAFT, file }, "/media/a.png")).toEqual({
+  it("links the library image chosen, even over a saved image", () => {
+    expect(imageChangeOf("avatar", { ...EMPTY_DRAFT, picked }, "/media/a.png")).toEqual({
       kind: "avatar",
-      action: "upload",
-      file,
+      action: "asset",
+      assetId: "img",
     });
   });
 

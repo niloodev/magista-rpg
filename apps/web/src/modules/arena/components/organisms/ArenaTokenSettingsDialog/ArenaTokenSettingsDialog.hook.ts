@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  ARENA_TOKEN_IMAGE_MAX_BYTES,
+  type ILibraryImage,
   type ISheetResource,
   type IUpdateArenaTokenInput,
   type TokenStyle,
@@ -11,8 +11,8 @@ import { useId, useState, type FormEvent } from "react";
 import { toMediaUrl } from "@/core/services/http";
 import { ARENA_PLACEMENT_TEXTS } from "@/modules/arena/arena.constants";
 import type { ArenaTokenImageChange } from "@/modules/arena/arena.types";
-import { imageFileError } from "@/shared/components/molecules";
-import { useFilePreview } from "@/shared/hooks";
+import { useBusyFields } from "@/modules/images/hooks";
+import { pickedPreview } from "@/modules/images/images.utils";
 
 import { EMPTY_RESOURCE } from "./ArenaTokenSettingsDialog.constants";
 import type { ArenaTokenSettingsDialogProps } from "./ArenaTokenSettingsDialog.types";
@@ -28,6 +28,7 @@ export function useArenaTokenSettingsDialog({
   onOpenSheet,
 }: Pick<ArenaTokenSettingsDialogProps, "target" | "onSubmit" | "onOpenSheet">) {
   const formId = useId();
+  const { busy, busyHandler } = useBusyFields();
   const npc = target.token.characterId === null;
   const [health, setHealth] = useState<ISheetResource>(target.status?.health ?? EMPTY_RESOURCE);
   const [sanity, setSanity] = useState<ISheetResource>(target.status?.sanity ?? EMPTY_RESOURCE);
@@ -37,11 +38,10 @@ export function useArenaTokenSettingsDialog({
   const [initiativeBonus, setInitiativeBonus] = useState<number | null>(
     target.token.initiativeBonus,
   );
-  const [file, setFile] = useState<File | null>(null);
+  const [picked, setPicked] = useState<ILibraryImage | null>(null);
   const [imageRemoved, setImageRemoved] = useState(false);
-  const [imageError, setImageError] = useState<string | null>(null);
-  const preview = useFilePreview(file);
-  const hasImage = Boolean(file) || (target.token.imageUrl !== null && !imageRemoved);
+  const pickedView = pickedPreview(picked);
+  const hasImage = Boolean(picked) || (target.token.imageUrl !== null && !imageRemoved);
   const canPickStyle = npc && hasImage;
   const [style, setStyle] = useState<TokenStyle>(target.token.style);
 
@@ -50,19 +50,13 @@ export function useArenaTokenSettingsDialog({
     setNameError(null);
   };
 
-  const onFileChange = (next: File | null) => {
-    setFile(next);
+  const onImageChange = (image: ILibraryImage | null) => {
+    setPicked(image);
     setImageRemoved(false);
-    setImageError(
-      next
-        ? imageFileError(next, ARENA_TOKEN_IMAGE_MAX_BYTES, ARENA_PLACEMENT_TEXTS.imageTooLarge)
-        : null,
-    );
   };
 
   const onRemoveImage = () => {
-    setFile(null);
-    setImageError(null);
+    setPicked(null);
     setImageRemoved(true);
   };
   const [everyone, setEveryone] = useState(target.access.public);
@@ -77,15 +71,11 @@ export function useArenaTokenSettingsDialog({
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (pending) return;
+    if (pending || busy) return;
     const trimmed = name.trim();
     if (npc && !trimmed) {
       setNameError(ARENA_PLACEMENT_TEXTS.nameRequired);
       document.getElementById(`${formId}-name`)?.focus();
-      return;
-    }
-    if (imageError) {
-      document.getElementById(`${formId}-image`)?.focus();
       return;
     }
     const initial = target.status ?? { health: EMPTY_RESOURCE, sanity: EMPTY_RESOURCE };
@@ -110,8 +100,8 @@ export function useArenaTokenSettingsDialog({
     };
     const image: ArenaTokenImageChange = !npc
       ? null
-      : file
-        ? { action: "upload", file }
+      : picked
+        ? { action: "asset", assetId: picked.id }
         : imageRemoved && target.token.imageUrl
           ? { action: "remove" }
           : null;
@@ -139,12 +129,14 @@ export function useArenaTokenSettingsDialog({
     setShowName,
     initiativeBonus,
     setInitiativeBonus,
-    file,
+    picked,
     imageRemoved,
-    imageError,
-    currentImageUrl: imageRemoved ? null : toMediaUrl(target.token.imageUrl),
-    styleImageUrl: file ? preview : imageRemoved ? null : toMediaUrl(target.token.imageUrl),
-    onFileChange,
+    styleImageUrl: picked
+      ? (pickedView?.url ?? null)
+      : imageRemoved
+        ? null
+        : toMediaUrl(target.token.imageUrl),
+    onImageChange,
     onRemoveImage,
     onUndoRemoveImage: () => setImageRemoved(false),
     setStyle,
@@ -158,6 +150,8 @@ export function useArenaTokenSettingsDialog({
     toggleViewer,
     error,
     pending,
+    busy,
+    busyHandler,
     submit,
   };
 }

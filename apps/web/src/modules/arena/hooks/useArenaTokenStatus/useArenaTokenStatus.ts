@@ -32,8 +32,8 @@ import {
   applyArenaChange,
   fetchArenaAccounts,
   removeArenaTokenImage,
+  setArenaTokenImageFromAsset,
   updateArenaToken,
-  uploadArenaTokenImage,
 } from "@/modules/arena/services";
 import { useApp, useAppStoreApi } from "@/modules/shell/store";
 import { useTableSocket } from "@/modules/table/providers";
@@ -287,8 +287,8 @@ export function useArenaTokenStatus({
     if (isErrorResult(result)) return result.error;
     if (image) {
       const changed =
-        image.action === "upload"
-          ? await uploadArenaTokenImage(settingsTokenId, image.file)
+        image.action === "asset"
+          ? await setArenaTokenImageFromAsset(settingsTokenId, image.assetId)
           : await removeArenaTokenImage(settingsTokenId);
       if (isErrorResult(changed)) return `${ARENA_STATUS_TEXTS.imageFailed} ${changed.error}`;
     }

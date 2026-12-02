@@ -161,6 +161,7 @@ model ArenaToken {
 
   @@index([sceneId])
   @@index([characterId])
+  @@index([imageKey])
   @@map("arena_tokens")
 }
 
@@ -205,18 +206,41 @@ model ArenaState {
   @@map("arena_state")
 }
 
+model MediaFolder {
+  id        String        @id @default(uuid()) @db.Uuid
+  name      String
+  parentId  String?       @db.Uuid
+  parent    MediaFolder?  @relation("MediaFolderTree", fields: [parentId], references: [id], onDelete: Cascade)
+  children  MediaFolder[] @relation("MediaFolderTree")
+  assets    MediaAsset[]
+  position  Int           @default(0)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  @@index([parentId])
+  @@map("media_folders")
+}
+
 model MediaAsset {
-  id          String   @id @db.Uuid
-  hash        String   @unique
-  key         String   @unique
+  id          String       @id @db.Uuid
+  hash        String       @unique
+  key         String       @unique
   thumbKey    String?
+  /// Smaller WebP of big images (library details and showcase); null when the full image is small.
+  displayKey  String?
   width       Int
   height      Int
   bytes       Int
   contentType String
-  createdAt   DateTime @default(now())
-  /// Last time an upload linked this asset (a fresh link keeps it from being deleted for a few minutes).
-  linkedAt    DateTime @default(now())
+  /// Name shown in the image library (the file name, or the sheet, scene or token it was sent for).
+  name        String       @default("Imagem")
+  folderId    String?      @db.Uuid
+  folder      MediaFolder? @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  position    Int          @default(0)
+  createdAt   DateTime     @default(now())
+  /// Last time something linked this asset (it cannot be deleted for a few seconds after that).
+  linkedAt    DateTime     @default(now())
 
+  @@index([folderId])
   @@map("media_assets")
 }

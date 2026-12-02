@@ -29,6 +29,7 @@ export const arenaErrors = {
   imageInvalid: "Envie uma imagem PNG, JPG, WEBP ou GIF.",
   mapTooLarge: "O mapa passa do limite de 60 MB.",
   imageTooLarge: "A imagem passa do limite de 8 MB.",
+  imageNotFound: "Imagem não encontrada na biblioteca.",
   unexpected: "Não foi possível acessar a Arena agora. Tente novamente.",
 } as const;
 

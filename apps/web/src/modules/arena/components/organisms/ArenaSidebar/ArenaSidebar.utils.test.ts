@@ -10,7 +10,7 @@ const docked = (active: string | null) => ({
 });
 
 describe("sidebarTabs", () => {
-  it("lists the sidebar tabs, hides Mapas from players and adds the docked sheets", () => {
+  it("lists the sidebar tabs, hides Mapas and Imagens from players and adds the docked sheets", () => {
     const player = sidebarTabs({
       showScenes: false,
       tab: "characters",
@@ -25,7 +25,7 @@ describe("sidebarTabs", () => {
       docked: docked("c1"),
       onTabChange: vi.fn(),
     });
-    expect(gm.items).toHaveLength(3);
+    expect(gm.items.map((item) => item.label)).toEqual(["Fichas", "Mapas", "Imagens", "Ana"]);
     expect(gm.active).toBe("sheet:c1");
   });
 

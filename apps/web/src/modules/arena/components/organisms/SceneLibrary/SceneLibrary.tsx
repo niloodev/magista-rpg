@@ -156,7 +156,7 @@ export const SceneLibrary = memo(function SceneLibrary(props: SceneLibraryProps)
           nameLabel={null}
           withMap
           mapRequired
-          currentMapUrl={portraitOf(dialog.scene)}
+          currentMapPath={dialog.scene.mapUrl}
           onSubmit={submitMap}
           onClose={closeDialog}
         />

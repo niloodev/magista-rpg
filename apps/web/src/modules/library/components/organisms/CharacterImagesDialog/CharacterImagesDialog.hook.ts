@@ -5,17 +5,20 @@ import {
   isErrorResult,
   type CharacterImageKind,
   type ICharacterImages,
+  type ILibraryImage,
   type TokenStyle,
 } from "@magista/shared";
 import { useId, useState, type FormEvent } from "react";
 
 import {
   removeCharacterImage,
+  setCharacterImageFromAsset,
   setCharacterTokenSettings,
-  uploadCharacterImage,
 } from "@/modules/library/services";
+import { toMediaUrl } from "@/core/services/http";
+import { pickedPreview } from "@/modules/images/images.utils";
 import { useAppStoreApi } from "@/modules/shell/store";
-import { imageFileError } from "@/shared/components/molecules";
+import { useBusyFields } from "@/modules/images/hooks";
 
 import { EMPTY_DRAFT, IMAGES_SAVED, NOTHING_CHANGED } from "./CharacterImagesDialog.constants";
 import type { CharacterImagesDialogProps, ImageDrafts } from "./CharacterImagesDialog.types";
@@ -38,6 +41,7 @@ export function useCharacterImagesDialog({
   onSaved,
 }: CharacterImagesDialogProps) {
   const formId = useId();
+  const { busy, busyHandler } = useBusyFields();
   const store = useAppStoreApi();
   const [saved, setSaved] = useState({ avatar: avatarUrl, art: artUrl, figure: figureUrl });
   const [savedStyle, setSavedStyle] = useState(tokenStyle);
@@ -55,19 +59,19 @@ export function useCharacterImagesDialog({
   const patch = (kind: CharacterImageKind, next: Partial<ImageDrafts[CharacterImageKind]>) =>
     setDrafts((current) => ({ ...current, [kind]: { ...current[kind], ...next } }));
 
-  const onFileChange = (kind: CharacterImageKind, file: File | null) => {
+  const onPick = (kind: CharacterImageKind, image: ILibraryImage | null) => {
     setFormError(null);
-    patch(kind, { file, removed: false, error: file ? imageFileError(file) : null });
+    patch(kind, { picked: image, removed: false, error: null });
   };
 
   const onRemoveCurrent = (kind: CharacterImageKind) => {
     setFormError(null);
-    patch(kind, { file: null, removed: true, error: null });
+    patch(kind, { picked: null, removed: true, error: null });
     if (kind === "figure" && !saved.figure) setStyle("portrait");
   };
 
   const hasFigure =
-    Boolean(drafts.figure.file) || (Boolean(saved.figure) && !drafts.figure.removed);
+    Boolean(drafts.figure.picked) || (Boolean(saved.figure) && !drafts.figure.removed);
   const chosenStyle = hasFigure ? style : "portrait";
 
   const onStyleChange = (next: TokenStyle) => {
@@ -87,8 +91,7 @@ export function useCharacterImagesDialog({
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (pending) return;
-    if (drafts.avatar.error || drafts.art.error || drafts.figure.error) return;
+    if (pending || busy) return;
     const changes = CHARACTER_IMAGE_KINDS.map((kind) =>
       imageChangeOf(kind, drafts[kind], saved[kind]),
     ).filter((change) => change !== null);
@@ -102,8 +105,8 @@ export function useCharacterImagesDialog({
     let failed = false;
     for (const change of changes) {
       const result =
-        change.action === "upload"
-          ? await uploadCharacterImage(characterId, change.kind, change.file)
+        change.action === "asset"
+          ? await setCharacterImageFromAsset(characterId, change.kind, change.assetId)
           : await removeCharacterImage(characterId, change.kind);
       if (isErrorResult(result)) {
         failed = true;
@@ -133,6 +136,9 @@ export function useCharacterImagesDialog({
 
   const currentUrlOf = (kind: CharacterImageKind) => (drafts[kind].removed ? null : saved[kind]);
 
+  const previewOf = (kind: CharacterImageKind) =>
+    pickedPreview(drafts[kind].picked)?.url ?? toMediaUrl(currentUrlOf(kind));
+
   return {
     formId,
     drafts,
@@ -148,9 +154,13 @@ export function useCharacterImagesDialog({
       setShowName(next);
     },
     isRemoved: (kind: CharacterImageKind) => drafts[kind].removed && Boolean(saved[kind]),
-    onFileChange,
+    savedOf: (kind: CharacterImageKind) => saved[kind],
+    previewOf,
+    onPick,
     onRemoveCurrent,
     onUndoRemove,
+    busy,
+    busyHandler,
     submit,
   };
 }

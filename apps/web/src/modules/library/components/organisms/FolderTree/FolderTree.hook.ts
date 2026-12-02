@@ -138,7 +138,7 @@ export function useFolderTree<L extends ITreeLeaf>({
           id: folder.id,
           dragId: toDragId({ kind: "folder", id: folder.id }),
           name: folder.name,
-          summary: folderSummary(index.deepCount(folder.id), childCount),
+          summary: folderSummary(index.deepCount(folder.id), childCount, folder.id),
           expanded: open,
           groupId: `tree-folder-${folder.id}`,
           menu: folderMenu(folder),

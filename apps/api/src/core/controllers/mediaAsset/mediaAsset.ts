@@ -1,13 +1,22 @@
 import { randomUUID } from "node:crypto";
 
 import { mediaAssetModels } from "@/core/models/mediaAsset";
-import { assetFiles, assetIdOf, hashImage, readImageSize } from "@/core/services/media";
+import {
+  assetFiles,
+  assetIdOf,
+  DISPLAY_MAX_SIDE,
+  hashImage,
+  readImageSize,
+} from "@/core/services/media";
 
+import { LEGACY_IMAGE_NAME } from "./mediaAsset.constants";
 import type { IImageAssets, IImageAssetsDeps } from "./mediaAsset.types";
+import { toIngested } from "./mediaAsset.utils";
 
 /**
  * Shared image assets: one stored copy per distinct image (by content hash), with an optimized version and a
- * thumbnail, linked by key from scenes, sheets and tokens, and deleted when the last link goes away.
+ * thumbnail, linked by key from scenes, sheets and tokens. Every asset lives in the image library until the GM
+ * deletes it there.
  */
 export function createImageAssets({
   assets,
@@ -16,35 +25,36 @@ export function createImageAssets({
   hash,
   newId,
 }: IImageAssetsDeps): IImageAssets {
-  const ingest: IImageAssets["ingest"] = async (body) => {
+  const ingest: IImageAssets["ingest"] = async (body, placement) => {
     const size = readSize(body);
     if (!size) return null;
     const contentHash = hash(body);
     const existing = await assets.linkByHash(contentHash);
-    if (existing) return { key: existing.key, width: existing.width, height: existing.height };
+    if (existing) return toIngested(existing, true);
     const id = newId();
     const stored = await files.put(id, body);
     if (!stored) return null;
     const created = await assets
-      .create({ id, hash: contentHash, ...stored, ...size })
+      .create({ id, hash: contentHash, ...stored, ...size }, placement)
       .catch(async (error: unknown) => {
         await files.remove(id);
         throw error;
       });
-    if (created) return { key: created.key, width: created.width, height: created.height };
+    if (created) return toIngested(created, false);
     await files.remove(id);
     const winner = await assets.linkByHash(contentHash);
-    return winner ? { key: winner.key, width: winner.width, height: winner.height } : null;
+    return winner ? toIngested(winner, true) : null;
   };
 
   const release: IImageAssets["release"] = async (key) => {
-    if (!key) return;
-    const assetId = assetIdOf(key);
-    if (!assetId) {
-      if ((await assets.countReferences(key)) === 0) await files.removeKey(key);
-      return;
-    }
-    if (await assets.removeIfUnused(assetId, key)) await files.remove(assetId);
+    if (!key || assetIdOf(key)) return;
+    if ((await assets.countReferences(key)) === 0) await files.removeKey(key);
+  };
+
+  const discard: IImageAssets["discard"] = async (id, key) => {
+    if (!(await assets.removeUnused(id, key))) return false;
+    await files.remove(id);
+    return true;
   };
 
   const adoptLegacy: IImageAssets["adoptLegacy"] = async (report) => {
@@ -53,7 +63,9 @@ export function createImageAssets({
     for (const legacyKey of await assets.listLegacyKeys()) {
       try {
         const body = await files.readOriginal(legacyKey);
-        const stored = body ? await ingest(body) : null;
+        const [usage] = body ? await assets.listUsages(legacyKey) : [];
+        const name = usage?.label ?? LEGACY_IMAGE_NAME;
+        const stored = body ? await ingest(body, { name, folderId: null, linked: true }) : null;
         if (!stored) {
           failed += 1;
           report(`x ${legacyKey}: imagem não encontrada ou inválida`);
@@ -71,18 +83,32 @@ export function createImageAssets({
     return { moved, failed };
   };
 
-  const sweep: IImageAssets["sweep"] = async () => {
-    const unused = await assets.listUnreferenced();
-    let removed = 0;
-    for (const asset of unused) {
-      if (!(await assets.removeIfUnused(asset.id, asset.key))) continue;
-      await files.remove(asset.id);
-      removed += 1;
+  const link: IImageAssets["link"] = (id) => assets.link(id);
+
+  const backfillDisplays: IImageAssets["backfillDisplays"] = async (report) => {
+    let made = 0;
+    let failed = 0;
+    for (const asset of await assets.listMissingDisplay(DISPLAY_MAX_SIDE)) {
+      try {
+        const body = await files.readOriginal(asset.key);
+        const key = body ? await files.putDisplay(asset.id, body) : null;
+        if (!key) {
+          failed += 1;
+          report(`x ${asset.key}: imagem não encontrada ou ilegível`);
+          continue;
+        }
+        await assets.setDisplayKey(asset.id, key);
+        made += 1;
+        report(`+ ${key}`);
+      } catch (error) {
+        failed += 1;
+        report(`x ${asset.key}: ${error instanceof Error ? error.message : String(error)}`);
+      }
     }
-    return removed;
+    return { made, failed };
   };
 
-  return { ingest, release, adoptLegacy, sweep };
+  return { ingest, link, release, discard, adoptLegacy, backfillDisplays };
 }
 
 export const imageAssets = createImageAssets({

@@ -40,6 +40,26 @@ const F_ROOT = "7f8091a2-b3c4-4d54-8e6f-7a8b9cadbecf";
 const F_CHILD = "8091a2b3-c4d5-4e65-9f70-8b9cadbecfd0";
 const MISSING = "6e7f8091-a2b3-4c43-9e5f-6a7b8c9daebf";
 
+const LIB_MAP = "9d4f5e60-7b82-4c3d-8e4f-5a6b7c8d9e0f";
+const LIB_HUGE = "ae506f71-8c93-4d4e-9f50-6b7c8d9e0f1a";
+
+const libraryAsset = (id: string, side: number) => ({
+  id,
+  hash: id,
+  key: `media/${id}/full.webp`,
+  thumbKey: null,
+  displayKey: null,
+  width: side,
+  height: side,
+  bytes: 1,
+  contentType: "image/webp",
+});
+
+const LIBRARY_ASSETS: Record<string, ReturnType<typeof libraryAsset>> = {
+  [LIB_MAP]: libraryAsset(LIB_MAP, 2048),
+  [LIB_HUGE]: libraryAsset(LIB_HUGE, 6000),
+};
+
 const gm = { accountId: "gm", role: "GM" as const };
 const alice = { accountId: "alice", role: "PLAYER" as const };
 const access: Record<string, string[]> = { alice: [ANA] };
@@ -332,8 +352,9 @@ function build(
     ingest: vi.fn(async (body: Buffer) =>
       body.toString() === "not-an-image"
         ? null
-        : { key: "media/new/full.webp", width: 2400, height: 1600 },
+        : { id: "new", key: "media/new/full.webp", width: 2400, height: 1600, existing: false },
     ),
+    link: vi.fn(async (id: string) => LIBRARY_ASSETS[id] ?? null),
     release: vi.fn(async () => undefined),
   };
   const characters = {
@@ -863,6 +884,33 @@ describe("arena controller: GM tools", () => {
       payload: { token: { imageUrl: "/media/media/new/full.webp" } },
     });
     expect(assets.release).toHaveBeenCalledWith("old");
+  });
+
+  it("points maps and NPC images to library images that fit", async () => {
+    const { controller, scenes, assets } = build();
+    expect(await controller.setSceneMapFromAsset(alice, LIVE, { assetId: LIB_MAP })).toEqual({
+      error: arenaErrors.gmOnly,
+    });
+    expect(await controller.setSceneMapFromAsset(gm, LIVE, { assetId: LIB_MAP })).toMatchObject({
+      payload: { audience: "table" },
+    });
+    expect(scenes.setMapKey).toHaveBeenLastCalledWith(LIVE, `media/${LIB_MAP}/full.webp`, {
+      width: 2048,
+      height: 2048,
+    });
+    expect(await controller.setSceneMapFromAsset(gm, LIVE, { assetId: MISSING })).toEqual({
+      error: arenaErrors.imageNotFound,
+    });
+    expect(await controller.setTokenImageFromAsset(gm, T_ANA, { assetId: LIB_MAP })).toEqual({
+      error: arenaErrors.npcOnly,
+    });
+    expect(await controller.setTokenImageFromAsset(gm, T_WOLF, { assetId: LIB_HUGE })).toEqual({
+      error: arenaErrors.tokenImageTooBig,
+    });
+    expect(await controller.setTokenImageFromAsset(gm, T_WOLF, { assetId: LIB_MAP })).toMatchObject(
+      { message: "Imagem salva" },
+    );
+    expect(assets.ingest).not.toHaveBeenCalled();
   });
 });
 

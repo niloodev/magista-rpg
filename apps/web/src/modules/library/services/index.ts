@@ -8,7 +8,7 @@ export * from "./moveLibraryItem";
 export * from "./renameCharacter";
 export * from "./renameFolder";
 export * from "./setCharacterAccess";
+export * from "./setCharacterImageFromAsset";
 export * from "./removeCharacterImage";
-export * from "./uploadCharacterImage";
 export * from "./setCharacterFeatures";
 export * from "./setCharacterTokenSettings";

@@ -1,18 +1,25 @@
 "use client";
 
 import {
+  ARENA_NAME_MAX_LENGTH,
   ARENA_TOKEN_IMAGE_MAX_BYTES,
+  imageUseIssue,
   isErrorResult,
   type TokenStyle,
   type IArenaPoint,
   type ICharacterSummary,
   type ICreateArenaTokenInput,
+  type ILibraryImage,
 } from "@magista/shared";
 import { useCallback, useMemo, useState } from "react";
 
 import { ARENA_IMAGE_DROP_MAX, ARENA_PLACEMENT_TEXTS } from "@/modules/arena/arena.constants";
 import { dropPlacements, placementPoint, tokenNameFromFile } from "@/modules/arena/arena.utils";
-import { createArenaToken, uploadArenaTokenImage } from "@/modules/arena/services";
+import {
+  createArenaToken,
+  setArenaTokenImageFromAsset,
+  uploadArenaTokenImage,
+} from "@/modules/arena/services";
 import { useAppStoreApi } from "@/modules/shell/store";
 import { imageFileError } from "@/shared/components/molecules";
 
@@ -78,12 +85,12 @@ export function useArenaTokenPlacement({
   );
 
   const submitNpc = useCallback(
-    async (name: string, file: File | null, style: TokenStyle) => {
+    async (name: string, image: ILibraryImage | null, style: TokenStyle) => {
       const outcome = await create({ name, style }, null);
       if (!outcome.ok) return outcome.error;
       setNpcDialogOpen(false);
-      if (file) {
-        const uploaded = await uploadArenaTokenImage(outcome.tokenId, file);
+      if (image) {
+        const uploaded = await setArenaTokenImageFromAsset(outcome.tokenId, image.id);
         if (isErrorResult(uploaded))
           onError(`${ARENA_PLACEMENT_TEXTS.imageNotSent} ${uploaded.error}`);
       }
@@ -106,7 +113,27 @@ export function useArenaTokenPlacement({
         onError(ARENA_PLACEMENT_TEXTS.dropInvalid);
         return;
       }
-      setImageDrop({ files: images.slice(0, ARENA_IMAGE_DROP_MAX), point: world });
+      setImageDrop({ files: images.slice(0, ARENA_IMAGE_DROP_MAX), images: [], point: world });
+    },
+    [enabled, sceneId, controlsRef, onError],
+  );
+
+  const dropLibraryImage = useCallback(
+    (image: ILibraryImage, point: { x: number; y: number } | null) => {
+      if (!enabled || !sceneId) {
+        onError(ARENA_PLACEMENT_TEXTS.noScene);
+        return;
+      }
+      const world = point
+        ? (controlsRef.current?.clientToWorld(point.x, point.y) ?? null)
+        : (controlsRef.current?.visibleCenter() ?? null);
+      if (!world) return;
+      const issue = imageUseIssue(image, "token");
+      if (issue) {
+        onError(issue);
+        return;
+      }
+      setImageDrop({ files: [], images: [image], point: world });
     },
     [enabled, sceneId, controlsRef, onError],
   );
@@ -114,11 +141,19 @@ export function useArenaTokenPlacement({
   const submitImageDrop = useCallback(
     async (names: string[], style: TokenStyle) => {
       if (!imageDrop) return null;
-      const points = dropPlacements(imageDrop.point, imageDrop.files.length, boundsRef.current);
+      const items = [
+        ...imageDrop.files.map((file) => ({
+          file,
+          image: null,
+          fallback: tokenNameFromFile(file.name),
+        })),
+        ...imageDrop.images.map((image) => ({ file: null, image, fallback: image.name })),
+      ];
+      const points = dropPlacements(imageDrop.point, items.length, boundsRef.current);
       const created: string[] = [];
       const failures: string[] = [];
-      for (const [index, file] of imageDrop.files.entries()) {
-        const name = names[index]?.trim() || tokenNameFromFile(file.name);
+      for (const [index, item] of items.entries()) {
+        const name = (names[index]?.trim() || item.fallback).slice(0, ARENA_NAME_MAX_LENGTH);
         const outcome = await create({ name, style }, points[index] ?? imageDrop.point);
         if (!outcome.ok) {
           if (created.length === 0) return outcome.error;
@@ -126,8 +161,12 @@ export function useArenaTokenPlacement({
           continue;
         }
         created.push(outcome.tokenId);
-        const uploaded = await uploadArenaTokenImage(outcome.tokenId, file);
-        if (isErrorResult(uploaded)) failures.push(`${name}: ${uploaded.error}`);
+        const uploaded = item.file
+          ? await uploadArenaTokenImage(outcome.tokenId, item.file)
+          : item.image
+            ? await setArenaTokenImageFromAsset(outcome.tokenId, item.image.id)
+            : null;
+        if (uploaded && isErrorResult(uploaded)) failures.push(`${name}: ${uploaded.error}`);
       }
       setImageDrop(null);
       if (created.length > 1 && store.getState().arena.view?.scene?.id === sceneId)
@@ -156,8 +195,9 @@ export function useArenaTokenPlacement({
       openNpcDialog,
       closeNpcDialog,
       submitNpc,
-      imageDropFiles: imageDrop?.files ?? null,
+      imageDrop: imageDrop ? { files: imageDrop.files, images: imageDrop.images } : null,
       dropImages,
+      dropLibraryImage,
       submitImageDrop,
       closeImageDrop,
     }),
@@ -170,6 +210,7 @@ export function useArenaTokenPlacement({
       submitNpc,
       imageDrop,
       dropImages,
+      dropLibraryImage,
       submitImageDrop,
       closeImageDrop,
     ],

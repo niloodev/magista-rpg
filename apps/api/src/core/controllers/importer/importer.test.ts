@@ -34,7 +34,13 @@ function buildDeps(existing: unknown = null, current: unknown = null): IImporter
     hashPassword: vi.fn().mockResolvedValue("hash"),
     generatePassword: () => "senha-gerada",
     assets: {
-      ingest: vi.fn().mockResolvedValue({ key: "media/new/full.webp", width: 10, height: 10 }),
+      ingest: vi.fn().mockResolvedValue({
+        id: "new",
+        key: "media/new/full.webp",
+        width: 10,
+        height: 10,
+        existing: false,
+      }),
       release: vi.fn().mockResolvedValue(undefined),
     },
   };
@@ -56,7 +62,11 @@ describe("importer controller", () => {
         }),
       }),
     );
-    expect(deps.assets.ingest).toHaveBeenCalledWith(input.art);
+    expect(deps.assets.ingest).toHaveBeenCalledWith(input.art, {
+      name: "Talis · arte",
+      folderId: null,
+      linked: true,
+    });
     expect(deps.characters.setImageKey).toHaveBeenCalledWith(
       "char-1",
       "art",

@@ -2,8 +2,8 @@ import { CLIENT_ID_HEADER, type ControllerResult } from "@magista/shared";
 
 import { versionedUrl } from "@/core/services/version";
 
-import { API_URL, CLIENT_ID, NETWORK_ERROR } from "./http.constants";
-import type { IApiRequestOptions } from "./http.types";
+import { API_URL, CLIENT_ID, NETWORK_ERROR, UPLOAD_ABORTED_ERROR } from "./http.constants";
+import type { IApiRequestOptions, IApiUploadOptions } from "./http.types";
 
 /**
  * Calls the Magista API with the session cookie and returns its response envelope.
@@ -42,4 +42,32 @@ export async function fetchMediaBlob(url: string): Promise<Blob> {
   const response = await fetch(url, { mode: "cors", credentials: "omit" });
   if (!response.ok) throw new Error(`Mídia indisponível (${response.status})`);
   return response.blob();
+}
+
+/**
+ * Sends a multipart upload to the Magista API reporting the progress (0 to 1) as the bytes go out, and returns
+ * its response envelope. `fetch` has no upload progress, so this one uses XMLHttpRequest.
+ */
+export function apiUpload<T>(
+  path: string,
+  formData: FormData,
+  { method = "POST", onProgress, signal }: IApiUploadOptions = {},
+): Promise<ControllerResult<T>> {
+  return new Promise((resolve) => {
+    const request = new XMLHttpRequest();
+    request.open(method, `${API_URL}${path}`);
+    request.withCredentials = true;
+    request.responseType = "json";
+    request.setRequestHeader(CLIENT_ID_HEADER, CLIENT_ID);
+    if (onProgress)
+      request.upload.onprogress = (event) => {
+        if (event.lengthComputable && event.total > 0) onProgress(event.loaded / event.total);
+      };
+    request.onload = () =>
+      resolve((request.response as ControllerResult<T> | null) ?? { error: NETWORK_ERROR });
+    request.onerror = () => resolve({ error: NETWORK_ERROR });
+    request.onabort = () => resolve({ error: UPLOAD_ABORTED_ERROR });
+    signal?.addEventListener("abort", () => request.abort(), { once: true });
+    request.send(formData);
+  });
 }

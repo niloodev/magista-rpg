@@ -36,6 +36,11 @@ import {
   type IMarkedProposalPayload,
   type IMarkedResolutionPayload,
 } from "@/core/controllers/marked";
+import {
+  showcaseController,
+  type IShowcaseDelivery,
+  type IShowcaseShown,
+} from "@/core/controllers/showcase";
 import { getEnv } from "@/core/services/env";
 
 import {
@@ -45,6 +50,7 @@ import {
   registerMarkedHandlers,
   registerPresenceHandlers,
   registerRollHandlers,
+  registerShowcaseHandlers,
 } from "./handlers";
 import { authenticateSocket } from "./realtime.auth";
 import type { RealtimeServer, RealtimeSocket } from "./realtime.types";
@@ -60,7 +66,8 @@ import {
 
 let io: RealtimeServer | null = null;
 
-let recentRolls: IRollResult[] = [];
+/** Recent feed entries; `accountIds` limits who sees one (null: the whole table). */
+let recentRolls: { entry: IRollResult; accountIds: string[] | null }[] = [];
 
 /**
  * Someone can answer for the character right now: a player with access (in its room) or the GM.
@@ -117,7 +124,8 @@ export function createRealtime(httpServer: HttpServer): RealtimeServer {
     void socket.join(accountRoom(member.accountId));
     if (member.role === "GM") void socket.join(GM_ROOM);
     else void joinCharacterRooms(socket);
-    socket.emit("roll:history", recentRolls);
+    socket.emit("roll:history", historyFor(member.accountId, member.role === "GM"));
+    if (member.role === "GM") socket.emit("showcase:active", showcaseController.current(member));
     void sendCurrentShare(socket);
     registerPresenceHandlers(server, socket);
     registerRollHandlers(socket, { onRolled: broadcastRollResult, onPinged: publishToTable });
@@ -140,6 +148,7 @@ export function createRealtime(httpServer: HttpServer): RealtimeServer {
       onTurns: broadcastTurnOrder,
       onRolling: startTurnRolls,
     });
+    registerShowcaseHandlers(socket, { onShown: broadcastShowcase, onStopped: closeShowcase });
     registerArenaWorldHandlers(socket, {
       onPartyMoved: ({ value, audience }) => {
         io?.to(arenaRoom(audience)).emit("arena:world-party", value);
@@ -188,6 +197,49 @@ export function syncCharacterAccess(
  */
 export function broadcastLibraryChanged(accountIds: string[] = []): void {
   io?.to([GM_ROOM, ...accountIds.map(accountRoom)]).emit("library:changed");
+}
+
+/**
+ * Feed history a socket may see: everything for the GM, and for a player the entries of the whole table plus
+ * those shown to their account.
+ */
+function historyFor(accountId: string, isGm: boolean): IRollResult[] {
+  return recentRolls
+    .filter(({ accountIds }) => isGm || !accountIds || accountIds.includes(accountId))
+    .map(({ entry }) => entry);
+}
+
+/**
+ * Rooms of a showcase audience: the whole table, or the GM plus the chosen accounts.
+ */
+function showcaseRooms(accountIds: string[] | null): string[] {
+  return accountIds ? [GM_ROOM, ...accountIds.map(accountRoom)] : [TABLE_ROOM];
+}
+
+/**
+ * Opens a showcase for its audience (closing the one it replaced), tells the GM tabs and adds its feed card.
+ */
+function broadcastShowcase({ showcase, accountIds, card, replaced }: IShowcaseShown): void {
+  if (replaced)
+    io?.to(showcaseRooms(replaced.accountIds)).emit("showcase:close", { id: replaced.showcase.id });
+  io?.to(showcaseRooms(accountIds)).emit("showcase:open", showcase);
+  io?.to(GM_ROOM).emit("showcase:active", showcase);
+  publishToTable(card, accountIds);
+}
+
+/**
+ * Closes a showcase for everyone who saw it.
+ */
+function closeShowcase({ showcase, accountIds }: IShowcaseDelivery): void {
+  io?.to(showcaseRooms(accountIds)).emit("showcase:close", { id: showcase.id });
+  io?.to(GM_ROOM).emit("showcase:active", null);
+}
+
+/**
+ * Tells the GM tabs that the image library changed (they fetch it again).
+ */
+export function broadcastImagesChanged(): void {
+  io?.to(GM_ROOM).emit("images:changed");
 }
 
 /**
@@ -261,7 +313,8 @@ export function broadcastCharacterImages(images: ICharacterImages): void {
 export function broadcastRollResult(roll: IRollResult): void {
   io?.to(TABLE_ROOM).emit("roll:pending", pendingOf(roll, ROLL_REVEAL_DELAY_MS));
   setTimeout(() => publishToTable(roll), ROLL_REVEAL_DELAY_MS);
-  if (roll.kind === "initiative" && !roll.tokenId) void announceInitiative(roll.characterId);
+  if (roll.kind === "initiative" && !roll.tokenId && roll.characterId)
+    void announceInitiative(roll.characterId);
 }
 
 /**
@@ -317,9 +370,9 @@ async function revealMenuInitiatives(sceneId: string, entries: IArenaTurnEntry[]
 /**
  * Adds an entry to the recent history and shows it to the whole table right away (pings have no animation).
  */
-export function publishToTable(entry: IRollResult): void {
-  recentRolls = [entry, ...recentRolls].slice(0, ROLL_HISTORY_LIMIT);
-  io?.to(TABLE_ROOM).emit("roll:result", entry);
+export function publishToTable(entry: IRollResult, accountIds: string[] | null = null): void {
+  recentRolls = [{ entry, accountIds }, ...recentRolls].slice(0, ROLL_HISTORY_LIMIT);
+  io?.to(showcaseRooms(accountIds)).emit("roll:result", entry);
   if (entry.kind === "initiative" && !entry.tokenId) void recordInitiative(entry);
 }
 
@@ -328,7 +381,7 @@ export function publishToTable(entry: IRollResult): void {
  */
 async function recordInitiative(entry: IRollResult): Promise<void> {
   const total = entry.rows[0]?.outcome.total;
-  if (total === undefined) return;
+  if (total === undefined || !entry.characterId) return;
   try {
     const delivery = await arenaTurnController.recordInitiative(entry.characterId, total);
     if (delivery) broadcastTurnOrder(delivery);

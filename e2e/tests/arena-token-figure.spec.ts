@@ -13,9 +13,12 @@ import {
 } from "../support/arena";
 import { GM, PLAYER } from "../support/env";
 import { e2eState } from "../support/fixtures";
+import { cleanImages, dropImageFile, imageField, uploadImage } from "../support/images";
 import { loginAs } from "../support/session";
 
 const FIGURE = fileURLToPath(new URL("../fixtures/figure.png", import.meta.url));
+
+const LIBRARY_PREFIX = `E2E Arena imagens ${Date.now().toString(36)}`;
 
 const ROLLS_PANEL = 340;
 
@@ -87,6 +90,7 @@ test.describe("arena: token isométrico, menu do token, copiar e colar", () => {
   test.afterAll(async () => {
     await setLiveScene(gm, previousLive);
     await gm.delete(`/arena/scenes/${sceneId}`);
+    await cleanImages(gm, LIBRARY_PREFIX);
     await gm.dispose();
   });
 
@@ -99,7 +103,7 @@ test.describe("arena: token isométrico, menu do token, copiar e colar", () => {
     await (await openTokenMenu(page)).getByRole("menuitem", { name: "Configurar" }).click();
     const dialog = page.getByRole("dialog", { name: "Configurações do token" });
     await dialog.getByLabel("Nome", { exact: true }).fill("Lobo alfa");
-    await dialog.locator("input[type=file]").setInputFiles(FIGURE);
+    await dropImageFile(imageField(dialog, "Imagem"), FIGURE);
     await dialog.getByText("Isométrico", { exact: true }).click();
     await dialog.getByRole("checkbox", { name: "Mostrar nome no mapa" }).uncheck();
     await dialog.getByRole("button", { name: "Salvar" }).click();
@@ -160,6 +164,26 @@ test.describe("arena: token isométrico, menu do token, copiar e colar", () => {
     }
   });
 
+  test("o Mestre põe uma imagem da biblioteca no mapa pela aba Imagens", async ({ page }) => {
+    const image = await uploadImage(gm, `${LIBRARY_PREFIX} goblin.png`);
+    await loginAs(page, GM);
+    await openArena(page);
+    await page.getByRole("tab", { name: "Imagens" }).click();
+    await page.getByRole("searchbox", { name: "Buscar imagem por nome" }).fill(image.name);
+    await page.getByRole("button", { name: `Ações da imagem ${image.name}` }).click();
+    await page.getByRole("menuitem", { name: "Colocar no mapa" }).click();
+    const dialog = page.getByRole("dialog", { name: "Token da imagem" });
+    await expect(dialog.getByLabel("Nome", { exact: true })).toHaveValue(image.name);
+    await dialog.getByRole("button", { name: "Criar token" }).click();
+    await expect(dialog).toBeHidden();
+    await expect
+      .poll(async () => {
+        const token = (await sceneTokens(gm, sceneId)).find((entry) => entry.name === image.name);
+        return token?.imageUrl ?? null;
+      })
+      .toBe(image.url);
+  });
+
   test("o Mestre solta uma imagem do computador no mapa e cria um token isométrico", async ({
     page,
   }) => {
@@ -194,7 +218,7 @@ test.describe("arena: token isométrico, menu do token, copiar e colar", () => {
       await page.getByRole("button", { name: `Ações de ${name}`, exact: true }).click();
       await page.getByRole("menuitem", { name: "Imagens" }).click();
       const dialog = page.getByRole("dialog", { name: "Imagens" });
-      await dialog.locator("input[type=file]").nth(2).setInputFiles(FIGURE);
+      await dropImageFile(imageField(dialog, "Token isométrico"), FIGURE);
       await dialog.getByText("Isométrico", { exact: true }).click();
       await dialog.getByRole("checkbox", { name: "Mostrar nome do token no mapa" }).uncheck();
       await dialog.getByRole("button", { name: "Salvar imagens" }).click();

@@ -50,13 +50,22 @@ export interface IRolledSpec {
   notes: string[];
 }
 
-export type RollResultKind = IRollKind["kind"] | "levelUp" | IPingEntry["kind"];
+export type RollResultKind = IRollKind["kind"] | "levelUp" | IPingEntry["kind"] | "showcase";
+
+/** Image of a showcase card in the feed (opens the viewer again). */
+export interface IRollImage {
+  showcaseId: string;
+  url: string;
+  thumbUrl: string | null;
+  width: number;
+  height: number;
+}
 
 /** A roll announced before its result is revealed (the table sees who is rolling what, not the dice yet). */
 export interface IRollPending {
   id: string;
   kind: RollResultKind;
-  characterId: string;
+  characterId: string | null;
   characterName: string;
   portraitUrl: string | null;
   rolledByGm: boolean;
@@ -68,7 +77,8 @@ export interface IRollPending {
 export interface IRollResult {
   id: string;
   kind: RollResultKind;
-  characterId: string;
+  /** Sheet that rolled; null on showcase cards (an image shown by the GM). */
+  characterId: string | null;
   characterName: string;
   portraitUrl: string | null;
   rolledByGm: boolean;
@@ -79,4 +89,8 @@ export interface IRollResult {
   createdAt: string;
   /** Arena token an initiative was rolled for (from its menu); absent: every token of the sheet. */
   tokenId?: string;
+  /** Image shown by the GM (showcase cards). */
+  image?: IRollImage;
+  /** Shown only to some players (and the GM); absent: the whole table. */
+  restricted?: boolean;
 }

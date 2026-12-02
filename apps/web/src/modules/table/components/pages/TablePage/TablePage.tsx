@@ -3,13 +3,14 @@
 import Link from "next/link";
 
 import { ARENA_PATH } from "@/modules/arena/arena.constants";
+import { IMAGE_LIBRARY_ROUTE } from "@/modules/images/images.constants";
 import { CharacterLibrary } from "@/modules/library/components";
 import { ProfileDialog } from "@/modules/profile/components";
 import { PresencePanel, RollFeed } from "@/modules/table/components/organisms";
 import { TABLE_TITLES } from "@/modules/table/table.constants";
 import { Button, Icon, Text } from "@/shared/components/atoms";
 
-import { ARENA_LINK_CLASSES } from "./TablePage.constants";
+import { ARENA_LINK_CLASSES, IMAGES_LINK_CLASSES } from "./TablePage.constants";
 import { useTablePage } from "./TablePage.hook";
 
 export function TablePage() {
@@ -42,6 +43,12 @@ export function TablePage() {
               <Icon name="swords" size={12} />
               <span className="max-sm:sr-only">Arena</span>
             </Link>
+            {isGm && (
+              <Link href={IMAGE_LIBRARY_ROUTE} className={IMAGES_LINK_CLASSES}>
+                <Icon name="images" size={12} />
+                <span className="max-sm:sr-only">Imagens</span>
+              </Link>
+            )}
             <Button
               variant="secondary"
               size="sm"

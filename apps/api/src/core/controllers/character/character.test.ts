@@ -10,6 +10,26 @@ const CHARACTER_ID = "6f1c0b2e-8a43-4c4e-9b8d-2f3a1c5d7e90";
 const FOLDER_ID = "0b6d3f6e-2b1a-4c1e-9f0a-7d1e2c3b4a50";
 const PLAYER_ID = "3c2b1a00-1111-4c4e-9b8d-2f3a1c5d7e90";
 
+const LIBRARY_ID = "7a2d3c4e-5f60-4a1b-8c2d-3e4f5a6b7c8d";
+const HUGE_ID = "8b3e4d5f-6a71-4b2c-9d3e-4f5a6b7c8d9e";
+
+const asset = (id: string, side: number) => ({
+  id,
+  hash: id,
+  key: `media/${id}/full.webp`,
+  thumbKey: null,
+  displayKey: null,
+  width: side,
+  height: side,
+  bytes: 1,
+  contentType: "image/webp",
+});
+
+const LIBRARY_ASSETS: Record<string, ReturnType<typeof asset>> = {
+  [LIBRARY_ID]: asset(LIBRARY_ID, 512),
+  [HUGE_ID]: asset(HUGE_ID, 9000),
+};
+
 const character: ICharacter = {
   id: CHARACTER_ID,
   name: "Kael",
@@ -127,8 +147,9 @@ function buildController(
       .mockImplementation(async (body: Buffer) =>
         body.toString() === "not-an-image"
           ? null
-          : { key: "media/new/full.webp", width: 10, height: 10 },
+          : { id: "new", key: "media/new/full.webp", width: 10, height: 10, existing: false },
       ),
+    link: vi.fn(async (id: string) => LIBRARY_ASSETS[id] ?? null),
     release: vi.fn().mockResolvedValue(undefined),
   };
   return {
@@ -385,15 +406,39 @@ describe("character controller", () => {
     expect(assets.ingest).toHaveBeenCalledTimes(1);
   });
 
-  it("drops the new object when saving its key fails", async () => {
-    const { controller, assets } = buildController({
-      setImageKey: vi.fn().mockRejectedValue(new Error("db down")),
+  it("names the uploaded image after the sheet in the library", async () => {
+    const { controller, assets } = buildController();
+    await controller.setImage(gm, CHARACTER_ID, { kind: "art", file: Buffer.from("png") });
+    expect(assets.ingest).toHaveBeenCalledWith(Buffer.from("png"), {
+      name: `${summary.name} · arte`,
+      folderId: null,
+      linked: true,
     });
-    vi.spyOn(console, "error").mockImplementation(() => undefined);
+  });
+
+  it("points a sheet image to a library image that fits", async () => {
+    const { controller, characters, assets } = buildController();
     expect(
-      await controller.setImage(gm, CHARACTER_ID, { kind: "art", file: Buffer.from("png") }),
-    ).toEqual({ error: characterErrors.unexpected });
-    expect(assets.release).toHaveBeenCalledWith("media/new/full.webp");
+      await controller.setImageFromAsset(owner, CHARACTER_ID, "avatar", { assetId: LIBRARY_ID }),
+    ).toEqual({ error: characterErrors.gmOnly });
+    expect(
+      await controller.setImageFromAsset(gm, CHARACTER_ID, "avatar", { assetId: LIBRARY_ID }),
+    ).toMatchObject({ message: "Imagem salva" });
+    expect(characters.setImageKey).toHaveBeenCalledWith(
+      CHARACTER_ID,
+      "avatar",
+      `media/${LIBRARY_ID}/full.webp`,
+    );
+    expect(assets.ingest).not.toHaveBeenCalled();
+    expect(
+      await controller.setImageFromAsset(gm, CHARACTER_ID, "art", { assetId: HUGE_ID }),
+    ).toEqual({ error: characterErrors.imageTooBig });
+    expect(
+      await controller.setImageFromAsset(gm, CHARACTER_ID, "art", { assetId: CHARACTER_ID }),
+    ).toEqual({ error: characterErrors.imageNotFound });
+    expect(await controller.setImageFromAsset(gm, CHARACTER_ID, "art", { assetId: "x" })).toEqual({
+      error: characterErrors.imageNotFound,
+    });
   });
 
   it("removes an image only for the GM", async () => {

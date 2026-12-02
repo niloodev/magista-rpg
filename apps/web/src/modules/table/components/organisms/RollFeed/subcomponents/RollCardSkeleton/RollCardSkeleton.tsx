@@ -5,6 +5,7 @@ import {
   ROLL_CARD_STYLES,
   ROLLED_BY_GM_LABEL,
   SHORT_NOTE_MAX_LENGTH,
+  SHOWCASE_CARD_LABEL,
 } from "@/modules/table/table.constants";
 import { Icon, Skeleton, skeletonSample } from "@/shared/components/atoms";
 import { AvatarSkeleton } from "@/shared/components/molecules";
@@ -55,6 +56,15 @@ export function RollCardSkeleton({ card }: RollCardSkeletonProps) {
             </span>
           )}
         </p>
+        {card.image && (
+          <span className="relative block aspect-video w-full overflow-hidden border border-white/10 bg-void-800">
+            <Skeleton shape="block" className="h-full w-full" />
+            <span className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-2 bg-black/75 py-1.5 font-sans text-xs font-semibold tracking-wider text-gold-300 uppercase">
+              <Icon name="eye" size={14} aria-hidden="true" />
+              {SHOWCASE_CARD_LABEL}
+            </span>
+          </span>
+        )}
         {card.rows.map((row, index) => (
           <div key={index} className="flex items-center gap-3">
             <div className="min-w-0 flex-1">

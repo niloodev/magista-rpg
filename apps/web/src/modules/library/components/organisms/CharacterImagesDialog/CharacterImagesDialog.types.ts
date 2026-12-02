@@ -1,4 +1,4 @@
-import type { CharacterImageKind, TokenStyle } from "@magista/shared";
+import type { CharacterImageKind, ILibraryImage, TokenStyle } from "@magista/shared";
 
 export interface CharacterImagesDialogProps {
   characterId: string;
@@ -16,7 +16,8 @@ export interface CharacterImagesDialogProps {
 }
 
 export interface IImageDraft {
-  file: File | null;
+  /** Image chosen in the library (uploads go through it too). */
+  picked: ILibraryImage | null;
   removed: boolean;
   error: string | null;
 }
@@ -24,5 +25,5 @@ export interface IImageDraft {
 export type ImageDrafts = Record<CharacterImageKind, IImageDraft>;
 
 export type ImageChange =
-  | { kind: CharacterImageKind; action: "upload"; file: File }
+  | { kind: CharacterImageKind; action: "asset"; assetId: string }
   | { kind: CharacterImageKind; action: "remove" };

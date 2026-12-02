@@ -6,7 +6,11 @@ import { useMemo } from "react";
 import { ARENA_PATH } from "@/modules/arena/arena.constants";
 import { SESSION_HINT_KEY, useSkeletonHint } from "@/modules/shell/providers";
 
-import { SHEET_ROUTE_PREFIX, SHEET_WINDOW_ROUTE_PREFIX } from "./RouteSkeleton.constants";
+import {
+  IMAGES_ROUTE,
+  SHEET_ROUTE_PREFIX,
+  SHEET_WINDOW_ROUTE_PREFIX,
+} from "./RouteSkeleton.constants";
 import { parseSessionHint } from "./RouteSkeleton.utils";
 
 /**
@@ -19,6 +23,7 @@ export function useRouteSkeleton() {
   const sheetWindow = pathname.startsWith(SHEET_WINDOW_ROUTE_PREFIX);
   return {
     arena: pathname === ARENA_PATH,
+    images: pathname === IMAGES_ROUTE,
     sheet: sheetWindow || pathname.startsWith(SHEET_ROUTE_PREFIX),
     sheetWindow,
     ...hint,

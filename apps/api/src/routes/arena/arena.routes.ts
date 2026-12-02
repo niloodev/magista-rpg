@@ -10,6 +10,7 @@ import {
   broadcastArenaTokenRemoved,
   broadcastArenaTokens,
   broadcastArenaTokensRemoved,
+  broadcastImagesChanged,
 } from "@/realtime";
 
 import { sendResult, viewerOf, type AuthedResponse } from "@/routes/routes.utils";
@@ -89,7 +90,21 @@ arenaRoutes.put("/scenes/:id/map", async (req, res: AuthedResponse) => {
   }
   const result = await arenaController.setSceneMap(viewer, req.params.id ?? "", upload);
   const changed = sendResult(res, result, ARENA_ERROR_STATUS);
-  if (changed) broadcastArenaScene(changed.scene.id, changed.audience);
+  if (!changed) return;
+  broadcastArenaScene(changed.scene.id, changed.audience);
+  broadcastImagesChanged();
+});
+
+arenaRoutes.put("/scenes/:id/map/asset", async (req, res: AuthedResponse) => {
+  const result = await arenaController.setSceneMapFromAsset(
+    viewerOf(res),
+    req.params.id ?? "",
+    req.body,
+  );
+  const changed = sendResult(res, result, ARENA_ERROR_STATUS);
+  if (!changed) return;
+  broadcastArenaScene(changed.scene.id, changed.audience);
+  broadcastImagesChanged();
 });
 
 arenaRoutes.put("/scenes/:id/board", async (req, res: AuthedResponse) => {
@@ -165,5 +180,19 @@ arenaRoutes.put("/tokens/:id/image", async (req, res: AuthedResponse) => {
   }
   const result = await arenaController.setTokenImage(viewer, req.params.id ?? "", upload);
   const changed = sendResult(res, result, ARENA_ERROR_STATUS);
-  if (changed) broadcastArenaToken(changed);
+  if (!changed) return;
+  broadcastArenaToken(changed);
+  broadcastImagesChanged();
+});
+
+arenaRoutes.put("/tokens/:id/image/asset", async (req, res: AuthedResponse) => {
+  const result = await arenaController.setTokenImageFromAsset(
+    viewerOf(res),
+    req.params.id ?? "",
+    req.body,
+  );
+  const changed = sendResult(res, result, ARENA_ERROR_STATUS);
+  if (!changed) return;
+  broadcastArenaToken(changed);
+  broadcastImagesChanged();
 });

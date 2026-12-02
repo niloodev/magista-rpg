@@ -62,6 +62,31 @@ export function assetKeysFor(assetId: string, type: IImageType): { key: string; 
 }
 
 /**
+ * Key of the display version of a shared asset.
+ */
+export function assetDisplayKeyFor(assetId: string): string {
+  return `${MEDIA_ASSET_PREFIX}${assetId}/display.${IMAGE_TYPES.webp.extension}`;
+}
+
+/**
+ * Runs async jobs at most `limit` at a time, in arrival order (heavy image work must not pile up in memory).
+ */
+export function createLimiter(limit: number) {
+  let running = 0;
+  const waiting: (() => void)[] = [];
+  return async <T>(job: () => Promise<T>): Promise<T> => {
+    if (running >= limit) await new Promise<void>((resolve) => waiting.push(resolve));
+    running += 1;
+    try {
+      return await job();
+    } finally {
+      running -= 1;
+      waiting.shift()?.();
+    }
+  };
+}
+
+/**
  * Asset id of a shared asset key, or null for older keys (stored before assets existed).
  */
 export function assetIdOf(key: string | null): string | null {

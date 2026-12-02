@@ -11,7 +11,11 @@ export const ARENA_SIDEBAR_TABS: TabItem<ArenaSidebarTab>[] = [
     icon: "scroll-text",
   },
   { key: "scenes", label: ARENA_SIDEBAR_TEXTS.scenes, icon: "map" },
+  { key: "images", label: ARENA_SIDEBAR_TEXTS.images, icon: "images" },
 ];
+
+/** Tabs only the GM has. */
+export const ARENA_GM_TABS: readonly ArenaSidebarTab[] = ["scenes", "images"];
 
 export const ARENA_SIDEBAR_CLASSES =
   "absolute top-14 right-0 bottom-0 z-20 flex flex-col border-l border-border bg-black/75 backdrop-blur-sm lite:bg-void-900/95 lite:backdrop-blur-none";

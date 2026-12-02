@@ -17,6 +17,9 @@ import { ARENA_MAP_MAX_PIXELS } from "@magista/shared";
 import { getEnv } from "@/core/services/env";
 
 import {
+  DISPLAY_MAX_SIDE,
+  DISPLAY_WEBP_QUALITY,
+  IMAGE_WORK_CONCURRENCY,
   MAP_WEBP_EFFORT,
   MAP_WEBP_MAX_SIDE,
   MAP_WEBP_QUALITY,
@@ -33,8 +36,10 @@ import type {
 import {
   arenaMapPrefix,
   arenaTokenPrefix,
+  assetDisplayKeyFor,
   assetKeysFor,
   characterMediaPrefix,
+  createLimiter,
   detectImageType,
   readImageSize,
 } from "./media.utils";
@@ -177,6 +182,27 @@ export async function makeThumbnail(body: Buffer): Promise<Buffer | null> {
 }
 
 /**
+ * A WebP version of a big image at most `DISPLAY_MAX_SIDE` on its largest side (null when the image is already
+ * that small, is an animated GIF or cannot be decoded).
+ */
+export async function makeDisplay(body: Buffer): Promise<Buffer | null> {
+  const type = detectImageType(body);
+  const size = readImageSize(body);
+  if (!type || type.extension === "gif" || !size) return null;
+  if (Math.max(size.width, size.height) <= DISPLAY_MAX_SIDE) return null;
+  try {
+    return await sharp(body, { limitInputPixels: ARENA_MAP_MAX_PIXELS })
+      .resize(DISPLAY_MAX_SIDE, DISPLAY_MAX_SIDE, { fit: "inside", withoutEnlargement: true })
+      .webp({ quality: DISPLAY_WEBP_QUALITY })
+      .toBuffer();
+  } catch {
+    return null;
+  }
+}
+
+const imageWork = createLimiter(IMAGE_WORK_CONCURRENCY);
+
+/**
  * Files of the shared image assets: each asset keeps its optimized image and its thumbnail under its own
  * folder, written once and never changed (so URLs can be cached forever).
  */
@@ -184,15 +210,28 @@ export function createAssetFileStore(storage: IMediaStorage): IAssetFileStore {
   return {
     put: async (assetId, body) => {
       if (!detectImageType(body)) return null;
-      const thumb = await makeThumbnail(body);
-      if (!thumb) return null;
-      const full = await optimizeMap(body);
-      const type = detectImageType(full);
+      const made = await imageWork(async () => {
+        const thumb = await makeThumbnail(body);
+        if (!thumb) return null;
+        return { thumb, display: await makeDisplay(body), full: await optimizeMap(body) };
+      });
+      if (!made) return null;
+      const type = detectImageType(made.full);
       if (!type) return null;
       const keys = assetKeysFor(assetId, type);
-      await storage.putObject(keys.key, full, type.contentType);
-      await storage.putObject(keys.thumbKey, thumb, "image/webp");
-      return { ...keys, bytes: full.length, contentType: type.contentType };
+      const displayKey = made.display ? assetDisplayKeyFor(assetId) : null;
+      await storage.putObject(keys.key, made.full, type.contentType);
+      await storage.putObject(keys.thumbKey, made.thumb, "image/webp");
+      if (displayKey && made.display)
+        await storage.putObject(displayKey, made.display, "image/webp");
+      return { ...keys, displayKey, bytes: made.full.length, contentType: type.contentType };
+    },
+    putDisplay: async (assetId, body) => {
+      const display = await imageWork(() => makeDisplay(body));
+      if (!display) return null;
+      const key = assetDisplayKeyFor(assetId);
+      await storage.putObject(key, display, "image/webp");
+      return key;
     },
     readOriginal: async (key) => {
       const stored = await storage.getObject(key);

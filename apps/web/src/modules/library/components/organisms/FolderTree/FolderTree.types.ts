@@ -32,7 +32,7 @@ export interface FolderTreeProps<L extends ITreeLeaf> {
   onExpandFolders: (folderIds: string[]) => void;
   onMove: (move: ITreeMove) => void | Promise<void>;
   /** Text under a folder name from its counts (leaves counting every subfolder, direct subfolders). */
-  folderSummary: (leaves: number, subfolders: number) => string;
+  folderSummary: (leaves: number, subfolders: number, folderId: string) => string;
   folderMenu: (folder: IFolder) => ActionMenuItem[];
   renderLeaf: (leaf: L, slots: ITreeLeafSlots) => ReactNode;
   leafPortrait: (leaf: L) => string | null;

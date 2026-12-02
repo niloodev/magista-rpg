@@ -491,6 +491,7 @@ export function useArenaPage() {
     onError: setActionError,
   });
   const onPlaceCharacter = useStableCallback(placement.placeCharacter);
+  const onPlaceImage = useStableCallback(placement.dropLibraryImage);
   const onDropCharacter = useStableCallback(placement.dropCharacter);
   const onNewNpc = useStableCallback(placement.openNpcDialog);
   const onDropFiles = useStableCallback(placement.dropImages);
@@ -810,7 +811,7 @@ export function useArenaPage() {
     onGoLiveViewed,
     onBackToLive,
     sidebarOpen: sidebar.open,
-    sidebarTab: !isGm && sidebar.tab === "scenes" ? "characters" : sidebar.tab,
+    sidebarTab: !isGm && sidebar.tab !== "characters" ? "characters" : sidebar.tab,
     onSidebarTab: (tab: ArenaSidebarTab) => updateSidebar({ tab }),
     onSidebarOpen: (open: boolean) => updateSidebar({ open }),
     onOpenCharacter: openSheet,
@@ -825,6 +826,7 @@ export function useArenaPage() {
     isOverMap,
     tokenPreviewSize,
     onPlaceCharacter,
+    onPlaceImage,
     onDropCharacter,
     npcDialogOpen: placement.npcDialogOpen,
     onNewNpc,
@@ -837,9 +839,10 @@ export function useArenaPage() {
     onSubmitNpc: placement.submitNpc,
     onDropFiles: isGm && scene && status === "ready" ? onDropFiles : undefined,
     onDropCharacterId: !isGm && scene && status === "ready" ? onDropCharacterId : undefined,
-    imageDrop: placement.imageDropFiles
+    imageDrop: placement.imageDrop
       ? {
-          files: placement.imageDropFiles,
+          files: placement.imageDrop.files,
+          images: placement.imageDrop.images,
           onSubmit: placement.submitImageDrop,
           onClose: placement.closeImageDrop,
         }

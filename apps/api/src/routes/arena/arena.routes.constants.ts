@@ -29,6 +29,7 @@ export const ARENA_ERROR_STATUS: Record<ArenaError, number> = {
   [arenaErrors.imageInvalid]: 415,
   [arenaErrors.mapTooLarge]: 413,
   [arenaErrors.imageTooLarge]: 413,
+  [arenaErrors.imageNotFound]: 404,
   [arenaErrors.unexpected]: 500,
 };
 
