@@ -32,7 +32,8 @@ export function sendResult<T, E extends string>(
   return result.payload;
 }
 
-export type ImageUploadResult = { file: Buffer | undefined } | { error: "tooLarge" | "missing" };
+export type ImageUploadResult =
+  { file: Buffer | undefined; fileName?: string } | { error: "tooLarge" | "missing" };
 
 /**
  * Builds a reader for one multipart image field kept in memory. Oversized or malformed uploads resolve to a
@@ -44,6 +45,7 @@ export function createImageUpload(
 ): (req: Request, res: Response) => Promise<ImageUploadResult> {
   const upload = multer({
     storage: multer.memoryStorage(),
+    defParamCharset: "utf8",
     limits: { fileSize: maxBytes, files: 1, fields: 0, parts: 1 },
   }).single(field);
   return (req, res) =>
@@ -57,7 +59,7 @@ export function createImageUpload(
           resolve({ error: "missing" });
           return;
         }
-        resolve({ file: req.file?.buffer });
+        resolve({ file: req.file?.buffer, fileName: req.file?.originalname });
       });
     });
 }

@@ -6,6 +6,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { settleAnimations } from "../support/animations";
 import { apiAs, payloadOf } from "../support/api";
 import { GM, PLAYER } from "../support/env";
+import { dropImageFile, imageField } from "../support/images";
 import { loginAs } from "../support/session";
 
 const SUFFIX = Date.now().toString(36);
@@ -54,9 +55,8 @@ test.describe("imagens dos personagens (avatar e arte)", () => {
     await page.getByRole("button", { name: "Nova ficha", exact: true }).click();
     const dialog = page.getByRole("dialog", { name: "Nova ficha" });
     await dialog.getByLabel("Nome do personagem").fill(NAME);
-    const inputs = dialog.locator("input[type=file]");
-    await inputs.nth(0).setInputFiles(fixture("avatar.png"));
-    await inputs.nth(1).setInputFiles(fixture("art.png"));
+    await dropImageFile(imageField(dialog, "Avatar"), fixture("avatar.png"));
+    await dropImageFile(imageField(dialog, "Arte"), fixture("art.png"));
     await expect(dialog.getByRole("img", { name: "Prévia: Avatar" })).toBeVisible();
     await expect(dialog.getByRole("img", { name: "Prévia: Arte" })).toBeVisible();
     expect(await axeViolations(page)).toEqual([]);
@@ -101,14 +101,21 @@ test.describe("imagens dos personagens (avatar e arte)", () => {
     const dialog = page.getByRole("dialog", { name: "Imagens" });
     await expect(dialog.getByRole("img", { name: "Prévia: Avatar" })).toBeVisible();
 
-    await dialog.locator("input[type=file]").nth(1).setInputFiles(fixture("not-an-image.png"));
-    await expect(dialog.getByRole("alert")).toHaveText("Escolha uma imagem PNG, JPG, WEBP ou GIF.");
+    const art = imageField(dialog, "Arte");
+    await art.dispatchEvent("drop", {
+      dataTransfer: await page.evaluateHandle(() => {
+        const transfer = new DataTransfer();
+        transfer.items.add(new File(["x"], "falsa.png", { type: "image/png" }));
+        return transfer;
+      }),
+    });
+    await expect(dialog.getByRole("alert")).toHaveText("Envie uma imagem PNG, JPG, WEBP ou GIF.");
 
     await dialog.getByRole("button", { name: /^Remover\W*Arte$/ }).click();
     await expect(dialog.getByText("Será removida ao salvar.")).toBeVisible();
     await dialog.getByRole("button", { name: /^Desfazer\W*Arte$/ }).click();
     await dialog.getByRole("button", { name: /^Remover\W*Arte$/ }).click();
-    await dialog.locator("input[type=file]").nth(0).setInputFiles(fixture("art.png"));
+    await dropImageFile(imageField(dialog, "Avatar"), fixture("art.png"));
     expect(await axeViolations(page)).toEqual([]);
     await dialog.getByRole("button", { name: "Salvar imagens" }).click();
     await expect(dialog).toBeHidden();

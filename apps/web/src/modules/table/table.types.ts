@@ -16,6 +16,8 @@ export interface IFeedCardShape {
   byGm: boolean;
   critical: boolean;
   levelUp: boolean;
+  /** A showcase card (the image block instead of dice rows). */
+  image: boolean;
   rows: IFeedRowShape[];
   short: number[];
   long: number[];

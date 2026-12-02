@@ -14,7 +14,7 @@ import type { ArenaSidebarProps } from "./ArenaSidebar.types";
 import { sidebarTabs } from "./ArenaSidebar.utils";
 
 /**
- * Right sidebar of the Arena, like the Roll20 one: sheets and, for the GM, the scene library, in tabs.
+ * Right sidebar of the Arena, like the Roll20 one: sheets and, for the GM, the scene and image libraries, in tabs.
  * The tab on its edge hides it so the map can take the whole screen.
  */
 export function ArenaSidebar({
@@ -25,6 +25,7 @@ export function ArenaSidebar({
   onOpenChange,
   characters,
   scenes,
+  images,
   width,
   onResize,
   onResizeCommit,
@@ -89,6 +90,17 @@ export function ArenaSidebar({
             >
               <h2 className="sr-only">{ARENA_SIDEBAR_TEXTS.scenes}</h2>
               {scenes}
+            </TabPanel>
+          )}
+          {showScenes && (
+            <TabPanel
+              idPrefix={ARENA_SIDEBAR_ID_PREFIX}
+              tabKey="images"
+              active={!docked.active && tab === "images"}
+              className="min-h-0 flex-1 overflow-y-auto p-4"
+            >
+              <h2 className="sr-only">{ARENA_SIDEBAR_TEXTS.images}</h2>
+              {images}
             </TabPanel>
           )}
           <DockedTabPanels idPrefix={ARENA_SIDEBAR_ID_PREFIX} docked={docked} />

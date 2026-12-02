@@ -5,11 +5,10 @@ import { ensureBucket } from "@/core/services/media";
 async function run(): Promise<void> {
   await ensureBucket();
   const { moved, failed } = await imageAssets.adoptLegacy((line) => console.log(line));
-  const swept = await imageAssets.sweep();
-  console.log(
-    `\n${moved} imagens movidas para a biblioteca, ${failed} com falha, ${swept} sem uso apagadas.`,
-  );
-  if (failed > 0) process.exitCode = 1;
+  console.log(`\n${moved} imagens movidas para a biblioteca, ${failed} com falha.`);
+  const displays = await imageAssets.backfillDisplays((line) => console.log(line));
+  console.log(`${displays.made} versões de exibição criadas, ${displays.failed} com falha.`);
+  if (failed > 0 || displays.failed > 0) process.exitCode = 1;
 }
 
 run()

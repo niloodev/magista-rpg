@@ -40,6 +40,8 @@ export interface IArenaImageStore {
 export interface IStoredAssetFiles {
   key: string;
   thumbKey: string;
+  /** Display version (images larger than `DISPLAY_MAX_SIDE`), or null when the full image is small. */
+  displayKey: string | null;
   bytes: number;
   contentType: string;
 }
@@ -47,6 +49,8 @@ export interface IStoredAssetFiles {
 export interface IAssetFileStore {
   /** Writes the optimized image and its thumbnail of a new asset, or null when the bytes do not decode. */
   put: (assetId: string, body: Buffer) => Promise<IStoredAssetFiles | null>;
+  /** Writes the display version of a stored asset; its key, or null when the image is small or unreadable. */
+  putDisplay: (assetId: string, body: Buffer) => Promise<string | null>;
   /** Bytes of a stored object (to move older images into assets), or null when missing. */
   readOriginal: (key: string) => Promise<Buffer | null>;
   /** Deletes every file of an asset. */

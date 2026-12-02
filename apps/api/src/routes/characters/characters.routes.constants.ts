@@ -24,6 +24,7 @@ export const CHARACTER_ERROR_STATUS: Record<CharacterError, number> = {
   [characterErrors.imageInvalid]: 415,
   [characterErrors.imageTooLarge]: 413,
   [characterErrors.imageTooBig]: 400,
+  [characterErrors.imageNotFound]: 404,
   [characterErrors.unexpected]: 500,
 };
 

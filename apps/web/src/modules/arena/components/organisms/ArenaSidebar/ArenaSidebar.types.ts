@@ -10,6 +10,7 @@ export interface ArenaSidebarProps {
   onOpenChange: (open: boolean) => void;
   characters: ReactNode;
   scenes: ReactNode;
+  images: ReactNode;
   width: number;
   onResize: (width: number) => void;
   onResizeCommit: (width: number) => void;

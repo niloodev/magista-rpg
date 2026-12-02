@@ -50,6 +50,11 @@ export const ROLL_CARD_STYLES = {
 
 export const FEED_FLAG_LEVEL_UP = 4;
 
+/** Feed hint flag of a showcase card (an image shown by the GM). */
+export const FEED_FLAG_IMAGE = 8;
+
+export const SHOWCASE_CARD_LABEL = "Ver imagem";
+
 export const TABLE_OFFLINE_ERROR = "Sem conexão com a mesa. Aguarde reconectar.";
 
 export const TABLE_ACK_TIMEOUT_MS = 8000;
@@ -105,4 +110,5 @@ export const ROLL_KIND_ICONS: Record<RollResultKind, IconName> = {
   levelUp: "chevrons-up",
   trait: "scroll-text",
   item: "package-search",
+  showcase: "presentation",
 };

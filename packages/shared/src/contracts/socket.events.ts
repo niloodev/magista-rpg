@@ -16,6 +16,12 @@ import type {
 } from "../game/rolls/rolls.types";
 import type { AccountRole } from "../schemas/account";
 import type {
+  IShowcase,
+  IShowcaseClosed,
+  IShowcaseRequest,
+  IShowcaseStop,
+} from "../schemas/showcase";
+import type {
   IApplyArenaChangeInput,
   IArenaChangeResult,
   IArenaCharacterStatusEvent,
@@ -69,6 +75,8 @@ export interface ServerToClientEvents {
   "roll:result": (result: IRollResult) => void;
   "roll:history": (results: IRollResult[]) => void;
   "library:changed": () => void;
+  /** The image library changed (an upload, a move, a rename...): the GM tabs fetch it again. */
+  "images:changed": () => void;
   "character:images": (images: ICharacterImages) => void;
   "character:features": (event: ICharacterFeaturesEvent) => void;
   "marked:proposal": (proposal: IMarkedProposal) => void;
@@ -95,6 +103,12 @@ export interface ServerToClientEvents {
   "arena:world-party": (party: IWorldPoint) => void;
   /** The world map fog after a change (the whole mask, so a lost event fixes itself on the next one). */
   "arena:world-fog": (event: IArenaWorldFogEvent) => void;
+  /** The GM shows an image in a full screen viewer (each one closes their own). */
+  "showcase:open": (showcase: IShowcase) => void;
+  /** The GM stopped showing an image: the viewers close it. */
+  "showcase:close": (event: IShowcaseClosed) => void;
+  /** Showcase being shown right now (GM only, also sent on connect); null when none. */
+  "showcase:active": (showcase: IShowcase | null) => void;
 }
 
 export interface ClientToServerEvents {
@@ -140,6 +154,11 @@ export interface ClientToServerEvents {
     request: IPaintWorldFogInput,
     ack: (result: ControllerResult<IArenaWorldFogEvent>) => void,
   ) => void;
+  "showcase:show": (
+    request: IShowcaseRequest,
+    ack: (result: ControllerResult<IShowcase>) => void,
+  ) => void;
+  "showcase:stop": (request: IShowcaseStop, ack: (result: ControllerResult<null>) => void) => void;
 }
 
 export interface SocketData {

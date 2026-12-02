@@ -22,7 +22,7 @@ import {
   setCharacterAccess,
   setCharacterFeatures,
   setCharacterTokenSettings,
-  uploadCharacterImage,
+  setCharacterImageFromAsset,
 } from "@/modules/library/services";
 import { CHARACTER_IMAGE_FIELDS } from "@/modules/library/library.constants";
 import { useApp, useAppStoreApi } from "@/modules/shell/store";
@@ -81,9 +81,9 @@ export function useLibraryDialogs({
     if (isErrorResult(created)) return created.error;
     const failures: string[] = [];
     for (const field of CHARACTER_IMAGE_FIELDS) {
-      const file = images[field.kind];
-      if (!file) continue;
-      const uploaded = await uploadCharacterImage(created.payload.id, field.kind, file);
+      const chosen = images[field.kind];
+      if (!chosen) continue;
+      const uploaded = await setCharacterImageFromAsset(created.payload.id, field.kind, chosen.id);
       if (isErrorResult(uploaded)) failures.push(`${field.label}: ${uploaded.error}`);
       else if (field.kind === "figure")
         await setCharacterTokenSettings(created.payload.id, { style: "figure" });

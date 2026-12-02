@@ -1,38 +1,52 @@
 "use client";
 
-import type { TokenStyle } from "@magista/shared";
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { ARENA_NAME_MAX_LENGTH, type TokenStyle } from "@magista/shared";
+import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
 
+import { toMediaUrl } from "@/core/services/http";
 import { tokenNameFromFile } from "@/modules/arena/arena.utils";
 import { useFilePreviews } from "@/shared/hooks";
 
 import type { ArenaImageTokenDialogProps } from "./ArenaImageTokenDialog.types";
-import { looksLikeFigure } from "./ArenaImageTokenDialog.utils";
+import { looksLikeFigure, urlLooksLikeFigure } from "./ArenaImageTokenDialog.utils";
 
 /**
  * Names (from the file names) and style of the tokens made from dropped images. The style starts as the one
  * the first image suggests (transparent border: isometric) until the GM picks one.
  */
-export function useArenaImageTokenDialog({ files, onSubmit }: ArenaImageTokenDialogProps) {
+export function useArenaImageTokenDialog({ files, images, onSubmit }: ArenaImageTokenDialogProps) {
   const formId = useId();
-  const [names, setNames] = useState(() => files.map((file) => tokenNameFromFile(file.name)));
+  const [names, setNames] = useState(() => [
+    ...files.map((file) => tokenNameFromFile(file.name)),
+    ...images.map((image) => image.name.slice(0, ARENA_NAME_MAX_LENGTH)),
+  ]);
   const [style, setStyle] = useState<TokenStyle>("portrait");
   const picked = useRef(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
-  const previews = useFilePreviews(files);
+  const filePreviews = useFilePreviews(files);
+  const imagePreviews = useMemo(
+    () => images.map((image) => toMediaUrl(image.thumbUrl ?? image.url)),
+    [images],
+  );
+  const previews = useMemo(
+    () => [...filePreviews, ...imagePreviews],
+    [filePreviews, imagePreviews],
+  );
 
   useEffect(() => {
     const [first] = files;
-    if (!first) return;
+    const firstImage = imagePreviews[0];
+    if (!first && !firstImage) return;
     let active = true;
-    void looksLikeFigure(first).then((figure) => {
+    const probe = first ? looksLikeFigure(first) : urlLooksLikeFigure(firstImage ?? "");
+    void probe.then((figure) => {
       if (active && !picked.current) setStyle(figure ? "figure" : "portrait");
     });
     return () => {
       active = false;
     };
-  }, [files]);
+  }, [files, imagePreviews]);
 
   const onStyleChange = (next: TokenStyle) => {
     picked.current = true;
@@ -54,7 +68,7 @@ export function useArenaImageTokenDialog({ files, onSubmit }: ArenaImageTokenDia
 
   return {
     formId,
-    count: files.length,
+    count: files.length + images.length,
     names,
     previews,
     style,

@@ -1,10 +1,9 @@
+import type { CharacterImageKind, ILibraryImage } from "@magista/shared";
+
 import type { SelectOption } from "@/shared/components/atoms";
 
-export interface INameDialogImages {
-  avatar: File | null;
-  art: File | null;
-  figure: File | null;
-}
+/** Images chosen in the library for the new sheet. */
+export type INameDialogImages = Record<CharacterImageKind, ILibraryImage | null>;
 
 export interface INameDialogValues {
   name: string;

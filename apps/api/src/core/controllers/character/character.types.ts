@@ -20,7 +20,7 @@ export interface ICharacterControllerDeps {
   folders: Pick<IFolderModels, "findById">;
   accounts: Pick<IAccountModels, "countPlayersByIds">;
   images: ICharacterImageStore;
-  assets: Pick<IImageAssets, "ingest" | "release">;
+  assets: Pick<IImageAssets, "ingest" | "link" | "release">;
 }
 
 export interface IImageUpload {
@@ -62,6 +62,13 @@ export interface ICharacterController {
   setAccess: (viewer: IViewer, id: string, input: unknown) => Result<IAccessChange>;
   listAccessibleIds: (viewer: IViewer) => Result<string[]>;
   setImage: (viewer: IViewer, id: string, upload: IImageUpload) => Result<IImageChange>;
+  /** Points a sheet image to an image already in the library (no upload). */
+  setImageFromAsset: (
+    viewer: IViewer,
+    id: string,
+    kind: string,
+    input: unknown,
+  ) => Result<IImageChange>;
   removeImage: (viewer: IViewer, id: string, kind: string) => Result<IImageChange>;
   setFeatures: (viewer: IViewer, id: string, input: unknown) => Result<IFeaturesChange>;
   /** Chooses whether the character's tokens use the round avatar or the isometric figure (GM only). */

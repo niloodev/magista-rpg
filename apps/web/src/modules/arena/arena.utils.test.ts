@@ -101,6 +101,8 @@ describe("arena utils", () => {
     };
     expect(arenaHint(30, "Ruínas", panels)).toEqual([12, 6, 420, 0, 0]);
     expect(arenaHint(0, null, { ...panels, tab: "scenes" })[4]).toBe(1);
+    expect(arenaHint(0, null, { ...panels, tab: "images" })[4]).toBe(2);
+    expect(parseArenaHint([0, 0, 360, 340, 2]).tab).toBe("images");
     expect(parseArenaHint([2, 6, 0, 330, 1])).toEqual({
       known: true,
       tray: 2,

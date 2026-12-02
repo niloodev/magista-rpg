@@ -90,7 +90,8 @@ export interface IArenaChangeMenuState {
 
 /** A token that may deal a change, as the menu shows it. */
 /** What saving the token settings does to the NPC image. */
-export type ArenaTokenImageChange = { action: "upload"; file: File } | { action: "remove" } | null;
+export type ArenaTokenImageChange =
+  { action: "asset"; assetId: string } | { action: "remove" } | null;
 
 /** A token portrait outside the map: its image and whether it is an isometric figure. */
 export interface IArenaTokenImage {
@@ -116,7 +117,7 @@ export interface IArenaHint {
   tab: ArenaSidebarTab;
 }
 
-export type ArenaSidebarTab = "characters" | "scenes";
+export type ArenaSidebarTab = "characters" | "scenes" | "images";
 
 /** Side panel a sheet can be docked into: the roll feed (left) or the sidebar (right). */
 export type ArenaDockSide = "left" | "right";

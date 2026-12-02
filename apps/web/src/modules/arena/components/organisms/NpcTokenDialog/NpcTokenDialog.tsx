@@ -3,8 +3,9 @@
 import { ARENA_NAME_MAX_LENGTH } from "@magista/shared";
 
 import { ARENA_PLACEMENT_TEXTS } from "@/modules/arena/arena.constants";
+import { LibraryImageField } from "@/modules/images/components/organisms/LibraryImageField";
 import { Button, Icon, Input } from "@/shared/components/atoms";
-import { FormField, ImageField, Modal, TokenStyleChoice } from "@/shared/components/molecules";
+import { FormField, Modal, TokenStyleChoice } from "@/shared/components/molecules";
 
 import { useNpcTokenDialog } from "./NpcTokenDialog.hook";
 import type { NpcTokenDialogProps } from "./NpcTokenDialog.types";
@@ -17,17 +18,19 @@ export function NpcTokenDialog({ onSubmit, onClose }: NpcTokenDialogProps) {
   const {
     formId,
     name,
-    file,
+    picked,
     style,
     preview,
+    hasImage,
+    onImageChange,
     onStyleChange,
     nameError,
-    imageError,
     formError,
     pending,
     onNameChange,
-    onFileChange,
     submit,
+    busy,
+    busyHandler,
   } = useNpcTokenDialog({ onSubmit });
   return (
     <Modal
@@ -45,7 +48,7 @@ export function NpcTokenDialog({ onSubmit, onClose }: NpcTokenDialogProps) {
             form={formId}
             variant="primary"
             size="sm"
-            loading={pending}
+            loading={pending || busy}
             icon={<Icon name="check" size={14} />}
           >
             {ARENA_PLACEMENT_TEXTS.npcSubmit}
@@ -74,7 +77,7 @@ export function NpcTokenDialog({ onSubmit, onClose }: NpcTokenDialogProps) {
             onChange={(event) => onNameChange(event.target.value)}
           />
         </FormField>
-        <ImageField
+        <LibraryImageField
           id={`${formId}-image`}
           label={ARENA_PLACEMENT_TEXTS.npcImage}
           hint={
@@ -83,11 +86,12 @@ export function NpcTokenDialog({ onSubmit, onClose }: NpcTokenDialogProps) {
               : ARENA_PLACEMENT_TEXTS.npcImageHint
           }
           shape={style === "figure" ? "figure" : "circle"}
-          file={file}
-          currentUrl={null}
-          error={imageError}
-          onFileChange={onFileChange}
-          onRemoveCurrent={() => onFileChange(null)}
+          use="token"
+          onBusyChange={busyHandler("image")}
+          value={picked}
+          currentPath={null}
+          onChange={onImageChange}
+          onRemoveCurrent={() => onImageChange(null)}
         />
         <TokenStyleChoice
           id={`${formId}-style`}
@@ -96,7 +100,7 @@ export function NpcTokenDialog({ onSubmit, onClose }: NpcTokenDialogProps) {
           onChange={onStyleChange}
           portraitUrl={preview}
           figureUrl={preview}
-          figureDisabledReason={file ? null : ARENA_PLACEMENT_TEXTS.styleNeedsImage}
+          figureDisabledReason={hasImage ? null : ARENA_PLACEMENT_TEXTS.styleNeedsImage}
         />
         {formError && (
           <p

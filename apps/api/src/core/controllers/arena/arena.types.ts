@@ -39,7 +39,7 @@ export interface IArenaControllerDeps {
   >;
   accounts: Pick<IAccountModels, "countPlayersByIds">;
   images: IArenaImageStore;
-  assets: Pick<IImageAssets, "ingest" | "release">;
+  assets: Pick<IImageAssets, "ingest" | "link" | "release">;
   worlds: Pick<IArenaWorldModels, "findWorld">;
 }
 
@@ -148,12 +148,20 @@ export interface IArenaController {
   renameScene: (viewer: IViewer, id: string, input: unknown) => Result<IArenaSceneChange>;
   deleteScene: (viewer: IViewer, id: string) => Result<IArenaSceneRemoval>;
   setSceneMap: (viewer: IViewer, id: string, upload: IArenaUpload) => Result<IArenaSceneChange>;
+  /** Points a scene to a map already in the image library (tokens follow the map like an upload). */
+  setSceneMapFromAsset: (viewer: IViewer, id: string, input: unknown) => Result<IArenaSceneChange>;
   setSceneBoard: (viewer: IViewer, id: string, input: unknown) => Result<IArenaSceneChange>;
   setActiveScene: (viewer: IViewer, input: unknown) => Result<IArenaActiveChange>;
   createToken: (viewer: IViewer, sceneId: string, input: unknown) => Result<IArenaTokenChange>;
   updateToken: (viewer: IViewer, id: string, input: unknown) => Result<IArenaTokenChange>;
   deleteToken: (viewer: IViewer, id: string) => Result<IArenaTokenRemoval>;
   setTokenImage: (viewer: IViewer, id: string, upload: IArenaUpload) => Result<IArenaTokenChange>;
+  /** Points an NPC token to an image already in the image library. */
+  setTokenImageFromAsset: (
+    viewer: IViewer,
+    id: string,
+    input: unknown,
+  ) => Result<IArenaTokenChange>;
   /** Takes the own image off an NPC token (it shows its initial again, as a round token). */
   removeTokenImage: (viewer: IViewer, id: string) => Result<IArenaTokenChange>;
   move: (viewer: IViewer, input: unknown) => Result<IArenaMoveChanges>;

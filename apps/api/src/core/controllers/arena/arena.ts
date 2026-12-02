@@ -29,6 +29,9 @@ import {
   removeTurnEntries,
   visibleTurnOrder,
   encodeFogMask,
+  contextImageName,
+  imageFitsUse,
+  useImageInputSchema,
 } from "@magista/shared";
 
 import { arenaSceneModels } from "@/core/models/arenaScene";
@@ -415,25 +418,52 @@ export function createArenaController({
     )
       return { error: arenaErrors.mapTooBig };
     try {
-      if (!(await scenes.findById(id))) return { error: arenaErrors.sceneNotFound };
+      const scene = await scenes.findById(id);
+      if (!scene) return { error: arenaErrors.sceneNotFound };
       await measureOldMaps();
-      const stored = await assets.ingest(upload.file);
-      if (!stored) return { error: arenaErrors.imageInvalid };
-      const { key } = stored;
-      const change = await scenes.setMapKey(id, key, size).catch(async (error: unknown) => {
-        await cleanup(assets.release(key));
-        throw error;
+      const stored = await assets.ingest(upload.file, {
+        name: contextImageName(scene.name, "mapa"),
+        folderId: null,
+        linked: true,
       });
-      if (!change) {
-        await cleanup(assets.release(key));
-        return { error: arenaErrors.sceneNotFound };
-      }
-      if (change.previousKey && change.previousKey !== key)
-        await cleanup(assets.release(change.previousKey));
-      const audience = sceneAudience(id, await scenes.findActiveSceneId());
-      return { message: "Mapa salvo", payload: { scene: change.scene, audience } };
+      if (!stored) return { error: arenaErrors.imageInvalid };
+      return await linkSceneMap(id, stored.key, size);
     } catch (error) {
       return failed("setSceneMap", error);
+    }
+  };
+
+  const linkSceneMap = async (
+    id: string,
+    key: string,
+    size: { width: number; height: number },
+  ): Promise<Awaited<ReturnType<IArenaController["setSceneMap"]>>> => {
+    const change = await scenes.setMapKey(id, key, size);
+    if (!change) return { error: arenaErrors.sceneNotFound };
+    if (change.previousKey && change.previousKey !== key)
+      await cleanup(assets.release(change.previousKey));
+    const audience = sceneAudience(id, await scenes.findActiveSceneId());
+    return { message: "Mapa salvo", payload: { scene: change.scene, audience } };
+  };
+
+  const setSceneMapFromAsset: IArenaController["setSceneMapFromAsset"] = async (
+    viewer,
+    id,
+    input,
+  ) => {
+    if (viewer.role !== "GM") return { error: arenaErrors.gmOnly };
+    if (!isId(id)) return { error: arenaErrors.sceneNotFound };
+    const parsed = useImageInputSchema.safeParse(input);
+    if (!parsed.success) return { error: arenaErrors.imageNotFound };
+    try {
+      if (!(await scenes.findById(id))) return { error: arenaErrors.sceneNotFound };
+      await measureOldMaps();
+      const asset = await assets.link(parsed.data.assetId);
+      if (!asset) return { error: arenaErrors.imageNotFound };
+      if (!imageFitsUse(asset, "map")) return { error: arenaErrors.mapTooBig };
+      return await linkSceneMap(id, asset.key, { width: asset.width, height: asset.height });
+    } catch (error) {
+      return failed("setSceneMapFromAsset", error);
     }
   };
 
@@ -651,26 +681,52 @@ export function createArenaController({
       const existing = await tokens.findById(id);
       if (!existing) return { error: arenaErrors.tokenNotFound };
       if (existing.characterId) return { error: arenaErrors.npcOnly };
-      const stored = await assets.ingest(upload.file);
-      if (!stored) return { error: arenaErrors.imageInvalid };
-      const { key } = stored;
-      const change = await tokens.setImageKey(id, key).catch(async (error: unknown) => {
-        await cleanup(assets.release(key));
-        throw error;
+      const stored = await assets.ingest(upload.file, {
+        name: contextImageName(existing.name ?? "Token", "token"),
+        folderId: null,
+        linked: true,
       });
-      if (!change) {
-        await cleanup(assets.release(key));
-        return { error: arenaErrors.tokenNotFound };
-      }
-      if (change.previousKey && change.previousKey !== key)
-        await cleanup(assets.release(change.previousKey));
-      const audience = tokenAudience(change.token, await scenes.findActiveSceneId());
-      return {
-        message: "Imagem salva",
-        payload: { token: change.token, audience, previousAudience: audience },
-      };
+      if (!stored) return { error: arenaErrors.imageInvalid };
+      return await linkTokenImage(id, stored.key);
     } catch (error) {
       return failed("setTokenImage", error);
+    }
+  };
+
+  const linkTokenImage = async (
+    id: string,
+    key: string,
+  ): Promise<Awaited<ReturnType<IArenaController["setTokenImage"]>>> => {
+    const change = await tokens.setImageKey(id, key);
+    if (!change) return { error: arenaErrors.tokenNotFound };
+    if (change.previousKey && change.previousKey !== key)
+      await cleanup(assets.release(change.previousKey));
+    const audience = tokenAudience(change.token, await scenes.findActiveSceneId());
+    return {
+      message: "Imagem salva",
+      payload: { token: change.token, audience, previousAudience: audience },
+    };
+  };
+
+  const setTokenImageFromAsset: IArenaController["setTokenImageFromAsset"] = async (
+    viewer,
+    id,
+    input,
+  ) => {
+    if (viewer.role !== "GM") return { error: arenaErrors.gmOnly };
+    if (!isId(id)) return { error: arenaErrors.tokenNotFound };
+    const parsed = useImageInputSchema.safeParse(input);
+    if (!parsed.success) return { error: arenaErrors.imageNotFound };
+    try {
+      const existing = await tokens.findById(id);
+      if (!existing) return { error: arenaErrors.tokenNotFound };
+      if (existing.characterId) return { error: arenaErrors.npcOnly };
+      const asset = await assets.link(parsed.data.assetId);
+      if (!asset) return { error: arenaErrors.imageNotFound };
+      if (!imageFitsUse(asset, "token")) return { error: arenaErrors.tokenImageTooBig };
+      return await linkTokenImage(id, asset.key);
+    } catch (error) {
+      return failed("setTokenImageFromAsset", error);
     }
   };
 
@@ -855,12 +911,14 @@ export function createArenaController({
     renameScene,
     deleteScene,
     setSceneMap,
+    setSceneMapFromAsset,
     setSceneBoard,
     setActiveScene,
     createToken,
     updateToken,
     deleteToken,
     setTokenImage,
+    setTokenImageFromAsset,
     move,
     updateTokens,
     deleteTokens,

@@ -1,9 +1,9 @@
 "use client";
 
-import { toMediaUrl } from "@/core/services/http";
+import { LibraryImageField } from "@/modules/images/components/organisms/LibraryImageField";
 import { CHARACTER_IMAGE_FIELDS, TOKEN_STYLE_TEXTS } from "@/modules/library/library.constants";
 import { Button, Checkbox, Icon } from "@/shared/components/atoms";
-import { ImageField, Modal, TokenStyleChoice } from "@/shared/components/molecules";
+import { Modal, TokenStyleChoice } from "@/shared/components/molecules";
 
 import { useCharacterImagesDialog } from "./CharacterImagesDialog.hook";
 import type { CharacterImagesDialogProps } from "./CharacterImagesDialog.types";
@@ -14,17 +14,20 @@ export function CharacterImagesDialog(props: CharacterImagesDialogProps) {
     drafts,
     formError,
     pending,
-    currentUrlOf,
     style,
     figureDisabled,
     onStyleChange,
     showName,
     onShowNameChange,
     isRemoved,
-    onFileChange,
+    savedOf,
+    previewOf,
+    onPick,
     onRemoveCurrent,
     onUndoRemove,
     submit,
+    busy,
+    busyHandler,
   } = useCharacterImagesDialog(props);
   return (
     <Modal
@@ -43,7 +46,7 @@ export function CharacterImagesDialog(props: CharacterImagesDialogProps) {
             form={formId}
             variant="primary"
             size="sm"
-            loading={pending}
+            loading={pending || busy}
             icon={<Icon name="check" size={14} />}
           >
             Salvar imagens
@@ -59,20 +62,21 @@ export function CharacterImagesDialog(props: CharacterImagesDialogProps) {
       >
         {CHARACTER_IMAGE_FIELDS.map((field) => (
           <div key={field.kind} className="grid gap-2 border border-white/10 bg-black/30 p-4">
-            <ImageField
+            <LibraryImageField
               id={`${formId}-${field.kind}`}
               label={field.label}
-              hint={field.hint}
+              hint={field.description}
               shape={field.shape}
-              file={drafts[field.kind].file}
-              currentUrl={toMediaUrl(currentUrlOf(field.kind))}
-              error={drafts[field.kind].error}
-              onFileChange={(file) => onFileChange(field.kind, file)}
-              onRemoveCurrent={() => onRemoveCurrent(field.kind)}
+              use={field.kind}
+              onBusyChange={busyHandler(field.kind)}
+              value={drafts[field.kind].picked}
+              currentPath={savedOf(field.kind)}
               removed={isRemoved(field.kind)}
+              error={drafts[field.kind].error}
+              onChange={(image) => onPick(field.kind, image)}
+              onRemoveCurrent={() => onRemoveCurrent(field.kind)}
               onUndoRemove={() => onUndoRemove(field.kind)}
             />
-            <p className="font-sans text-[13px] text-muted-strong">{field.description}</p>
           </div>
         ))}
         <div className="grid gap-4 border border-white/10 bg-black/30 p-4">
@@ -81,8 +85,8 @@ export function CharacterImagesDialog(props: CharacterImagesDialogProps) {
             legend={TOKEN_STYLE_TEXTS.legend}
             value={style}
             onChange={onStyleChange}
-            portraitUrl={toMediaUrl(currentUrlOf("avatar") ?? currentUrlOf("art"))}
-            figureUrl={toMediaUrl(currentUrlOf("figure"))}
+            portraitUrl={previewOf("avatar") ?? previewOf("art")}
+            figureUrl={previewOf("figure")}
             figureDisabledReason={figureDisabled ? TOKEN_STYLE_TEXTS.needsFigure : null}
           />
           <div className="grid gap-1">

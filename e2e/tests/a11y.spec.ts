@@ -2,7 +2,9 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
 import { settleAnimations } from "../support/animations";
-import { PLAYER } from "../support/env";
+import { apiAs } from "../support/api";
+import { GM, PLAYER } from "../support/env";
+import { cleanImages, uploadImage } from "../support/images";
 import { e2eState } from "../support/fixtures";
 import { loginAs, openSheet } from "../support/session";
 
@@ -39,6 +41,32 @@ test.describe("acessibilidade (axe, WCAG 2.1 AA)", () => {
     await page.getByRole("button", { name: "Perfil" }).click();
     await expect(page.getByRole("dialog", { name: "Perfil" })).toBeVisible();
     expect(await violations(page)).toEqual([]);
+  });
+
+  test("biblioteca de imagens, seletor e mostrar aos jogadores", async ({ page }) => {
+    const prefix = `E2E A11y ${Date.now().toString(36)}`;
+    const gm = await apiAs(GM);
+    const image = await uploadImage(gm, `${prefix}.png`);
+    await loginAs(page, GM);
+    await page.goto("/mesa/imagens");
+    await expect(page.locator("[data-skeleton-region]")).toHaveCount(0);
+    await page.getByRole("button", { name: image.name, exact: true }).click();
+    expect(await violations(page), "página").toEqual([]);
+    await page
+      .getByRole("complementary", { name: "Detalhes da imagem" })
+      .getByRole("button", { name: "Mostrar aos jogadores" })
+      .click();
+    await expect(page.getByRole("dialog", { name: "Mostrar aos jogadores" })).toBeVisible();
+    expect(await violations(page), "mostrar").toEqual([]);
+    await page.keyboard.press("Escape");
+    await page.getByRole("link", { name: "Voltar para a mesa" }).click();
+    await page.getByRole("button", { name: "Nova ficha", exact: true }).click();
+    await page.getByRole("button", { name: /^Escolher imagem\W*Avatar$/ }).click();
+    await expect(page.getByRole("dialog", { name: "Escolher avatar da biblioteca" })).toBeVisible();
+    await expect(page.locator("[data-skeleton-region]")).toHaveCount(0);
+    expect(await violations(page), "seletor").toEqual([]);
+    await cleanImages(gm, prefix);
+    await gm.dispose();
   });
 
   test("abas navegáveis pelo teclado", async ({ page }) => {

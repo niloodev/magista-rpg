@@ -1,8 +1,9 @@
 "use client";
 
+import { LibraryImageField } from "@/modules/images/components/organisms/LibraryImageField";
 import { CHARACTER_IMAGE_FIELDS } from "@/modules/library/library.constants";
 import { Button, Icon, Input, Select } from "@/shared/components/atoms";
-import { FormField, ImageField, Modal } from "@/shared/components/molecules";
+import { FormField, Modal } from "@/shared/components/molecules";
 
 import { useNameDialog } from "./NameDialog.hook";
 import type { NameDialogProps } from "./NameDialog.types";
@@ -26,11 +27,12 @@ export function NameDialog({
     error,
     pending,
     images,
-    imageErrors,
     onNameChange,
     onImageChange,
     setFolderValue,
     submit,
+    busy,
+    busyHandler,
   } = useNameDialog({ initialName, initialFolderId, onSubmit });
   return (
     <Modal
@@ -48,7 +50,7 @@ export function NameDialog({
             form={formId}
             variant="primary"
             size="sm"
-            loading={pending}
+            loading={pending || busy}
             icon={<Icon name="check" size={14} />}
           >
             {submitLabel}
@@ -84,16 +86,17 @@ export function NameDialog({
         )}
         {withImages &&
           CHARACTER_IMAGE_FIELDS.map((field) => (
-            <ImageField
+            <LibraryImageField
               key={field.kind}
               id={`${formId}-${field.kind}`}
               label={field.label}
-              hint={field.hint}
+              hint={field.description}
               shape={field.shape}
-              file={images[field.kind]}
-              currentUrl={null}
-              error={imageErrors[field.kind]}
-              onFileChange={(file) => onImageChange(field.kind, file)}
+              use={field.kind}
+              onBusyChange={busyHandler(field.kind)}
+              value={images[field.kind]}
+              currentPath={null}
+              onChange={(image) => onImageChange(field.kind, image)}
               onRemoveCurrent={() => onImageChange(field.kind, null)}
             />
           ))}

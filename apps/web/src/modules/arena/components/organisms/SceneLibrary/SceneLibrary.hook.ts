@@ -20,7 +20,7 @@ import {
   renameArenaFolder,
   renameArenaScene,
   setArenaSceneBoard,
-  uploadArenaSceneMap,
+  setArenaSceneMapFromAsset,
 } from "@/modules/arena/services";
 import type { ITreeMove } from "@/modules/library/library.types";
 import type { ITreeLeafSlots } from "@/modules/library/components";
@@ -134,15 +134,20 @@ export function useSceneLibrary({
     [],
   );
 
-  const submitScene = async ({ name, file }: ISceneFormValues): Promise<string | null> => {
+  const sendMap = (sceneId: string, { picked }: ISceneFormValues) =>
+    picked ? setArenaSceneMapFromAsset(sceneId, picked.id) : null;
+
+  const submitScene = async (values: ISceneFormValues): Promise<string | null> => {
+    const { name } = values;
     if (dialog?.type !== "createScene") return null;
     const created = await createArenaScene(name, dialog.folderId);
     if (isErrorResult(created)) return created.error;
     if (dialog.folderId) expandFolders([dialog.folderId]);
     setDialog(null);
     onPreview(created.payload.id);
-    if (file) {
-      const uploaded = await uploadArenaSceneMap(created.payload.id, file);
+    const sending = sendMap(created.payload.id, values);
+    if (sending) {
+      const uploaded = await sending;
       if (isErrorResult(uploaded)) setNotice(`${SCENE_TEXTS.mapNotSent} ${uploaded.error}`);
     }
     return null;
@@ -169,9 +174,11 @@ export function useSceneLibrary({
     return null;
   };
 
-  const submitMap = async ({ file }: ISceneFormValues): Promise<string | null> => {
-    if (dialog?.type !== "changeMap" || !file) return null;
-    const result = await uploadArenaSceneMap(dialog.scene.id, file);
+  const submitMap = async (values: ISceneFormValues): Promise<string | null> => {
+    if (dialog?.type !== "changeMap") return null;
+    const sending = sendMap(dialog.scene.id, values);
+    if (!sending) return null;
+    const result = await sending;
     if (isErrorResult(result)) return result.error;
     setDialog(null);
     return null;

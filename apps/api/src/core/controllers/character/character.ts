@@ -11,6 +11,9 @@ import {
   setTokenSettingsInputSchema,
   updateSheetInputSchema,
   CHARACTER_IMAGE_MAX_SIDE,
+  contextImageName,
+  imageFitsUse,
+  useImageInputSchema,
 } from "@magista/shared";
 
 import { accountModels } from "@/core/models/account";
@@ -20,6 +23,7 @@ import { imageAssets } from "@/core/controllers/mediaAsset";
 import { characterImages, MEDIA_MAX_BYTES } from "@/core/services/media";
 
 import { canAccessCharacter } from "../controllers.utils";
+import { CHARACTER_IMAGE_NAMES } from "./character.constants";
 import { touchesGmOnlyFields } from "./character.utils";
 import { characterErrors } from "./character.errors";
 import type { ICharacterController, ICharacterControllerDeps } from "./character.types";
@@ -189,8 +193,13 @@ export function createCharacterController({
     if (size.width > CHARACTER_IMAGE_MAX_SIDE || size.height > CHARACTER_IMAGE_MAX_SIDE)
       return { error: characterErrors.imageTooBig };
     try {
-      if (!(await characters.exists(id))) return { error: characterErrors.notFound };
-      const stored = await assets.ingest(upload.file);
+      const character = await characters.findSummary(id);
+      if (!character) return { error: characterErrors.notFound };
+      const stored = await assets.ingest(upload.file, {
+        name: contextImageName(character.name, CHARACTER_IMAGE_NAMES[kind.data]),
+        folderId: null,
+        linked: true,
+      });
       if (!stored) return { error: characterErrors.imageInvalid };
       try {
         return { message: "Imagem salva", payload: await replaceImage(id, kind.data, stored.key) };
@@ -200,6 +209,29 @@ export function createCharacterController({
       }
     } catch (error) {
       return failed("setImage", error);
+    }
+  };
+
+  const setImageFromAsset: ICharacterController["setImageFromAsset"] = async (
+    viewer,
+    id,
+    rawKind,
+    input,
+  ) => {
+    if (viewer.role !== "GM") return { error: characterErrors.gmOnly };
+    if (!characterIdSchema.safeParse(id).success) return { error: characterErrors.notFound };
+    const kind = characterImageKindSchema.safeParse(rawKind);
+    if (!kind.success) return { error: characterErrors.invalidImageKind };
+    const parsed = useImageInputSchema.safeParse(input);
+    if (!parsed.success) return { error: characterErrors.imageNotFound };
+    try {
+      if (!(await characters.exists(id))) return { error: characterErrors.notFound };
+      const asset = await assets.link(parsed.data.assetId);
+      if (!asset) return { error: characterErrors.imageNotFound };
+      if (!imageFitsUse(asset, kind.data)) return { error: characterErrors.imageTooBig };
+      return { message: "Imagem salva", payload: await replaceImage(id, kind.data, asset.key) };
+    } catch (error) {
+      return failed("setImageFromAsset", error);
     }
   };
 
@@ -257,6 +289,7 @@ export function createCharacterController({
     setFeatures,
     setTokenSettings,
     setImage,
+    setImageFromAsset,
     removeImage,
     listCharacters,
     listAccessibleIds,

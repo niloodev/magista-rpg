@@ -11,12 +11,12 @@ import {
   ARENA_PLACEMENT_TEXTS,
   ARENA_STATUS_TEXTS,
 } from "@/modules/arena/arena.constants";
+import { LibraryImageField } from "@/modules/images/components/organisms/LibraryImageField";
 import { ResourceBar } from "@/modules/sheet/components/molecules";
 import { Button, Checkbox, Icon, Input } from "@/shared/components/atoms";
 import {
   AccountChecklist,
   FormField,
-  ImageField,
   Modal,
   NumberField,
   TokenStyleChoice,
@@ -57,12 +57,10 @@ export function ArenaTokenSettingsDialog({
     setShowName,
     initiativeBonus,
     setInitiativeBonus,
-    file,
+    picked,
     imageRemoved,
-    imageError,
-    currentImageUrl,
     styleImageUrl,
-    onFileChange,
+    onImageChange,
     onRemoveImage,
     onUndoRemoveImage,
     health,
@@ -76,6 +74,8 @@ export function ArenaTokenSettingsDialog({
     error,
     pending,
     submit,
+    busy,
+    busyHandler,
   } = useArenaTokenSettingsDialog({ target, onSubmit, onOpenSheet });
   return (
     <Modal
@@ -94,7 +94,7 @@ export function ArenaTokenSettingsDialog({
             form={formId}
             variant="primary"
             size="sm"
-            loading={pending}
+            loading={pending || busy}
             icon={<Icon name="check" size={14} />}
           >
             {ARENA_STATUS_TEXTS.save}
@@ -128,7 +128,7 @@ export function ArenaTokenSettingsDialog({
                   onChange={(event) => onNameChange(event.target.value)}
                 />
               </FormField>
-              <ImageField
+              <LibraryImageField
                 id={`${formId}-image`}
                 label={ARENA_STATUS_TEXTS.image}
                 hint={
@@ -137,11 +137,12 @@ export function ArenaTokenSettingsDialog({
                     : ARENA_PLACEMENT_TEXTS.npcImageHint
                 }
                 shape={style === "figure" ? "figure" : "circle"}
-                file={file}
-                currentUrl={currentImageUrl}
+                use="token"
+                onBusyChange={busyHandler("image")}
+                value={picked}
+                currentPath={target.token.imageUrl}
                 removed={imageRemoved}
-                error={imageError}
-                onFileChange={onFileChange}
+                onChange={onImageChange}
                 onRemoveCurrent={onRemoveImage}
                 onUndoRemove={onUndoRemoveImage}
               />

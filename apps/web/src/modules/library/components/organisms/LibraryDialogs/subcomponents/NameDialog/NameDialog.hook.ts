@@ -1,9 +1,9 @@
 "use client";
 
-import type { CharacterImageKind } from "@magista/shared";
+import type { CharacterImageKind, ILibraryImage } from "@magista/shared";
 import { useId, useState, type FormEvent } from "react";
 
-import { imageFileError } from "@/shared/components/molecules";
+import { useBusyFields } from "@/modules/images/hooks";
 
 import { NAME_REQUIRED, ROOT_OPTION_VALUE } from "./NameDialog.constants";
 import type { INameDialogImages, NameDialogProps } from "./NameDialog.types";
@@ -17,6 +17,7 @@ export function useNameDialog({
   onSubmit,
 }: Pick<NameDialogProps, "initialName" | "initialFolderId" | "onSubmit">) {
   const formId = useId();
+  const { busy, busyHandler } = useBusyFields();
   const [name, setName] = useState(initialName);
   const [folderValue, setFolderValue] = useState(initialFolderId ?? ROOT_OPTION_VALUE);
   const [error, setError] = useState<string | null>(null);
@@ -26,16 +27,8 @@ export function useNameDialog({
     art: null,
     figure: null,
   });
-  const [imageErrors, setImageErrors] = useState<Record<CharacterImageKind, string | null>>({
-    avatar: null,
-    art: null,
-    figure: null,
-  });
-
-  const onImageChange = (kind: CharacterImageKind, file: File | null) => {
-    setImages((current) => ({ ...current, [kind]: file }));
-    setImageErrors((current) => ({ ...current, [kind]: file ? imageFileError(file) : null }));
-  };
+  const onImageChange = (kind: CharacterImageKind, image: ILibraryImage | null) =>
+    setImages((current) => ({ ...current, [kind]: image }));
 
   const onNameChange = (value: string) => {
     setName(value);
@@ -44,13 +37,12 @@ export function useNameDialog({
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (pending) return;
+    if (pending || busy) return;
     const trimmed = name.trim();
     if (!trimmed) {
       setError(NAME_REQUIRED);
       return;
     }
-    if (imageErrors.avatar || imageErrors.art || imageErrors.figure) return;
     setPending(true);
     const failure = await onSubmit({
       name: trimmed,
@@ -68,10 +60,11 @@ export function useNameDialog({
     error,
     pending,
     images,
-    imageErrors,
     onNameChange,
     onImageChange,
     setFolderValue,
+    busy,
+    busyHandler,
     submit,
   };
 }
