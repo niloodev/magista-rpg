@@ -1,0 +1,34 @@
+---
+paths:
+  - "apps/web/src/modules/library/**"
+  - "apps/api/src/core/controllers/library/**"
+  - "apps/api/src/core/controllers/account/**"
+  - "apps/api/src/core/models/folder/**"
+  - "apps/api/src/core/models/account/**"
+  - "apps/api/src/routes/folders/**"
+  - "apps/api/src/routes/library/**"
+  - "apps/api/src/routes/accounts/**"
+  - "packages/shared/src/schemas/library/**"
+  - "packages/shared/src/schemas/account/**"
+  - "e2e/tests/library.spec.ts"
+---
+
+# Biblioteca de fichas, pastas e contas
+
+Conceito: acesso por papel, contas e liberação de fichas, biblioteca com pastas e arrastar e soltar (`FolderTree`, também usado por cenas e imagens). Código: `apps/web/src/modules/library`, `apps/api/src/core/controllers/{library,account}`, `apps/api/src/core/models/{folder*,account*}`.
+
+## Regras (acesso)
+
+- **Jogador** (`PLAYER`): entra com o login da conta + senha (contas importadas usam o nome do personagem como login). Pode ter **várias fichas**: abre, edita e rola com as que o Mestre liberou para a conta. Vê suas fichas em lista, com busca. Não cria nem exclui fichas.
+- **Mestre** (`GM`): conta própria; vê todas as fichas e o chat. Na biblioteca de fichas (`/mesa`) organiza tudo em **pastas aninhadas** (árvore com drag and drop: reordenar, mover para dentro de pastas, tirar para a raiz), cria e exclui fichas, cria contas de jogador e libera o **acesso** de cada ficha para uma ou mais contas (acesso N:N, tabela `character_access`).
+- Ordem manual: pastas e fichas guardam `position` dentro da pasta-pai; as listas da ficha (habilidades, Reino Interior, inventário, traços) também podem ser reordenadas por drag and drop pelo jogador e pelo Mestre.
+
+## Implementação
+
+Biblioteca de fichas: módulo `modules/library` (organism `CharacterLibrary` na `/mesa`, `FolderTree` com dnd-kit para o Mestre, lista plana para o jogador e para a busca; `librarySlice` com dados, busca e pastas expandidas, salvas por visitante no `localStorage`). Movimentos são otimistas (`applyMove`, mesma regra do servidor) e desfeitos se a API recusar. Ficha: o `sheetSlice` guarda as fichas abertas na aba por id (`sheets[characterId]`, cada uma com carregamento, rascunho e autosave próprios; respostas de uma ficha que não foi aberta são ignoradas), e a `SheetPage` lê só a entrada do seu id, então trocar de ficha vai direto ao skeleton. Posição e pasta das fichas são gravadas por SQL direto, sem mexer no `updatedAt` usado na concorrência do autosave. Listas da ficha usam o organism genérico `shared/components/organisms/SortableList`.
+
+## Design
+
+- **Árvore do Mestre** (`modules/library/.../FolderTree`, o mesmo das cenas da Arena): linhas compactas. Pasta (`FolderRow`) tem uma **aba** em cima (corte diagonal teal); aberta, o conteúdo fica num corpo com borda teal logo abaixo, indentado, como uma pasta aberta. Ficha (`CharacterRow`): token, nome (Cinzel, cor fixa, sem mudar no hover), classe · nível, selos teal das contas com acesso e menu de ações (`ActionMenu`, padrão WAI-ARIA menu).
+- **Arrastar**: alça (`grip-vertical`) para teclado; com o mouse a linha inteira arrasta. No meio de uma pasta o item entra (realce teal), nas bordas aparece a linha de inserção (`DropIndicator`) antes/depois; segurar sobre pasta fechada a abre. A linha "Todas as fichas" no topo vira zona "solte aqui para tirar da pasta". Pelo teclado as setas pulam entre essas posições. A prévia (`DragPreview`) vai num portal no `body` (o `backdrop-blur` dos painéis desalinharia elementos `fixed`). Movimento travado no eixo vertical.
+- Jogador e resultados de busca: lista plana de `CharacterRow` (a busca mostra o caminho da pasta).

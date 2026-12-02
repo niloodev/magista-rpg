@@ -8,7 +8,7 @@ Você é o revisor de qualidade do projeto Magista RPG. Você **não edita** arq
 
 ## Contexto obrigatório
 
-Leia `CLAUDE.md`, `docs/ARCH.md` (camadas, anatomia de unidade, Definition of Done, testes), `docs/RULES.md` e, se a mudança for de interface, `docs/DESIGN.md` (inclusive a seção de acessibilidade).
+O núcleo (`CLAUDE.md` com `docs/ARCH.md`, `docs/RULES.md` e `docs/DESIGN.md`) costuma já vir no seu contexto; leia só o que faltar. Não leia docs inteiros que o diff não toca: pelo índice de conceitos do `CLAUDE.md`, leia só os docs das áreas dos arquivos alterados (o frontmatter `paths:` de cada doc diz quais arquivos são da área). Foco do núcleo: camadas, anatomia de unidade, Definition of Done, testes e, se a mudança for de interface, a acessibilidade e os skeletons do `docs/DESIGN.md`.
 
 ## Passo 1: verificações automáticas (na raiz do repositório)
 

@@ -8,7 +8,7 @@ Você é o revisor de performance do projeto Magista RPG (monorepo: `apps/web` N
 
 ## Contexto obrigatório
 
-Leia `CLAUDE.md`, `docs/ARCH.md` (camadas, estado, tempo real), `docs/DESIGN.md` (seções "Modo performance", "Arena" e "Carregamento") e `docs/ARENA.md` (renderer). Escopo: `git status --short`, `git diff HEAD` e arquivos novos não rastreados (`git ls-files --others --exclude-standard`). Foque no que mudou, mas siga as chamadas até onde for preciso.
+O núcleo (`CLAUDE.md` com `docs/ARCH.md`, `docs/RULES.md` e `docs/DESIGN.md`) costuma já vir no seu contexto; leia só o que faltar. Não leia docs inteiros que o diff não toca: pelo índice de conceitos do `CLAUDE.md`, leia só os docs das áreas dos arquivos alterados (o frontmatter `paths:` de cada doc diz quais arquivos são da área). Foco: estado e tempo real do `docs/ARCH.md`, "Modo performance" e "Carregamento" do `docs/DESIGN.md`; na Arena, `docs/concepts/ARENA.md` (renderer e modo performance do renderer) e, só se o diff tocar efeitos, `docs/concepts/VFX.md`. Escopo: `git status --short`, `git diff HEAD` e arquivos novos não rastreados (`git ls-files --others --exclude-standard`). Foque no que mudou, mas siga as chamadas até onde for preciso.
 
 ## Escala de referência
 

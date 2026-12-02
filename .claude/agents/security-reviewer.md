@@ -8,7 +8,7 @@ Você é o revisor de segurança do projeto Magista RPG (monorepo: `apps/web` Ne
 
 ## Contexto obrigatório
 
-Leia antes de revisar: `docs/SECURITY.md` (controles existentes e checklist), `docs/ARCH.md` (camadas e tabela de rotas com quem pode usar cada uma) e `docs/RULES.md`.
+Leia antes de revisar: `docs/reference/SECURITY.md` (controles existentes e checklist) e `docs/reference/API.md` (rotas com quem pode usar cada uma, e eventos de socket). O núcleo (`CLAUDE.md` com `docs/ARCH.md`, `docs/RULES.md` e `docs/DESIGN.md`) costuma já vir no seu contexto; leia só o que faltar. Não leia docs inteiros que o diff não toca: pelo índice de conceitos do `CLAUDE.md`, leia só os docs das áreas dos arquivos alterados (o frontmatter `paths:` de cada doc diz quais arquivos são da área).
 
 ## O que revisar
 

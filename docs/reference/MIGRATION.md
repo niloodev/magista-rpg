@@ -1,3 +1,11 @@
+---
+paths:
+  - "apps/api/src/cli/importRoll20/**"
+  - "apps/api/src/cli/importRoll20Pages/**"
+  - "apps/api/src/core/services/roll20/**"
+  - "apps/api/src/core/controllers/importer/**"
+---
+
 # Migração Roll20 → Magista
 
 Os personagens serão importados como JSON exportado do Roll20 (nenhum export existe ainda). Regras:
@@ -5,7 +13,7 @@ Os personagens serão importados como JSON exportado do Roll20 (nenhum export ex
 - `Character.legacy` guarda o JSON bruto, intocado. `Character.sheet` guarda a ficha no schema atual, com `sheetVersion`.
 - Toda mudança de schema da ficha sobe `CHARACTER_SHEET_VERSION` (`packages/shared`) e ganha uma função de migração `vN → vN+1`.
 - Nenhum dado do Roll20 pode ser descartado; o que não tiver campo ainda fica só em `legacy`.
-- Campos derivados no Roll20 (`*Mod`, `*CD`, `ca`, `danoBase`, `desloc`, perícias...) não são importados: são recalculados pelas regras de `docs/DOMAIN.md`.
+- Campos derivados no Roll20 (`*Mod`, `*CD`, `ca`, `danoBase`, `desloc`, perícias...) não são importados: são recalculados pelas regras de `docs/concepts/GAME.md`.
 
 ## Páginas (mapas da Arena)
 

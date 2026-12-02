@@ -77,7 +77,7 @@ npm run media:assets                           # moves legacy images to assets a
 
 ## Production
 
-It runs on the GM's own PC with Docker, exposed through a [playit.gg](https://playit.gg/) HTTPS tunnel, with a Caddy proxy putting the API under `/api` on the same origin, and with database and images kept apart from development. Step by step in [`docs/DEPLOY.md`](docs/DEPLOY.md).
+It runs on the GM's own PC with Docker, exposed through a [playit.gg](https://playit.gg/) HTTPS tunnel, with a Caddy proxy putting the API under `/api` on the same origin, and with database and images kept apart from development. Step by step in [`docs/reference/DEPLOY.md`](docs/reference/DEPLOY.md).
 
 ```bash
 npm run prod:init -- https://<tunnel-address>   # creates .env.production with random secrets
@@ -154,7 +154,7 @@ e2e/                 Playwright + axe specs, one per user flow
 - Every controller returns a `{ message, payload } | { error }` envelope with a typed error catalog, and the web consumes the same shape.
 - Every unit is a folder accessed only through its `index.ts`, with co-located `.hook`, `.types`, `.constants`, `.utils` and `.test` files.
 - Zustand 5 slices combined into one store per mount (no global singleton), and a single socket per tab.
-- Deep dives in [`docs/`](docs): [`ARCH`](docs/ARCH.md), [`DOMAIN`](docs/DOMAIN.md), [`DESIGN`](docs/DESIGN.md), [`SECURITY`](docs/SECURITY.md), [`ARENA`](docs/ARENA.md), [`VFX`](docs/VFX.md), [`DEPLOY`](docs/DEPLOY.md) and [`MIGRATION`](docs/MIGRATION.md) (in Portuguese).
+- Deep dives in [`docs/`](docs) (in Portuguese): the always-loaded core ([`ARCH`](docs/ARCH.md), [`RULES`](docs/RULES.md), [`DESIGN`](docs/DESIGN.md)), one doc per concept in [`docs/concepts`](docs/concepts) (game rules, sheet, tags, library, images, Arena, turns, world map, VFX) and references in [`docs/reference`](docs/reference) (API, security, deploy, migration, Figma). Each concept doc declares the code it covers in a `paths:` frontmatter, and `.claude/rules/` symlinks to it, so Claude Code loads it only when files of that area are read.
 
 ## Tools
 

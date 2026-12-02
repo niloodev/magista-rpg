@@ -1,3 +1,13 @@
+---
+paths:
+  - "deploy/**"
+  - "scripts/prod/**"
+  - "docker-compose*.yml"
+  - "**/Dockerfile*"
+  - ".env.production.example"
+  - ".dockerignore"
+---
+
 # Produção no PC do Mestre
 
 A mesa roda no PC do Mestre, só quando ele quer, exposta pelo túnel HTTPS do playit.gg. Tudo roda no Docker, com dados próprios: o banco e as imagens de produção ficam em volumes separados dos de desenvolvimento, então o seed e o e2e nunca tocam nas fichas reais.
