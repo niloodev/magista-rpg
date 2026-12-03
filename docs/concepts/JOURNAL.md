@@ -48,6 +48,10 @@ Web, módulo `modules/journal`: `journalSlice` (árvore com número de carga, qu
 - **Cartão no feed**: título em dourado com `book-open-text`, subtítulo "Documento revelado à mesa" (ou "a alguns jogadores") e o botão "Abrir documento" com a miniatura; sem "rolado pelo Mestre". A dica `f` do feed marca o cartão de documento (`FEED_FLAG_DOCUMENT`) e o skeleton reserva a linha do botão.
 - **Skeletons**: a árvore desenha tantas linhas quantas o primeiro nível tinha na última visita (dica `j`, padrão 3), com alça, linha de quem vê e menu só para o Mestre; o leitor tem título, moldura da imagem e linhas de texto.
 
+## Importação do Roll20
+
+Os handouts do Roll20 entram pelo `import:roll20-journal` (pastas, imagem pela biblioteca na pasta "Jornal" e quem vê, com os jogadores do Roll20 ligados às contas por `--player`); detalhes em `docs/reference/MIGRATION.md`. Em produção foram importados os 43 documentos de "005 - Documentos" (2026-12-02).
+
 ## Backlog
 
-- Importar os handouts do Roll20 (`import:roll20-journal`): converter o HTML das notas em texto simples com `**negrito**`, as notas do Mestre em `gmNotes` e o avatar do handout pela biblioteca de imagens, reconstruindo as pastas como em `import:roll20-pages`. Formato a confirmar com o export real.
+- Converter o texto em HTML dos handouts (`notes` e `gmnotes`) para texto simples com `**negrito**` quando um export trouxer texto.

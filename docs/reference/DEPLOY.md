@@ -37,19 +37,20 @@ Precisa de Docker com Compose, `openssl` e o Node 24 (`nvm use`) para os comando
 5. **Importar o Roll20:**
    - Fichas e contas: `npm run prod:cli -- import:roll20 "<pasta 002 - Players>"`, que mostra as senhas das contas.
    - Mapas: `npm run prod:cli -- import:roll20-pages "<pasta pages>"`.
+   - Jornal: `npm run prod:cli -- import:roll20-journal "<pasta do journal>" --player "<id do Roll20>=<login>"`.
 6. **Entrar:** abra o endereço do túnel e entre com a conta do Mestre.
 
 ## Dia a dia
 
-| Comando                                      | O que faz                                                                                                                                                 |
-| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm run prod:up`                            | Liga a mesa (e recompila se o código mudou)                                                                                                               |
-| `npm run prod:down`                          | Desliga a mesa. Os dados ficam nos volumes                                                                                                                |
-| `npm run prod:status` · `npm run prod:logs`  | Estado dos containers · logs ao vivo (`npm run prod:logs -- api` só da API)                                                                               |
-| `npm run prod:backup`                        | Banco (`db.dump`) e imagens (`storage/`) numa pasta datada em `BACKUP_DIR` (padrão `backups/`), guardando as `BACKUP_KEEP` mais novas                     |
-| `npm run prod:restore -- <pasta>`            | Substitui tudo pelo backup, pedindo confirmação                                                                                                           |
-| `npm run prod:update`                        | Sobe a versão do app (os aparelhos baixam os assets de novo), faz backup se a mesa estiver ligada, recompila e reinicia                                   |
-| `npm run prod:cli -- <comando> [argumentos]` | Roda um comando da API contra a produção: `account:create-gm`, `account:password`, `import:roll20`, `import:roll20-pages`, `media:assets`, `storage:dump` |
+| Comando                                      | O que faz                                                                                                                                                                          |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run prod:up`                            | Liga a mesa (e recompila se o código mudou)                                                                                                                                        |
+| `npm run prod:down`                          | Desliga a mesa. Os dados ficam nos volumes                                                                                                                                         |
+| `npm run prod:status` · `npm run prod:logs`  | Estado dos containers · logs ao vivo (`npm run prod:logs -- api` só da API)                                                                                                        |
+| `npm run prod:backup`                        | Banco (`db.dump`) e imagens (`storage/`) numa pasta datada em `BACKUP_DIR` (padrão `backups/`), guardando as `BACKUP_KEEP` mais novas                                              |
+| `npm run prod:restore -- <pasta>`            | Substitui tudo pelo backup, pedindo confirmação                                                                                                                                    |
+| `npm run prod:update`                        | Sobe a versão do app (os aparelhos baixam os assets de novo), faz backup se a mesa estiver ligada, recompila e reinicia                                                            |
+| `npm run prod:cli -- <comando> [argumentos]` | Roda um comando da API contra a produção: `account:create-gm`, `account:password`, `import:roll20`, `import:roll20-pages`, `import:roll20-journal`, `media:assets`, `storage:dump` |
 
 Os containers usam `restart: unless-stopped`: desligados pelo `prod:down`, ficam desligados. Se o Docker ou o PC reiniciarem com a mesa ligada, ela volta sozinha. Para que ela volte depois de reiniciar o PC, o Docker precisa iniciar com o sistema.
 

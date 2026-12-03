@@ -19,6 +19,7 @@
     "import:roll20": "tsx --env-file-if-exists=.env src/cli/importRoll20/importRoll20.ts",
     "media:assets": "tsx --env-file-if-exists=.env src/cli/mediaAssets/mediaAssets.ts",
     "import:roll20-pages": "tsx --env-file-if-exists=.env src/cli/importRoll20Pages/importRoll20Pages.ts",
+    "import:roll20-journal": "tsx --env-file-if-exists=.env src/cli/importRoll20Journal/importRoll20Journal.ts",
     "account:password": "tsx --env-file-if-exists=.env src/cli/setPassword/setPassword.ts",
     "account:create-gm": "tsx --env-file-if-exists=.env src/cli/createGm/createGm.ts",
     "storage:dump": "tsx --env-file-if-exists=.env src/cli/storage/storage.ts dump",

@@ -2,6 +2,7 @@
 paths:
   - "apps/api/src/cli/importRoll20/**"
   - "apps/api/src/cli/importRoll20Pages/**"
+  - "apps/api/src/cli/importRoll20Journal/**"
   - "apps/api/src/core/services/roll20/**"
   - "apps/api/src/core/controllers/importer/**"
 ---
@@ -23,6 +24,15 @@ Os personagens serão importados como JSON exportado do Roll20 (nenhum export ex
 - Pastas: o `path` de cada página traz os ids das pastas do Roll20 (o export não traz os nomes). A árvore é recriada igual dentro da pasta `--folder` (padrão "Roll20"); o nome sai das palavras que todas as páginas da pasta compartilham, ou "Pasta N (primeira página)". `--folders-template` imprime um JSON `{ "<id>": "nome" }` (e, no stderr, as páginas de cada pasta) para corrigir os nomes e passar em `--folders`.
 - Nomes repetidos na mesma pasta ganham " (2)". Cena já existente na pasta é pulada (ou tem mapa e tamanho regravados com `--force`). Mapa recusado (mais de 60 MB ou 16384 px) não deixa cena vazia.
 - Tokens não são importados.
+
+## Jornal (handouts)
+
+`npm run import:roll20-journal -- "<pasta do journal>" [--player "<id do Roll20>=<login>"]... [--image-folder "Jornal"] [--force]` (entry `apps/api/src/cli/importRoll20Journal`, chama os controllers do Jornal, da biblioteca de imagens e de contas como Mestre; utilitários puros com testes).
+
+- Formato: cada subpasta com `handout.json` (`name`, `notes`, `gmnotes`, `avatar`, `inplayerjournals`...) e a imagem `avatar.*` ao lado é um documento; uma subpasta sem `handout.json` é uma pasta do Jornal (lida de novo, até 4 níveis). O prefixo `NNN - ` dá a ordem do Roll20. Links simbólicos são recusados.
+- Documento: o nome do handout (até 80), a imagem `avatar.*` vai para a biblioteca de imagens na pasta `--image-folder` (padrão "Jornal", sem duplicar pelo conteúdo) e é ligada ao documento. O export de 2026-12 não tinha `notes` nem `gmnotes` preenchidos; o texto em HTML do Roll20 ainda não é convertido.
+- Quem vê: `inplayerjournals: ["all"]` vira "todos os jogadores"; ids de jogador do Roll20 viram as contas passadas em `--player "<id>=<login>"` (o id aparece no `controlledby` da ficha que o jogador controla e no `players` do `campaign.json`). Id sem mapeamento deixa o documento só com o Mestre para aquele jogador e é avisado no fim.
+- Rodar de novo pula documentos com o mesmo nome na mesma pasta; `--force` liga a imagem e refaz o acesso deles.
 
 ## Importador
 
