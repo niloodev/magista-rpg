@@ -16,6 +16,11 @@ import type {
 } from "../game/rolls/rolls.types";
 import type { AccountRole } from "../schemas/account";
 import type {
+  IJournalChangedEvent,
+  IJournalRevealed,
+  IJournalRevealRequest,
+} from "../schemas/journal";
+import type {
   IShowcase,
   IShowcaseClosed,
   IShowcaseRequest,
@@ -109,6 +114,10 @@ export interface ServerToClientEvents {
   "showcase:close": (event: IShowcaseClosed) => void;
   /** Showcase being shown right now (GM only, also sent on connect); null when none. */
   "showcase:active": (showcase: IShowcase | null) => void;
+  /** The GM revealed a journal document to this account: it opens in the spotlight. */
+  "journal:open": (revealed: IJournalRevealed) => void;
+  /** The journal changed for this account (a document, its access or a folder): fetch what is shown again. */
+  "journal:changed": (event: IJournalChangedEvent) => void;
 }
 
 export interface ClientToServerEvents {
@@ -159,6 +168,10 @@ export interface ClientToServerEvents {
     ack: (result: ControllerResult<IShowcase>) => void,
   ) => void;
   "showcase:stop": (request: IShowcaseStop, ack: (result: ControllerResult<null>) => void) => void;
+  "journal:reveal": (
+    request: IJournalRevealRequest,
+    ack: (result: ControllerResult<IJournalRevealed>) => void,
+  ) => void;
 }
 
 export interface SocketData {

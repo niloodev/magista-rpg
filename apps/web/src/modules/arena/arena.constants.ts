@@ -1,6 +1,6 @@
 import { ARENA_UNIT_PX, type ArenaEffectStyle, type IArenaBounds } from "@magista/shared";
 
-import type { IArenaEffectCatalogEntry, IArenaSidebarState } from "./arena.types";
+import type { ArenaSidebarTab, IArenaEffectCatalogEntry, IArenaSidebarState } from "./arena.types";
 
 export const ARENA_TITLE = "Arena";
 
@@ -188,10 +188,22 @@ export const ARENA_TURN_WINDOW_LAYOUT = {
 
 export const ARENA_FOLDERS_STORAGE_KEY = "magista:arena:expanded";
 
+/** Sidebar tabs a player has (the others are the GM's). */
+export const ARENA_PLAYER_TABS: readonly ArenaSidebarTab[] = ["characters", "journal"];
+
+/** Sidebar tabs by their code in the skeleton hint (the order of the codes never changes). */
+export const ARENA_HINT_TABS: readonly ArenaSidebarTab[] = [
+  "characters",
+  "scenes",
+  "images",
+  "journal",
+];
+
 export const ARENA_SIDEBAR_TEXTS = {
   label: "Barra lateral da Arena",
   tabs: "Seções da barra lateral",
   characters: "Fichas",
+  journal: "Jornal",
   scenes: "Mapas",
   images: "Imagens",
   open: "Abrir barra lateral",

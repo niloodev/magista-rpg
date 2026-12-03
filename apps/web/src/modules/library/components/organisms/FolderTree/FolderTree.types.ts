@@ -45,6 +45,8 @@ export interface FolderTreeProps<L extends ITreeLeaf> {
   onDropOutside?: (leaf: L, point: { x: number; y: number }) => void;
   /** While a leaf is dragged over a spot where dropping it outside works, the row preview turns into this. */
   outsidePreview?: ITreeOutsidePreview<L>;
+  /** Only browsing: no drag handles, no folder menus and nothing moves (a player's view). */
+  readOnly?: boolean;
 }
 
 export interface IDropTarget {
@@ -97,6 +99,7 @@ export interface ITreeRowsContext {
   labels: IFolderTreeLabels;
   onToggleFolder: (folderId: string) => void;
   renderLeaf: (leaf: ITreeLeaf, slots: ITreeLeafSlots) => ReactNode;
+  readOnly: boolean;
 }
 
 export interface ITreePreview {

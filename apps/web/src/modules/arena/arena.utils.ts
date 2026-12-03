@@ -21,8 +21,11 @@ import {
   WORLD_PARTY_ID,
   WORLD_PARTY_SIZE,
   canMoveParty,
+  characterPortrait,
+  type ICharacterImageUrls,
 } from "@magista/shared";
 
+import { toMediaUrl } from "@/core/services/http";
 import {
   ARENA_CHANGE_STORAGE_KEY,
   ARENA_HIDDEN_NAME,
@@ -33,6 +36,7 @@ import {
   ARENA_DOCK_TEXTS,
   ARENA_HINT_DEFAULT_NAME,
   ARENA_HINT_MAX_TRAY,
+  ARENA_HINT_TABS,
   ARENA_MAP_MIN_WIDTH,
   ARENA_ROLLS_WIDTH,
   ARENA_SIDEBAR_STORAGE_KEY,
@@ -121,7 +125,7 @@ export function arenaHint(
     Math.min(sceneName?.length ?? 0, ARENA_NAME_MAX_LENGTH),
     panels.open ? panels.width : 0,
     panels.rollsOpen ? panels.rollsWidth : 0,
-    panels.tab === "scenes" ? 1 : panels.tab === "images" ? 2 : 0,
+    Math.max(ARENA_HINT_TABS.indexOf(panels.tab), 0),
   ];
 }
 
@@ -162,7 +166,7 @@ export function parseArenaHint(value: unknown): IArenaHint {
     nameLength: clamp(name, ARENA_NAME_MAX_LENGTH),
     sidebarWidth: panelWidth(sidebar, ARENA_SIDEBAR_WIDTH, true),
     rollsWidth: panelWidth(rolls, ARENA_ROLLS_WIDTH, true),
-    tab: tab === 1 ? "scenes" : tab === 2 ? "images" : "characters",
+    tab: typeof tab === "number" ? (ARENA_HINT_TABS[tab] ?? "characters") : "characters",
   };
 }
 
@@ -174,7 +178,7 @@ export function parseSidebarState(raw: string | null): IArenaSidebarState {
   if (!raw) return DEFAULT_SIDEBAR;
   try {
     const value = JSON.parse(raw) as Partial<IArenaSidebarState>;
-    const tabs: IArenaSidebarState["tab"][] = ["characters", "scenes", "images"];
+    const tabs: IArenaSidebarState["tab"][] = ["characters", "journal", "scenes", "images"];
     return {
       open: typeof value.open === "boolean" ? value.open : DEFAULT_SIDEBAR.open,
       tab: value.tab && tabs.includes(value.tab) ? value.tab : DEFAULT_SIDEBAR.tab,
@@ -297,6 +301,7 @@ export function withDockedTabs(
       key: dockTabKey(sheet.id),
       label: ARENA_DOCK_TEXTS.tab(sheet.name),
       icon: "scroll-text" as const,
+      portrait: sheet.portrait,
     })),
   ];
 }
@@ -322,11 +327,19 @@ export function dockedTabsOf(
   docked: Record<ArenaDockSide, string[]>,
   dockTab: Record<ArenaDockSide, string | null>,
   names: Record<string, string | null>,
-  characters: { id: string; name: string }[],
+  characters: ({ id: string; name: string } & ICharacterImageUrls)[],
   showTab: (side: ArenaDockSide, characterId: string | null) => void,
 ): Omit<IArenaDockedTabs, "render"> {
+  const portraitById = (id: string) => {
+    const character = characters.find((entry) => entry.id === id);
+    return character ? toMediaUrl(characterPortrait(character)) : null;
+  };
   return {
-    sheets: docked[side].map((id) => ({ id, name: sheetNameOf(id, names, characters) })),
+    sheets: docked[side].map((id) => ({
+      id,
+      name: sheetNameOf(id, names, characters),
+      portrait: portraitById(id),
+    })),
     active: dockTab[side],
     onShow: (characterId) => showTab(side, characterId),
   };

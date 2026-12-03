@@ -103,6 +103,9 @@ describe("arena utils", () => {
     expect(arenaHint(0, null, { ...panels, tab: "scenes" })[4]).toBe(1);
     expect(arenaHint(0, null, { ...panels, tab: "images" })[4]).toBe(2);
     expect(parseArenaHint([0, 0, 360, 340, 2]).tab).toBe("images");
+    expect(arenaHint(0, null, { ...panels, tab: "journal" })[4]).toBe(3);
+    expect(parseArenaHint([0, 0, 360, 340, 3]).tab).toBe("journal");
+    expect(parseArenaHint([0, 0, 360, 340, 9]).tab).toBe("characters");
     expect(parseArenaHint([2, 6, 0, 330, 1])).toEqual({
       known: true,
       tray: 2,
@@ -217,10 +220,12 @@ describe("docked tabs", () => {
       { left: ["c1"], right: [] },
       { left: "c1", right: null },
       {},
-      [{ id: "c1", name: "Ana" }],
+      [{ id: "c1", name: "Ana", avatarUrl: "/media/a.webp", artUrl: null }],
       show,
     );
-    expect(tabs.sheets).toEqual([{ id: "c1", name: "Ana" }]);
+    expect(tabs.sheets).toEqual([
+      { id: "c1", name: "Ana", portrait: expect.stringContaining("/media/a.webp") },
+    ]);
     expect(tabs.active).toBe("c1");
     tabs.onShow(null);
     expect(show).toHaveBeenCalledWith("left", null);

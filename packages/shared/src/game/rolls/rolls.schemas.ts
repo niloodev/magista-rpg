@@ -33,7 +33,7 @@ export const rollRequestSchema = z
   .refine((request) => request.tokenId === undefined || request.roll.kind === "initiative");
 
 export const pingEntrySchema = z.object({
-  kind: z.enum(["trait", "item"]),
+  kind: z.enum(["trait", "item", "opening"]),
   id: z.string().min(1).max(64),
 });
 

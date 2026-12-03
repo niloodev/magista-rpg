@@ -73,6 +73,7 @@ export function useFolderTree<L extends ITreeLeaf>({
   labels,
   onDropOutside,
   outsidePreview,
+  readOnly = false,
 }: FolderTreeProps<L>) {
   const [drag, setDrag] = useState<ITreeDragState>(IDLE_TREE_DRAG);
   const targetRef = useRef<IDropTarget | null>(null);
@@ -166,8 +167,9 @@ export function useFolderTree<L extends ITreeLeaf>({
       labels,
       onToggleFolder,
       renderLeaf: renderLeaf as ITreeRowsContext["renderLeaf"],
+      readOnly,
     }),
-    [rowStore, labels, onToggleFolder, renderLeaf],
+    [rowStore, labels, onToggleFolder, renderLeaf, readOnly],
   );
 
   const nameOf = (dragId: string | number) => {

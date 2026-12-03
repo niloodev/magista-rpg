@@ -50,6 +50,13 @@ export function TableSkeleton({ known = false, gm = false, loginLength = 10 }: T
                 iconSize={12}
                 labelClassName="max-sm:sr-only"
               />
+              <ButtonSkeleton
+                label="Jornal"
+                size="sm"
+                icon="book-open-text"
+                iconSize={12}
+                labelClassName="max-sm:sr-only"
+              />
               {known && gm && (
                 <ButtonSkeleton
                   label="Imagens"

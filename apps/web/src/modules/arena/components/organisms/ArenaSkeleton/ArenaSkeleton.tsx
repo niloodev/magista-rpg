@@ -3,6 +3,7 @@
 import {
   ARENA_PANEL_TOGGLE_POSITION,
   ARENA_PLACEMENT_TEXTS,
+  ARENA_PLAYER_TABS,
   ARENA_BACK_LABEL,
   ARENA_ROLLS_TEXTS,
   ARENA_SIDEBAR_TEXTS,
@@ -13,6 +14,7 @@ import {
 } from "@/modules/arena/arena.constants";
 import { ImageLibraryTreeSkeleton } from "@/modules/images/components/molecules";
 import { IMAGE_TEXTS } from "@/modules/images/images.constants";
+import { JournalSidebarSkeleton } from "@/modules/journal/components/organisms/JournalSidebarSkeleton";
 import { CharacterLibrarySkeleton } from "@/modules/library/components/organisms";
 import { RollFeed } from "@/modules/table/components/organisms";
 import { Icon, Input, Skeleton, skeletonSample, Text } from "@/shared/components/atoms";
@@ -54,7 +56,7 @@ export function ArenaSkeleton({ gm = false }: ArenaSkeletonProps) {
   const tabs = gm
     ? ARENA_SIDEBAR_TABS
     : ARENA_SIDEBAR_TABS.filter((item) => !ARENA_GM_TABS.includes(item.key));
-  const activeTab = gm ? tab : "characters";
+  const activeTab = gm || ARENA_PLAYER_TABS.includes(tab) ? tab : "characters";
   return (
     <>
       <div className="lg:hidden">
@@ -153,6 +155,7 @@ export function ArenaSkeleton({ gm = false }: ArenaSkeletonProps) {
                     label={ARENA_ROLLS_TEXTS.tabs}
                     idPrefix={ARENA_SKELETON_ROLLS_PREFIX}
                     dense
+                    iconOnly
                   />
                 </div>
                 <RollFeed
@@ -198,25 +201,28 @@ export function ArenaSkeleton({ gm = false }: ArenaSkeletonProps) {
                     label={ARENA_SIDEBAR_TEXTS.tabs}
                     idPrefix={ARENA_SKELETON_TABS_PREFIX}
                     dense
+                    iconOnly
                   />
                 </div>
               </div>
               <div inert className="min-h-0 flex-1 overflow-hidden p-4">
-                {activeTab === "images" ? (
+                {activeTab === "journal" ? (
+                  <JournalSidebarSkeleton gm={gm} />
+                ) : activeTab === "images" ? (
                   <div className="flex flex-col gap-4">
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap gap-2">
                       <ButtonSkeleton
                         label={IMAGE_TEXTS.upload}
                         variant="primary"
                         size="sm"
                         icon="upload"
-                        className="flex-1"
+                        className="shrink-0 grow whitespace-nowrap"
                       />
                       <ButtonSkeleton
                         label={IMAGE_TEXTS.newFolder}
                         size="sm"
                         icon="folder-plus"
-                        className="flex-1"
+                        className="shrink-0 grow whitespace-nowrap"
                       />
                     </div>
                     <p className="font-sans text-xs text-muted-strong">
@@ -233,19 +239,19 @@ export function ArenaSkeleton({ gm = false }: ArenaSkeletonProps) {
                   </div>
                 ) : activeTab === "scenes" ? (
                   <div className="flex flex-col gap-4">
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap gap-2">
                       <ButtonSkeleton
                         label={SCENE_TEXTS.newScene}
                         variant="primary"
                         size="sm"
                         icon="map"
-                        className="flex-1"
+                        className="shrink-0 grow whitespace-nowrap"
                       />
                       <ButtonSkeleton
                         label={SCENE_TEXTS.newFolder}
                         size="sm"
                         icon="folder-plus"
-                        className="flex-1"
+                        className="shrink-0 grow whitespace-nowrap"
                       />
                     </div>
                     <WorldMapRow

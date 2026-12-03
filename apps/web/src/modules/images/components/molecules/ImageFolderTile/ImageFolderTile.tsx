@@ -2,7 +2,7 @@ import { memo } from "react";
 
 import { IMAGE_TEXTS } from "@/modules/images/images.constants";
 import { Icon } from "@/shared/components/atoms";
-import { ActionMenu } from "@/shared/components/molecules";
+import { ACTION_MENU_AREA, ActionMenu } from "@/shared/components/molecules";
 
 import { useImageFolderTileMenu } from "./ImageFolderTile.hook";
 import type { ImageFolderTileProps } from "./ImageFolderTile.types";
@@ -19,7 +19,10 @@ export const ImageFolderTile = memo(function ImageFolderTile({
 }: ImageFolderTileProps) {
   const menu = useImageFolderTileMenu(folder, menuFor);
   return (
-    <div className="group relative flex flex-col pt-2.5 focus-within:z-20 hover:z-10">
+    <div
+      {...ACTION_MENU_AREA}
+      className="group relative flex flex-col pt-2.5 focus-within:z-20 hover:z-10"
+    >
       <span
         aria-hidden="true"
         className="absolute top-0 left-0 h-3 w-16 bg-teal-600/50 [clip-path:polygon(0_0,78%_0,100%_100%,0_100%)]"

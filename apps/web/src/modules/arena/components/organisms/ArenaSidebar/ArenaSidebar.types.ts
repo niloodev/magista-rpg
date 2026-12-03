@@ -9,6 +9,7 @@ export interface ArenaSidebarProps {
   onTabChange: (tab: ArenaSidebarTab) => void;
   onOpenChange: (open: boolean) => void;
   characters: ReactNode;
+  journal: ReactNode;
   scenes: ReactNode;
   images: ReactNode;
   width: number;

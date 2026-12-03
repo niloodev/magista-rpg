@@ -34,6 +34,7 @@ const USE_COUNTS = Prisma.sql`
     UNION ALL SELECT "figureKey" FROM "characters" WHERE "figureKey" LIKE 'media/%'
     UNION ALL SELECT "mapKey" FROM "arena_scenes" WHERE "mapKey" LIKE 'media/%'
     UNION ALL SELECT "imageKey" FROM "arena_tokens" WHERE "imageKey" LIKE 'media/%'
+    UNION ALL SELECT "imageKey" FROM "journal_documents" WHERE "imageKey" LIKE 'media/%'
   ) AS "used" GROUP BY "key"`;
 
 const LIBRARY_COLUMNS = Prisma.sql`
@@ -80,7 +81,8 @@ const countReferences: IMediaAssetModels["countReferences"] = async (key) => {
     SELECT
       (SELECT COUNT(*) FROM "characters" WHERE "avatarKey" = ${key} OR "artKey" = ${key} OR "figureKey" = ${key}) +
       (SELECT COUNT(*) FROM "arena_scenes" WHERE "mapKey" = ${key}) +
-      (SELECT COUNT(*) FROM "arena_tokens" WHERE "imageKey" = ${key}) AS "total"`;
+      (SELECT COUNT(*) FROM "arena_tokens" WHERE "imageKey" = ${key}) +
+      (SELECT COUNT(*) FROM "journal_documents" WHERE "imageKey" = ${key}) AS "total"`;
   return Number(row?.total ?? 0);
 };
 
@@ -127,6 +129,7 @@ const listUsages: IMediaAssetModels["listUsages"] = async (key) => {
         JOIN "arena_scenes" s ON s."id" = t."sceneId"
         LEFT JOIN "characters" c ON c."id" = t."characterId"
         WHERE t."imageKey" = ${key}
+      UNION ALL SELECT 'journal', j."name", NULL FROM "journal_documents" j WHERE j."imageKey" = ${key}
     ) AS "uses" LIMIT ${IMAGE_USAGES_LIMIT}`;
   return rows.map(toImageUsage);
 };
@@ -139,6 +142,7 @@ const removeUnused: IMediaAssetModels["removeUnused"] = async (id, key) => {
       AND NOT EXISTS (SELECT 1 FROM "characters" c WHERE c."avatarKey" = ${key} OR c."artKey" = ${key} OR c."figureKey" = ${key})
       AND NOT EXISTS (SELECT 1 FROM "arena_scenes" s WHERE s."mapKey" = ${key})
       AND NOT EXISTS (SELECT 1 FROM "arena_tokens" t WHERE t."imageKey" = ${key})
+      AND NOT EXISTS (SELECT 1 FROM "journal_documents" j WHERE j."imageKey" = ${key})
     RETURNING a."id"`;
   return rows.length === 1;
 };
@@ -161,6 +165,7 @@ const listLegacyKeys: IMediaAssetModels["listLegacyKeys"] = async () => {
       UNION SELECT "figureKey" FROM "characters"
       UNION SELECT "mapKey" FROM "arena_scenes"
       UNION SELECT "imageKey" FROM "arena_tokens"
+      UNION SELECT "imageKey" FROM "journal_documents"
     ) AS used
     WHERE "key" IS NOT NULL AND "key" NOT LIKE 'media/%'`;
   return rows.map((row) => row.key);
@@ -176,6 +181,8 @@ const replaceKey: IMediaAssetModels["replaceKey"] = async (from, to) => {
     getDatabase().$executeRaw`UPDATE "arena_scenes" SET "mapKey" = ${to} WHERE "mapKey" = ${from}`,
     getDatabase()
       .$executeRaw`UPDATE "arena_tokens" SET "imageKey" = ${to} WHERE "imageKey" = ${from}`,
+    getDatabase()
+      .$executeRaw`UPDATE "journal_documents" SET "imageKey" = ${to} WHERE "imageKey" = ${from}`,
   ]);
 };
 

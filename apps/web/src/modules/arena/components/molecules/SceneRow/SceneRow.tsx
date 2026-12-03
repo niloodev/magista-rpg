@@ -3,6 +3,7 @@ import Image from "next/image";
 import { SCENE_TEXTS } from "@/modules/arena/arena.constants";
 import { DropIndicator } from "@/modules/library/components/molecules";
 import { Icon } from "@/shared/components/atoms";
+import { ACTION_MENU_AREA } from "@/shared/components/molecules";
 
 import type { SceneRowProps } from "./SceneRow.types";
 
@@ -26,6 +27,7 @@ export function SceneRow({
   const Title = heading ? "h3" : "div";
   return (
     <div
+      {...ACTION_MENU_AREA}
       className={`group relative flex min-h-14 items-center gap-2.5 border py-1.5 pr-1.5 pl-1.5 transition-[border-color,background-color,opacity] duration-200 focus-within:z-20 focus-within:border-primary/60 hover:border-primary/50 ${viewing ? "border-gold-400/60 bg-[linear-gradient(90deg,rgba(120,72,6,0.22),rgba(0,0,0,0.5))]" : "border-white/10 bg-gradient-to-r from-void-700/70 to-black/50"} ${dimmed ? "opacity-40" : ""}`}
     >
       {dropPosition && dropPosition !== "inside" && <DropIndicator position={dropPosition} />}

@@ -18,6 +18,8 @@ export interface IFeedCardShape {
   levelUp: boolean;
   /** A showcase card (the image block instead of dice rows). */
   image: boolean;
+  /** A journal card: the "Abrir documento" row with the thumbnail. */
+  document: boolean;
   rows: IFeedRowShape[];
   short: number[];
   long: number[];

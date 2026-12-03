@@ -59,3 +59,37 @@ test.describe("mostrar traços e itens na mesa", () => {
     await expect(itemCard).toContainText(ITEM.description);
   });
 });
+
+test.describe("gastar Aberturas aparece na mesa", () => {
+  let original: Awaited<ReturnType<typeof readSheet>>["sheet"] | null = null;
+
+  test.beforeAll(async () => {
+    const current = await readSheet();
+    original = current.sheet;
+    await writeLists({ combat: { ...current.sheet.combat, openings: 2 } });
+  });
+
+  test.afterAll(async () => {
+    if (original) await writeLists({ combat: original.combat });
+  });
+
+  test("o jogador gasta uma Abertura sem rolar e a mesa vê o cartão com o que resta", async ({
+    browser,
+  }) => {
+    const gm = await (await browser.newContext()).newPage();
+    await loginAs(gm, GM);
+    await expect(gm.getByText("Conectado")).toBeVisible();
+    const player = await (await browser.newContext()).newPage();
+    await loginAs(player, PLAYER);
+    await openSheet(player, e2eState().playerCharacterId);
+
+    await player.getByRole("button", { name: "Gastar: Ignorar CA" }).click();
+    await expect(
+      player.getByRole("button", { name: "Ignorar CA: Abertura gasta e mostrada na mesa" }),
+    ).toBeVisible();
+    const card = gm.locator("ol > li").first();
+    await expect(card).toContainText("Ignorar CA", { timeout: 3000 });
+    await expect(card).toContainText("Abertura");
+    await expect(card).toContainText("Gastou 1 Abertura · resta 1");
+  });
+});

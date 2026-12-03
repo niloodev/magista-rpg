@@ -9,7 +9,9 @@ import {
 import {
   FEED_FLAG_BY_GM,
   FEED_FLAG_CRITICAL,
+  FEED_FLAG_DOCUMENT,
   FEED_FLAG_IMAGE,
+  FEED_FLAGS_MAX,
   FEED_FLAG_LEVEL_UP,
   FEED_HINT_CARDS,
   FEED_HINT_MAX_CHIPS,
@@ -87,10 +89,11 @@ export function feedHint(rolls: IRollResult[]): {
         ];
       });
       const flags =
-        (roll.rolledByGm && !roll.image ? FEED_FLAG_BY_GM : 0) |
+        (roll.rolledByGm && !roll.image && !roll.document ? FEED_FLAG_BY_GM : 0) |
         (hasCritical(roll.rows) ? FEED_FLAG_CRITICAL : 0) |
         (roll.kind === "levelUp" ? FEED_FLAG_LEVEL_UP : 0) |
-        (roll.image ? FEED_FLAG_IMAGE : 0);
+        (roll.image ? FEED_FLAG_IMAGE : 0) |
+        (roll.document ? FEED_FLAG_DOCUMENT : 0);
       const texts = [roll.characterName, roll.title, roll.subtitle].map((text) =>
         Math.min(text.length, FEED_HINT_MAX_NOTE),
       );
@@ -118,10 +121,11 @@ export function parseFeedHint(value: unknown): IFeedShape | null {
         name: clamp(Array.isArray(texts) ? texts[0] : undefined, 1, FEED_HINT_MAX_NOTE, 10),
         title: clamp(Array.isArray(texts) ? texts[1] : undefined, 1, FEED_HINT_MAX_NOTE, 16),
         subtitle: clamp(Array.isArray(texts) ? texts[2] : undefined, 0, FEED_HINT_MAX_NOTE, 0),
-        byGm: (clamp(flags, 0, 15, 0) & FEED_FLAG_BY_GM) !== 0,
-        critical: (clamp(flags, 0, 15, 0) & FEED_FLAG_CRITICAL) !== 0,
-        levelUp: (clamp(flags, 0, 15, 0) & FEED_FLAG_LEVEL_UP) !== 0,
-        image: (clamp(flags, 0, 15, 0) & FEED_FLAG_IMAGE) !== 0,
+        byGm: (clamp(flags, 0, FEED_FLAGS_MAX, 0) & FEED_FLAG_BY_GM) !== 0,
+        critical: (clamp(flags, 0, FEED_FLAGS_MAX, 0) & FEED_FLAG_CRITICAL) !== 0,
+        levelUp: (clamp(flags, 0, FEED_FLAGS_MAX, 0) & FEED_FLAG_LEVEL_UP) !== 0,
+        image: (clamp(flags, 0, FEED_FLAGS_MAX, 0) & FEED_FLAG_IMAGE) !== 0,
+        document: (clamp(flags, 0, FEED_FLAGS_MAX, 0) & FEED_FLAG_DOCUMENT) !== 0,
         rows: (Array.isArray(rows) ? rows.slice(0, FEED_HINT_MAX_ROWS) : [])
           .filter((row): row is unknown[] => Array.isArray(row))
           .map(([label, chips, modifier, natural]) => ({

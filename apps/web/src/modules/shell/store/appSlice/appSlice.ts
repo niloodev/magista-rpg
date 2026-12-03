@@ -3,6 +3,7 @@ import { createStore } from "zustand/vanilla";
 import { createArenaSlice } from "@/modules/arena/store";
 import { createSessionSlice } from "@/modules/auth/store";
 import { createImagesSlice } from "@/modules/images/store";
+import { createJournalSlice } from "@/modules/journal/store";
 import { createLibrarySlice } from "@/modules/library/store";
 import { createMarkedSlice } from "@/modules/marked/store";
 import { createSheetSlice } from "@/modules/sheet/store";
@@ -24,5 +25,6 @@ export function createAppStore() {
     ...createArenaSlice(...args),
     ...createImagesSlice(...args),
     ...createShowcaseSlice(...args),
+    ...createJournalSlice(...args),
   }));
 }

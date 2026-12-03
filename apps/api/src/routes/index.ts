@@ -7,3 +7,4 @@ export * from "./health";
 export * from "./library";
 export * from "./media";
 export * from "./images";
+export * from "./journal";

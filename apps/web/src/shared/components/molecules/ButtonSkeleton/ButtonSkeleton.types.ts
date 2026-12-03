@@ -9,4 +9,6 @@ export interface ButtonSkeletonProps {
   disabled?: boolean;
   className?: string;
   labelClassName?: string;
+  /** Another label the real button can switch to ("Na mesa"): its width is reserved, invisible. */
+  alternateLabel?: string;
 }

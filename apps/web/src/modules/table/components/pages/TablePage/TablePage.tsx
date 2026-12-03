@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { ARENA_PATH } from "@/modules/arena/arena.constants";
 import { IMAGE_LIBRARY_ROUTE } from "@/modules/images/images.constants";
+import { JOURNAL_ROUTE } from "@/modules/journal/journal.constants";
 import { CharacterLibrary } from "@/modules/library/components";
 import { ProfileDialog } from "@/modules/profile/components";
 import { PresencePanel, RollFeed } from "@/modules/table/components/organisms";
@@ -42,6 +43,10 @@ export function TablePage() {
             <Link href={ARENA_PATH} className={ARENA_LINK_CLASSES}>
               <Icon name="swords" size={12} />
               <span className="max-sm:sr-only">Arena</span>
+            </Link>
+            <Link href={JOURNAL_ROUTE} className={IMAGES_LINK_CLASSES}>
+              <Icon name="book-open-text" size={12} />
+              <span className="max-sm:sr-only">Jornal</span>
             </Link>
             {isGm && (
               <Link href={IMAGE_LIBRARY_ROUTE} className={IMAGES_LINK_CLASSES}>

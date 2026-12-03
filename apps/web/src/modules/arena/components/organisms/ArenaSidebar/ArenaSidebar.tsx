@@ -24,6 +24,7 @@ export function ArenaSidebar({
   onTabChange,
   onOpenChange,
   characters,
+  journal,
   scenes,
   images,
   width,
@@ -69,6 +70,7 @@ export function ArenaSidebar({
                 label={ARENA_SIDEBAR_TEXTS.tabs}
                 idPrefix={ARENA_SIDEBAR_ID_PREFIX}
                 dense
+                iconOnly
               />
             </div>
           </div>
@@ -80,6 +82,15 @@ export function ArenaSidebar({
           >
             <h2 className="sr-only">{ARENA_SIDEBAR_TEXTS.characters}</h2>
             {characters}
+          </TabPanel>
+          <TabPanel
+            idPrefix={ARENA_SIDEBAR_ID_PREFIX}
+            tabKey="journal"
+            active={!docked.active && tab === "journal"}
+            className="min-h-0 flex-1 overflow-y-auto p-4"
+          >
+            <h2 className="sr-only">{ARENA_SIDEBAR_TEXTS.journal}</h2>
+            {journal}
           </TabPanel>
           {showScenes && (
             <TabPanel

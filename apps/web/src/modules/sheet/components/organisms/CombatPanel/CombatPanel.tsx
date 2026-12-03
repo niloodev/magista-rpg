@@ -10,7 +10,7 @@ import { Panel, SectionHeader, Stepper } from "@/shared/components/molecules";
 import { useCombatPanel } from "./CombatPanel.hook";
 
 export function CombatPanel(props: SheetSectionProps) {
-  const { blocks, openings, spend, setOpenings } = useCombatPanel(props);
+  const { blocks, openings, spend, setOpenings, pingedId } = useCombatPanel(props);
   return (
     <Panel variant="inner" className="p-5">
       <SectionHeader title="Combate" icon="sword" />
@@ -65,6 +65,7 @@ export function CombatPanel(props: SheetSectionProps) {
               cost={action.cost}
               rolls={action.rolls}
               available={openings >= action.cost}
+              sent={pingedId === action.key}
               onSpend={() => spend(action)}
             />
           ))}

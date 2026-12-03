@@ -75,6 +75,7 @@ describe("dica do feed", () => {
       critical: false,
       levelUp: false,
       image: false,
+      document: false,
       rows: [{ label: 8, chips: 3, modifier: 0, natural: 0 }],
       short: [],
       long: [],
@@ -97,6 +98,7 @@ describe("dica do feed", () => {
           critical: false,
           levelUp: false,
           image: false,
+          document: false,
           rows: [{ label: 600, chips: 40, modifier: 0, natural: 0 }],
           short: [1, 600],
           long: [],
@@ -109,6 +111,7 @@ describe("dica do feed", () => {
           critical: false,
           levelUp: false,
           image: false,
+          document: false,
           rows: [],
           short: [],
           long: [],
@@ -133,6 +136,14 @@ describe("dica do feed", () => {
       [8, 2, 0, 6],
     ]);
     expect(parseFeedHint(hint)?.cards[1]).toMatchObject({ rows: [], short: [15] });
+  });
+
+  it("marca o cartão de documento revelado para o skeleton reservar a linha dele", () => {
+    const revealed = { ...roll([], []), document: { documentId: "d1", thumbUrl: null } };
+    expect(parseFeedHint(feedHint([revealed]))?.cards[0]).toMatchObject({
+      document: true,
+      image: false,
+    });
   });
 
   it("separa notas curtas das longas (e manda negrito para o texto rico)", () => {

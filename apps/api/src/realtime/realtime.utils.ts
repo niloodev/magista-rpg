@@ -248,3 +248,21 @@ export function groupTokenRemovals(
   for (const { event, audience } of removals) groups[audience].push(event);
   return groups;
 }
+
+/**
+ * Feed history after a journal document's access changed: its reveal cards stay only for accounts that still see
+ * it (`all`: every player keeps them) and are dropped when the document is deleted (`null`).
+ */
+export function restrictJournalHistory<
+  T extends { entry: IRollResult; accountIds: string[] | null },
+>(history: T[], documentId: string, access: { all: boolean; accountIds: string[] } | null): T[] {
+  return history.flatMap((stored) => {
+    if (stored.entry.document?.documentId !== documentId) return [stored];
+    if (!access) return [];
+    if (access.all) return [stored];
+    const accountIds = (stored.accountIds ?? access.accountIds).filter((id) =>
+      access.accountIds.includes(id),
+    );
+    return accountIds.length > 0 ? [{ ...stored, accountIds }] : [];
+  });
+}

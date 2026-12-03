@@ -42,6 +42,7 @@ Cada feature tem **um** doc com regra, implementação e design juntos. O frontm
 - `docs/concepts/FEATURES.md`: tags especiais e a Marca (`modules/{features,marked}`, `controllers/marked`).
 - `docs/concepts/LIBRARY.md`: acesso por papel, contas, biblioteca de fichas, pastas e `FolderTree` (`modules/library`, `controllers/{library,account}`).
 - `docs/concepts/IMAGES.md`: biblioteca de imagens, assets, `LibraryImageField`, showcase (`modules/{images,showcase}`, `controllers/{imageLibrary,mediaAsset,showcase}`, `services/media`).
+- `docs/concepts/JOURNAL.md`: Jornal (documentos da sessão), pastas, quem vê e revelar (`modules/journal`, `controllers/journal`, `models/journal*`).
 - `docs/concepts/ARENA.md`: Arena base: cenas, tabuleiro, tokens, seleção, menu, painéis, janelas de ficha, vida e sanidade, Aplicar mudança, renderer, assets e versão (`modules/arena`, `controllers/arena`).
 - `docs/concepts/ARENA-TURNS.md`: ordem de turnos e iniciativa (`controllers/arenaTurn`, `useArenaTurns`, `ArenaTurnWindow`).
 - `docs/concepts/ARENA-WORLD.md`: Mapa Mundi, névoa, token do grupo, transição pelas nuvens (`controllers/arenaWorld`, `shared/game/worldMap`, `useArenaWorld`).

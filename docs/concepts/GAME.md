@@ -101,7 +101,7 @@ Listas com a mesma estrutura: nome, atributo de ataque, dado de dano, dano fixo,
 - **Bloqueio Firme (CON)**: `1d20 + mod CON`. Sucesso: reduz dano em `floor((nível + CON) / 2)`. Extremo (+20): reduz em `CON + nível` (CON é o valor bruto). Falha: dano normal.
 - **Bloqueio Desviante (DES)**: `1d20 + mod DES`. Sucesso: esquiva total. Extremo (+17): esquiva + 1 Abertura. Falha: dano normal, desvantagem em DES e ataques contra você com vantagem no próximo turno.
 - **Bloqueio Agressivo (CON)**: `1d20 + mod CON`. Sucesso: anula o dano. Extremo (+17): anula + 2 Aberturas. Falha: 150% do dano e desvantagem em todos os dados no próximo turno.
-- **Aberturas** (contador ≥ 0) são gastas em: +1 no dado de ataque (1), ignorar CA do inimigo (1), Contra-ataque (1; teste `1d20 + mod FOR`, resultado natural < 5 perde todas), Gasto avançado (4: dano dobrado e ignora CA no turno).
+- **Aberturas** (contador ≥ 0) são gastas em: +1 no dado de ataque (1), ignorar CA do inimigo (1), Contra-ataque (1; teste `1d20 + mod FOR`, resultado natural < 5 perde todas), Gasto avançado (4: dano dobrado e ignora CA no turno). Todo gasto aparece no painel de rolagens: o Contra-ataque pela própria rolagem e os outros como um cartão "Abertura" (ping `kind: "opening"`, o `id` é a chave da ação) com o efeito e "Gastou N Abertura(s) · restam X", lido da ficha salva depois do gasto; o botão vira "Na mesa" por alguns segundos, como o "Mostrar" dos traços.
 
 ## Alinhamentos e Caminhos
 
@@ -111,7 +111,7 @@ Listas com a mesma estrutura: nome, atributo de ataque, dado de dano, dano fixo,
 
 ## Rolagens (servidor e tempo real)
 
-- Rolagens acontecem no servidor a partir da ficha salva (`buildRollSpec` + `rollSpecRows` do shared, que maximiza o dano no crítico); o cliente só diz o que rolar. Pings usam `buildPingSpec` e viram um cartão do feed sem linhas de dados (`kind` `trait` ou `item`). A web salva pendências (`flush`) antes de rolar.
+- Rolagens acontecem no servidor a partir da ficha salva (`buildRollSpec` + `rollSpecRows` do shared, que maximiza o dano no crítico); o cliente só diz o que rolar. Pings usam `buildPingSpec` e viram um cartão do feed sem linhas de dados (`kind` `trait`, `item` ou `opening`). A web salva pendências (`flush`) antes de rolar.
 - Quem rola recebe o resultado na hora pelo ack (para tocar a animação `DiceRollOverlay`); a mesa toda (inclusive quem rolou) só recebe `roll:result` depois de `ROLL_REVEAL_DELAY_MS` (fases rolling + adding de `ROLL_PHASES_MS`, no shared), para ninguém ver o resultado antes da animação.
 
 ## Mostrar na mesa (ping de traço e item)

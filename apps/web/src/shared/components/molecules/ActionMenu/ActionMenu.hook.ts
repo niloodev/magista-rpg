@@ -1,18 +1,22 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 
-import { MENU_ITEM_SELECTOR, MENU_MIN_WIDTH_PX, VIEWPORT_GUTTER_PX } from "./ActionMenu.constants";
+import { ACTION_MENU_AREA_SELECTOR, MENU_ITEM_SELECTOR } from "./ActionMenu.constants";
 import type { ActionMenuItem } from "./ActionMenu.types";
+import { alignsStart, shouldOpenUp, visibleBounds } from "./ActionMenu.utils";
 
 /**
- * Menu button behaviour (WAI-ARIA menu pattern): opens on click or arrows, moves focus with arrows,
- * Home/End, closes on Esc, Tab or outside click and returns focus to the button.
+ * Menu button behaviour (WAI-ARIA menu pattern): opens on click or arrows (and on a right click anywhere on the
+ * row or card marked with `ACTION_MENU_AREA`), moves focus with arrows, Home/End, closes on Esc, Tab or outside
+ * click and returns focus to the button. It opens up when there is no room below inside its scroll area.
  */
 export function useActionMenu() {
   const [open, setOpen] = useState(false);
   const [alignStart, setAlignStart] = useState(false);
+  const [openUp, setOpenUp] = useState(false);
   const menuId = useId();
+  const rootRef = useRef<HTMLDivElement | null>(null);
   const buttonRef = useRef<HTMLButtonElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
 
@@ -26,10 +30,35 @@ export function useActionMenu() {
   };
 
   const toggle = () => {
-    const rect = buttonRef.current?.getBoundingClientRect();
-    setAlignStart(rect ? rect.right < MENU_MIN_WIDTH_PX + VIEWPORT_GUTTER_PX : false);
+    setAlignStart(alignsStart(buttonRef.current?.getBoundingClientRect()));
     setOpen((current) => !current);
   };
+
+  useLayoutEffect(() => {
+    const button = buttonRef.current;
+    const menu = menuRef.current;
+    if (!open || !button || !menu) {
+      setOpenUp(false);
+      return;
+    }
+    setOpenUp(
+      shouldOpenUp(button.getBoundingClientRect(), menu.offsetHeight, visibleBounds(button)),
+    );
+  }, [open]);
+
+  useEffect(() => {
+    const area = rootRef.current?.closest<HTMLElement>(ACTION_MENU_AREA_SELECTOR);
+    if (!area) return;
+    const onContextMenu = (event: MouseEvent) => {
+      if (event.defaultPrevented) return;
+      if ((event.target as Element).closest(ACTION_MENU_AREA_SELECTOR) !== area) return;
+      event.preventDefault();
+      setAlignStart(alignsStart(buttonRef.current?.getBoundingClientRect()));
+      setOpen(true);
+    };
+    area.addEventListener("contextmenu", onContextMenu);
+    return () => area.removeEventListener("contextmenu", onContextMenu);
+  }, []);
 
   const close = (returnFocus = true) => {
     setOpen(false);
@@ -85,7 +114,9 @@ export function useActionMenu() {
 
   return {
     open,
+    openUp,
     menuId,
+    rootRef,
     buttonRef,
     menuRef,
     alignStart,

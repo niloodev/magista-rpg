@@ -3,6 +3,7 @@ import Link from "next/link";
 import { FeatureBadges } from "@/modules/features/components";
 import { PopoutButton } from "@/modules/shell/components";
 import { Avatar, Icon } from "@/shared/components/atoms";
+import { ACTION_MENU_AREA } from "@/shared/components/molecules";
 
 import { DropIndicator } from "../DropIndicator";
 import { CHARACTER_ROW_LINK_CLASSES, NO_ACCESS_LABEL } from "./CharacterRow.constants";
@@ -25,6 +26,7 @@ export function CharacterRow({
 }: CharacterRowProps) {
   return (
     <div
+      {...ACTION_MENU_AREA}
       className={`group relative flex min-h-16 items-center gap-3 border border-white/10 bg-gradient-to-r from-void-700/70 to-black/50 py-2 pr-2 pl-2 transition-[border-color,background-color,opacity] duration-200 focus-within:z-20 focus-within:border-primary/60 hover:border-primary/50 hover:from-void-700 ${dimmed ? "opacity-40" : ""}`}
     >
       {dropPosition && dropPosition !== "inside" && <DropIndicator position={dropPosition} />}

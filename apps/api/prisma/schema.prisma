@@ -21,6 +21,7 @@ model Account {
   sessionVersion   Int                      @default(0)
   access           CharacterAccess[]
   tokenStatusViews ArenaTokenStatusViewer[]
+  journalAccess    JournalAccess[]
   createdAt        DateTime                 @default(now())
   updatedAt        DateTime                 @updatedAt
 
@@ -243,4 +244,50 @@ model MediaAsset {
 
   @@index([folderId])
   @@map("media_assets")
+}
+
+model JournalFolder {
+  id        String            @id @default(uuid()) @db.Uuid
+  name      String
+  parentId  String?           @db.Uuid
+  parent    JournalFolder?    @relation("JournalFolderTree", fields: [parentId], references: [id], onDelete: Cascade)
+  children  JournalFolder[]   @relation("JournalFolderTree")
+  documents JournalDocument[]
+  position  Int               @default(0)
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+
+  @@index([parentId])
+  @@map("journal_folders")
+}
+
+model JournalDocument {
+  id            String          @id @default(uuid()) @db.Uuid
+  name          String
+  folderId      String?         @db.Uuid
+  folder        JournalFolder?  @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  position      Int             @default(0)
+  imageKey      String?
+  body          String          @default("")
+  gmNotes       String          @default("")
+  sharedWithAll Boolean         @default(false)
+  access        JournalAccess[]
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  @@index([folderId])
+  @@index([imageKey])
+  @@map("journal_documents")
+}
+
+model JournalAccess {
+  documentId String          @db.Uuid
+  document   JournalDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  accountId  String          @db.Uuid
+  account    Account         @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  createdAt  DateTime        @default(now())
+
+  @@id([documentId, accountId])
+  @@index([accountId])
+  @@map("journal_access")
 }

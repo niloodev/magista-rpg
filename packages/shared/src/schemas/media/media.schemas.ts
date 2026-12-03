@@ -19,10 +19,10 @@ export const IMAGE_LIBRARY_FIELD = "file";
 export const IMAGE_LIBRARY_ITEM_KINDS = ["folder", "image"] as const;
 
 /** Where a library image can be used; each use has its own size limits. */
-export const IMAGE_USES = ["avatar", "art", "figure", "token", "map"] as const;
+export const IMAGE_USES = ["avatar", "art", "figure", "token", "map", "journal"] as const;
 
 /** Places that point to an image (what blocks deleting it). */
-export const IMAGE_USAGE_KINDS = ["avatar", "art", "figure", "map", "token"] as const;
+export const IMAGE_USAGE_KINDS = ["avatar", "art", "figure", "map", "token", "journal"] as const;
 
 export const imageIdSchema = z.uuid();
 
@@ -99,4 +99,5 @@ export const IMAGE_USE_LIMITS: Record<
   figure: { maxSide: CHARACTER_IMAGE_MAX_SIDE, maxPixels: null, label: "token isométrico" },
   token: { maxSide: ARENA_TOKEN_IMAGE_MAX_SIDE, maxPixels: null, label: "token" },
   map: { maxSide: ARENA_MAP_MAX_SIDE, maxPixels: ARENA_MAP_MAX_PIXELS, label: "mapa" },
+  journal: { maxSide: ARENA_MAP_MAX_SIDE, maxPixels: ARENA_MAP_MAX_PIXELS, label: "documento" },
 };

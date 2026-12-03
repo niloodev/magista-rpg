@@ -13,6 +13,7 @@ import {
   pendingOf,
   groupTokenChanges,
   groupTokenRemovals,
+  restrictJournalHistory,
 } from "./realtime.utils";
 
 describe("realtime utils", () => {
@@ -232,6 +233,25 @@ describe("turn roll helpers", () => {
     expect([...groups]).toEqual([
       ["c1", ["a", "c"]],
       ["c2", ["b"]],
+    ]);
+  });
+
+  it("keeps journal reveal cards only for accounts that still see the document", () => {
+    const card = (documentId: string) =>
+      ({ id: documentId, kind: "journal", document: { documentId, thumbUrl: null } }) as never;
+    const history = [
+      { entry: card("d1"), accountIds: null },
+      { entry: card("d1"), accountIds: ["a", "b"] },
+      { entry: card("d2"), accountIds: null },
+    ];
+    expect(restrictJournalHistory(history, "d1", { all: false, accountIds: ["b"] })).toEqual([
+      { entry: card("d1"), accountIds: ["b"] },
+      { entry: card("d1"), accountIds: ["b"] },
+      { entry: card("d2"), accountIds: null },
+    ]);
+    expect(restrictJournalHistory(history, "d1", { all: true, accountIds: [] })).toEqual(history);
+    expect(restrictJournalHistory(history, "d1", null)).toEqual([
+      { entry: card("d2"), accountIds: null },
     ]);
   });
 });

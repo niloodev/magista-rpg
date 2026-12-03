@@ -1,4 +1,5 @@
 import { Icon } from "@/shared/components/atoms";
+import { ACTION_MENU_AREA } from "@/shared/components/molecules";
 
 import { DropIndicator } from "../DropIndicator";
 import type { FolderRowProps } from "./FolderRow.types";
@@ -17,6 +18,7 @@ export function FolderRow({
   const inside = dropPosition === "inside";
   return (
     <div
+      {...ACTION_MENU_AREA}
       className={`group relative mt-3 flex min-h-14 items-center gap-2 border py-2 pr-2 pl-2 transition-[border-color,background-color,box-shadow,opacity] duration-200 before:absolute before:-top-[11px] before:-left-px before:h-[11px] before:w-24 before:border before:border-b-0 before:transition-colors before:[clip-path:polygon(0_0,82%_0,100%_100%,0_100%)] focus-within:z-20 ${
         inside
           ? "border-teal-300 bg-teal-900/60 shadow-[inset_0_0_0_1px_rgba(45,212,191,0.6)] before:border-teal-300 before:bg-teal-900/80"
