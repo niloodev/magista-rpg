@@ -9,7 +9,7 @@ describe("rollsPanelTabs", () => {
       rollsPanelTabs({ sheets: [], active: null, onShow, render: () => null }).items,
     ).toHaveLength(1);
     const tabs = rollsPanelTabs({
-      sheets: [{ id: "c1", name: null }],
+      sheets: [{ id: "c1", name: null, portrait: null }],
       active: null,
       onShow,
       render: () => null,

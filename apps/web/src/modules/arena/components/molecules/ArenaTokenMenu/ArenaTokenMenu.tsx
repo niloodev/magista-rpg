@@ -22,7 +22,7 @@ export function ArenaTokenMenu({ label, anchor, items, onClose }: ArenaTokenMenu
       style={style}
       onKeyDown={onKeyDown}
       onContextMenu={onContextMenu}
-      className="fixed z-40 w-56 animate-slide-down-in border border-primary/40 bg-void-800/95 py-1 [clip-path:var(--magista-clip-panel)] shadow-[0_12px_40px_rgba(0,0,0,0.6)] backdrop-blur-md lite:backdrop-blur-none"
+      className="fixed z-40 w-56 animate-menu-in border border-primary/40 bg-void-800/95 py-1 [clip-path:var(--magista-clip-panel)] shadow-[0_12px_40px_rgba(0,0,0,0.6)] backdrop-blur-md lite:backdrop-blur-none"
     >
       {items.map((item) => (
         <button

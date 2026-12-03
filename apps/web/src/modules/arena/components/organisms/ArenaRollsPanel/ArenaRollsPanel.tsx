@@ -61,6 +61,7 @@ export function ArenaRollsPanel({
               label={ARENA_ROLLS_TEXTS.tabs}
               idPrefix={ARENA_ROLLS_TABS_PREFIX}
               dense
+              iconOnly
             />
             <TabPanel
               idPrefix={ARENA_ROLLS_TABS_PREFIX}

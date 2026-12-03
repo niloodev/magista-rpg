@@ -4,7 +4,7 @@ import { memo } from "react";
 import { IMAGE_TEXTS } from "@/modules/images/images.constants";
 import { formatDimensions } from "@/modules/images/images.utils";
 import { Icon } from "@/shared/components/atoms";
-import { ActionMenu } from "@/shared/components/molecules";
+import { ACTION_MENU_AREA, ActionMenu } from "@/shared/components/molecules";
 
 import { useImageTile } from "./ImageTile.hook";
 import type { ImageTileProps } from "./ImageTile.types";
@@ -26,6 +26,7 @@ export const ImageTile = memo(function ImageTile({
   const { detailId, menu } = useImageTile(image, menuFor);
   return (
     <div
+      {...ACTION_MENU_AREA}
       className={`group relative flex flex-col border transition-[border-color,box-shadow,opacity] duration-200 focus-within:z-20 hover:z-10 ${selected ? "border-gold-400/80 bg-[linear-gradient(180deg,rgba(120,72,6,0.25),rgba(0,0,0,0.55))] shadow-[0_0_18px_rgba(212,160,23,0.18)] lite:shadow-none" : "border-white/10 bg-black/40 not-has-disabled:hover:border-primary/50"} ${disabled ? "opacity-55" : ""}`}
     >
       <button

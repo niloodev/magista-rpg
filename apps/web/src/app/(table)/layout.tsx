@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { SessionGate } from "@/modules/auth/components/organisms";
+import { JournalRevealProvider } from "@/modules/journal/providers";
 import { MarkedProvider } from "@/modules/marked/providers";
 import { RouteSkeleton } from "@/modules/shell/components";
 import { ShowcaseProvider } from "@/modules/showcase/providers";
@@ -19,7 +20,9 @@ export default async function TableLayout({ children }: { children: ReactNode })
       <SessionGate fallback={<RouteSkeleton />}>
         <TableSocketProvider>
           <MarkedProvider>
-            <ShowcaseProvider>{children}</ShowcaseProvider>
+            <ShowcaseProvider>
+              <JournalRevealProvider>{children}</JournalRevealProvider>
+            </ShowcaseProvider>
           </MarkedProvider>
         </TableSocketProvider>
       </SessionGate>

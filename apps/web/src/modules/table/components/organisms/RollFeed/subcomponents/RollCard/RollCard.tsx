@@ -4,6 +4,7 @@ import { memo } from "react";
 import { toMediaUrl } from "@/core/services/http";
 import {
   CRITICAL_BADGE_LABEL,
+  JOURNAL_CARD_LABEL,
   ROLL_CARD_STYLES,
   ROLLED_BY_GM_LABEL,
   ROLL_KIND_ICONS,
@@ -22,7 +23,8 @@ export const RollCard = memo(function RollCard({ roll }: RollCardProps) {
   const notes = splitNotes(roll.notes);
   const critical = hasCritical(roll.rows);
   const variant = critical ? "critical" : roll.kind === "levelUp" ? "levelUp" : "normal";
-  const { openImage, imageUrl, onImageError } = useRollCard(roll);
+  const { openImage, imageUrl, onImageError, openDocument, documentThumbUrl } = useRollCard(roll);
+  const byGmCard = Boolean(roll.image || roll.document);
   return (
     <li
       className={`animate-roll-in relative shrink-0 overflow-hidden border transition-colors ${ROLL_CARD_STYLES[variant]}`}
@@ -33,7 +35,7 @@ export const RollCard = memo(function RollCard({ roll }: RollCardProps) {
           <p className="truncate font-sans text-sm font-semibold text-foreground">
             {roll.characterName}
           </p>
-          {roll.rolledByGm && !roll.image && (
+          {roll.rolledByGm && !byGmCard && (
             <p className="truncate font-sans text-xs text-teal-300">{ROLLED_BY_GM_LABEL}</p>
           )}
         </div>
@@ -48,7 +50,7 @@ export const RollCard = memo(function RollCard({ roll }: RollCardProps) {
       </div>
       <div className="relative space-y-3 p-3">
         <p
-          className={`flex min-w-0 items-center gap-2 font-sans text-[15px] font-bold tracking-wide ${critical || roll.image ? "text-gold-300" : roll.kind === "levelUp" ? "text-teal-300" : "text-accent-text"}`}
+          className={`flex min-w-0 items-center gap-2 font-sans text-[15px] font-bold tracking-wide ${critical || byGmCard ? "text-gold-300" : roll.kind === "levelUp" ? "text-teal-300" : "text-accent-text"}`}
         >
           <Icon name={ROLL_KIND_ICONS[roll.kind]} size={16} />
           <span className="truncate">{roll.title}</span>
@@ -83,6 +85,40 @@ export const RollCard = memo(function RollCard({ roll }: RollCardProps) {
             <span className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-2 bg-black/75 py-1.5 font-sans text-xs font-semibold tracking-wider text-gold-300 uppercase">
               <Icon name="eye" size={14} aria-hidden="true" />
               {SHOWCASE_CARD_LABEL}
+            </span>
+          </button>
+        )}
+        {roll.document && (
+          <button
+            type="button"
+            onClick={openDocument}
+            aria-label={`${JOURNAL_CARD_LABEL}: ${roll.title}`}
+            className="flex min-h-11 w-full cursor-pointer items-center gap-3 border border-white/10 bg-black/40 p-1.5 text-left transition-colors hover:border-gold-400/60"
+          >
+            <span className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden border border-white/10 bg-void-800">
+              {documentThumbUrl ? (
+                <Image
+                  src={documentThumbUrl}
+                  alt=""
+                  fill
+                  sizes="40px"
+                  unoptimized
+                  loading="lazy"
+                  decoding="async"
+                  className="object-cover"
+                />
+              ) : (
+                <Icon
+                  name="book-open-text"
+                  size={18}
+                  aria-hidden="true"
+                  className="text-muted-strong"
+                />
+              )}
+            </span>
+            <span className="flex items-center gap-2 font-sans text-xs font-semibold tracking-wider text-gold-300 uppercase">
+              <Icon name="eye" size={14} aria-hidden="true" />
+              {JOURNAL_CARD_LABEL}
             </span>
           </button>
         )}

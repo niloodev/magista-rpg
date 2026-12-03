@@ -117,7 +117,7 @@ export interface IArenaHint {
   tab: ArenaSidebarTab;
 }
 
-export type ArenaSidebarTab = "characters" | "scenes" | "images";
+export type ArenaSidebarTab = "characters" | "journal" | "scenes" | "images";
 
 /** Side panel a sheet can be docked into: the roll feed (left) or the sidebar (right). */
 export type ArenaDockSide = "left" | "right";
@@ -139,6 +139,8 @@ export interface IPendingNudge {
 export interface IArenaDockedSheet {
   id: string;
   name: string | null;
+  /** Small round portrait for the tab, or null when the sheet has no image. */
+  portrait: string | null;
 }
 
 /** Docked sheet tabs of one side panel. */

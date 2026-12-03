@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { sidebarTabs } from "./ArenaSidebar.utils";
 
 const docked = (active: string | null) => ({
-  sheets: [{ id: "c1", name: "Ana" }],
+  sheets: [{ id: "c1", name: "Ana", portrait: null }],
   active,
   onShow: vi.fn(),
   render: () => null,
@@ -17,7 +17,7 @@ describe("sidebarTabs", () => {
       docked: docked(null),
       onTabChange: vi.fn(),
     });
-    expect(player.items.map((item) => item.label)).toEqual(["Fichas", "Ana"]);
+    expect(player.items.map((item) => item.label)).toEqual(["Fichas", "Jornal", "Ana"]);
     expect(player.active).toBe("characters");
     const gm = sidebarTabs({
       showScenes: true,
@@ -25,7 +25,13 @@ describe("sidebarTabs", () => {
       docked: docked("c1"),
       onTabChange: vi.fn(),
     });
-    expect(gm.items.map((item) => item.label)).toEqual(["Fichas", "Mapas", "Imagens", "Ana"]);
+    expect(gm.items.map((item) => item.label)).toEqual([
+      "Fichas",
+      "Jornal",
+      "Mapas",
+      "Imagens",
+      "Ana",
+    ]);
     expect(gm.active).toBe("sheet:c1");
   });
 

@@ -50,7 +50,8 @@ export interface IRolledSpec {
   notes: string[];
 }
 
-export type RollResultKind = IRollKind["kind"] | "levelUp" | IPingEntry["kind"] | "showcase";
+export type RollResultKind =
+  IRollKind["kind"] | "levelUp" | IPingEntry["kind"] | "showcase" | "journal";
 
 /** Image of a showcase card in the feed (opens the viewer again). */
 export interface IRollImage {
@@ -59,6 +60,12 @@ export interface IRollImage {
   thumbUrl: string | null;
   width: number;
   height: number;
+}
+
+/** Journal document of a reveal card in the feed (opens it again). */
+export interface IRollDocument {
+  documentId: string;
+  thumbUrl: string | null;
 }
 
 /** A roll announced before its result is revealed (the table sees who is rolling what, not the dice yet). */
@@ -91,6 +98,8 @@ export interface IRollResult {
   tokenId?: string;
   /** Image shown by the GM (showcase cards). */
   image?: IRollImage;
+  /** Journal document revealed by the GM (journal cards). */
+  document?: IRollDocument;
   /** Shown only to some players (and the GM); absent: the whole table. */
   restricted?: boolean;
 }

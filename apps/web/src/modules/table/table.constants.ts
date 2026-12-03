@@ -53,7 +53,16 @@ export const FEED_FLAG_LEVEL_UP = 4;
 /** Feed hint flag of a showcase card (an image shown by the GM). */
 export const FEED_FLAG_IMAGE = 8;
 
+/** Feed hint flag of a journal card (a document revealed by the GM). */
+export const FEED_FLAG_DOCUMENT = 16;
+
+/** Highest value of the feed hint flags (every flag set). */
+export const FEED_FLAGS_MAX = 31;
+
 export const SHOWCASE_CARD_LABEL = "Ver imagem";
+
+/** Button of a journal card (a document revealed by the GM). */
+export const JOURNAL_CARD_LABEL = "Abrir documento";
 
 export const TABLE_OFFLINE_ERROR = "Sem conexão com a mesa. Aguarde reconectar.";
 
@@ -110,5 +119,7 @@ export const ROLL_KIND_ICONS: Record<RollResultKind, IconName> = {
   levelUp: "chevrons-up",
   trait: "scroll-text",
   item: "package-search",
+  opening: "zap",
   showcase: "presentation",
+  journal: "book-open-text",
 };

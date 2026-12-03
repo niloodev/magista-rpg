@@ -14,6 +14,7 @@ import {
   folderRoutes,
   healthRoutes,
   imageRoutes,
+  journalRoutes,
   libraryRoutes,
   mediaRoutes,
 } from "@/routes";
@@ -39,6 +40,7 @@ export function createApp(): Express {
   app.use("/accounts", accountRoutes);
   app.use("/arena", arenaRoutes);
   app.use("/images", imageRoutes);
+  app.use("/journal", journalRoutes);
   app.use(notFoundHandler);
   app.use(errorHandler);
   return app;

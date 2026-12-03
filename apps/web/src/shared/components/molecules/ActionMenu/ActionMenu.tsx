@@ -8,8 +8,10 @@ import type { ActionMenuProps } from "./ActionMenu.types";
 export function ActionMenu({ label, items, className }: ActionMenuProps) {
   const {
     open,
+    openUp,
     alignStart,
     menuId,
+    rootRef,
     buttonRef,
     menuRef,
     toggle,
@@ -18,7 +20,7 @@ export function ActionMenu({ label, items, className }: ActionMenuProps) {
     select,
   } = useActionMenu();
   return (
-    <div className={`relative ${className ?? ""}`}>
+    <div ref={rootRef} className={`relative ${className ?? ""}`}>
       <button
         ref={buttonRef}
         type="button"
@@ -39,7 +41,7 @@ export function ActionMenu({ label, items, className }: ActionMenuProps) {
           role="menu"
           aria-label={label}
           onKeyDown={onMenuKeyDown}
-          className={`absolute top-full z-30 mt-1 w-52 ${alignStart ? "left-0" : "right-0"} animate-slide-down-in border border-primary/40 bg-void-800/95 py-1 shadow-[0_12px_40px_rgba(0,0,0,0.6)] backdrop-blur-md`}
+          className={`absolute z-30 w-52 ${openUp ? "bottom-full mb-1 animate-menu-up-in" : "top-full mt-1 animate-menu-in"} ${alignStart ? "left-0" : "right-0"} border border-primary/40 bg-void-800/95 py-1 shadow-[0_12px_40px_rgba(0,0,0,0.6)] backdrop-blur-md`}
         >
           {items.map((item) => (
             <button

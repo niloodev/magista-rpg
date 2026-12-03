@@ -15,6 +15,7 @@ export function ButtonSkeleton({
   disabled = false,
   className,
   labelClassName,
+  alternateLabel,
 }: ButtonSkeletonProps) {
   return (
     <span
@@ -22,7 +23,16 @@ export function ButtonSkeleton({
       className={`magista-btn pointer-events-none inline-flex shrink-0 items-center justify-center font-serif uppercase select-none ${BUTTON_SHAPES.cut} ${BUTTON_SIZES[size]} ${BUTTON_VARIANTS[variant]} ${disabled ? "opacity-70" : ""} ${className ?? ""}`}
     >
       {icon && <Icon name={icon} size={iconSize} />}
-      {labelClassName ? <span className={labelClassName}>{label}</span> : label}
+      {alternateLabel ? (
+        <span className={`grid whitespace-nowrap ${labelClassName ?? ""}`}>
+          <span className="col-start-1 row-start-1">{label}</span>
+          <span className="invisible col-start-1 row-start-1">{alternateLabel}</span>
+        </span>
+      ) : labelClassName ? (
+        <span className={labelClassName}>{label}</span>
+      ) : (
+        label
+      )}
     </span>
   );
 }

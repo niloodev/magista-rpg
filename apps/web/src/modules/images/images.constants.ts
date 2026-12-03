@@ -56,6 +56,7 @@ export const IMAGE_USE_LABELS: Record<ImageUse, string> = {
   figure: "token isométrico",
   token: "imagem do token",
   map: "mapa",
+  journal: "imagem do documento",
 };
 
 export const IMAGE_TEXTS = {
@@ -156,6 +157,7 @@ export const IMAGE_USAGE_ICONS: Record<ImageUsageKind, IconName> = {
   figure: "user",
   map: "map",
   token: "map-pin",
+  journal: "book-open-text",
 };
 
 /** Sizes of the placeholder lines while the places that use an image load. */

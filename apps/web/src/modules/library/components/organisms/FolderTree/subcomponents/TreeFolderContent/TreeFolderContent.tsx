@@ -18,7 +18,7 @@ export const TreeFolderContent = memo(function TreeFolderContent({
   dropPosition,
   dimmed,
 }: TreeFolderContentProps) {
-  const { labels, onToggleFolder } = useTreeRows();
+  const { labels, onToggleFolder, readOnly } = useTreeRows();
   const onToggle = useCallback(() => onToggleFolder(folder.id), [onToggleFolder, folder.id]);
   return (
     <FolderRow
@@ -29,8 +29,16 @@ export const TreeFolderContent = memo(function TreeFolderContent({
       onToggle={onToggle}
       dropPosition={dropPosition}
       dimmed={dimmed}
-      handle={<DragHandle label={labels.moveFolder(folder.name)} {...handleProps} />}
-      actions={<ActionMenu label={labels.folderActions(folder.name)} items={folder.menu} />}
+      handle={
+        readOnly ? undefined : (
+          <DragHandle label={labels.moveFolder(folder.name)} {...handleProps} />
+        )
+      }
+      actions={
+        readOnly ? undefined : (
+          <ActionMenu label={labels.folderActions(folder.name)} items={folder.menu} />
+        )
+      }
     />
   );
 });

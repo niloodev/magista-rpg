@@ -1,4 +1,5 @@
 import {
+  BookOpenText,
   ExternalLink,
   Images,
   Presentation,
@@ -132,6 +133,7 @@ export const ICONS = {
   house: House,
   "key-round": KeyRound,
   "scroll-text": ScrollText,
+  "book-open-text": BookOpenText,
   "user-plus": UserPlus,
   "map-pin": MapPin,
   user: User,

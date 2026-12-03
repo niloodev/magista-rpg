@@ -2,7 +2,7 @@ import { memo } from "react";
 
 import { ARENA_TURN_TEXTS } from "@/modules/arena/arena.constants";
 import { Avatar, Icon } from "@/shared/components/atoms";
-import { ActionMenu } from "@/shared/components/molecules";
+import { ACTION_MENU_AREA, ActionMenu } from "@/shared/components/molecules";
 
 import { TurnInitiativeHex } from "../TurnInitiativeHex";
 import {
@@ -28,6 +28,7 @@ export const ArenaTurnRow = memo(function ArenaTurnRow({
   const tag = row.current ? "current" : row.upNext ? "upNext" : null;
   return (
     <div
+      {...ACTION_MENU_AREA}
       aria-current={row.current ? "step" : undefined}
       className={`${TURN_ROW_CLASSES.base} ${row.current ? TURN_ROW_CLASSES.current : TURN_ROW_CLASSES.idle}`}
     >

@@ -5,3 +5,4 @@ export * from "./library";
 export * from "./arena";
 export * from "./media";
 export * from "./showcase";
+export * from "./journal";

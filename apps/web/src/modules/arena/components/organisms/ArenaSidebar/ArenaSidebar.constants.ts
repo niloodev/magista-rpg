@@ -10,6 +10,7 @@ export const ARENA_SIDEBAR_TABS: TabItem<ArenaSidebarTab>[] = [
     label: ARENA_SIDEBAR_TEXTS.characters,
     icon: "scroll-text",
   },
+  { key: "journal", label: ARENA_SIDEBAR_TEXTS.journal, icon: "book-open-text" },
   { key: "scenes", label: ARENA_SIDEBAR_TEXTS.scenes, icon: "map" },
   { key: "images", label: ARENA_SIDEBAR_TEXTS.images, icon: "images" },
 ];

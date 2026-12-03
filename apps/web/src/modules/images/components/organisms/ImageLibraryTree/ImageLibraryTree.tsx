@@ -47,13 +47,13 @@ export const ImageLibraryTree = memo(function ImageLibraryTree(props: ImageLibra
   } = useImageLibraryTree(props);
   return (
     <div className="@container flex flex-col gap-4">
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         <Button
           variant="primary"
           size="sm"
           onClick={openFiles}
           icon={<Icon name="upload" size={14} />}
-          className="flex-1"
+          className="shrink-0 grow whitespace-nowrap"
         >
           {IMAGE_TEXTS.upload}
         </Button>
@@ -62,7 +62,7 @@ export const ImageLibraryTree = memo(function ImageLibraryTree(props: ImageLibra
           size="sm"
           onClick={newFolder}
           icon={<Icon name="folder-plus" size={14} />}
-          className="flex-1"
+          className="shrink-0 grow whitespace-nowrap"
         >
           {IMAGE_TEXTS.newFolder}
         </Button>

@@ -10,6 +10,7 @@ export interface StoredSheet {
     abilities: StoredEntry[];
     innerRealm: StoredEntry[];
     inventory: { maxWeightGrams: number | null; items: StoredEntry[] };
+    combat: Record<string, unknown> & { openings: number };
   };
   updatedAt: string;
 }

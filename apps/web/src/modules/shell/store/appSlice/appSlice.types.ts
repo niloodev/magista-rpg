@@ -1,6 +1,7 @@
 import type { ArenaSlice } from "@/modules/arena/store/arenaSlice/arenaSlice.types";
 import type { SessionSlice } from "@/modules/auth/store/sessionSlice/sessionSlice.types";
 import type { ImagesSlice } from "@/modules/images/store/imagesSlice/imagesSlice.types";
+import type { JournalSlice } from "@/modules/journal/store/journalSlice/journalSlice.types";
 import type { LibrarySlice } from "@/modules/library/store/librarySlice/librarySlice.types";
 import type { MarkedSlice } from "@/modules/marked/store/markedSlice/markedSlice.types";
 import type { SheetSlice } from "@/modules/sheet/store/sheetSlice/sheetSlice.types";
@@ -14,4 +15,5 @@ export type AppStore = SessionSlice &
   MarkedSlice &
   ArenaSlice &
   ImagesSlice &
-  ShowcaseSlice;
+  ShowcaseSlice &
+  JournalSlice;

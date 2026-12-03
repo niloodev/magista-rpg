@@ -17,14 +17,16 @@ export function useTreeLeafContent({
   dropPosition,
   dimmed,
 }: TreeLeafContentProps) {
-  const { labels, renderLeaf } = useTreeRows();
+  const { labels, renderLeaf, readOnly } = useTreeRows();
   const slots = useMemo<ITreeLeafSlots>(
     () => ({
-      handle: createElement(DragHandle, { label: labels.moveLeaf(leaf.name), ...handleProps }),
+      handle: readOnly
+        ? null
+        : createElement(DragHandle, { label: labels.moveLeaf(leaf.name), ...handleProps }),
       dropPosition,
       dimmed,
     }),
-    [labels, leaf.name, handleProps, dropPosition, dimmed],
+    [labels, leaf.name, handleProps, dropPosition, dimmed, readOnly],
   );
   return { slots, renderLeaf };
 }

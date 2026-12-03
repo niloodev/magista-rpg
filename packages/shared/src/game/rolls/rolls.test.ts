@@ -201,6 +201,22 @@ describe("rolls", () => {
       });
     });
 
+    it("shares an opening spend with its effect and what is left", () => {
+      const spent = createEmptySheet();
+      spent.combat.openings = 2;
+      expect(buildPingSpec(spent, { kind: "opening", id: "ignoreArmor" })).toEqual({
+        title: "Ignorar CA",
+        subtitle: "Abertura",
+        rows: [],
+        notes: ["O ataque ignora a CA do inimigo.", "Gastou 1 Abertura · restam 2"],
+      });
+      spent.combat.openings = 1;
+      expect(buildPingSpec(spent, { kind: "opening", id: "advanced" })?.notes[1]).toBe(
+        "Gastou 4 Aberturas · resta 1",
+      );
+      expect(buildPingSpec(spent, { kind: "opening", id: "nope" })).toBeNull();
+    });
+
     it("returns null for missing entries", () => {
       expect(buildPingSpec(owned, { kind: "trait", id: "i1" })).toBeNull();
       expect(buildPingSpec(owned, { kind: "item", id: "nope" })).toBeNull();

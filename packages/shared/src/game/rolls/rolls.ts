@@ -11,6 +11,7 @@ import {
   BLOCKS,
   COUNTER_ATTACK_FUMBLE_BELOW,
   CRITICAL_DAMAGE_NOTE,
+  OPENING_ACTIONS,
   PING_SUBTITLES,
   UNNAMED_ENTRY,
 } from "./rolls.constants";
@@ -231,10 +232,28 @@ export function rollSpecRows(spec: IRollSpec, randomInt: RandomInt): IRolledSpec
 }
 
 /**
- * Card shown on the table when someone shares a trait or an inventory item (no dice). Returns null when the entry
- * does not exist on the sheet.
+ * Note of an opening spend in the feed: how many were spent and how many are left (the saved sheet, after it).
+ */
+export function openingSpentNote(cost: number, remaining: number): string {
+  const spent = `Gastou ${cost} ${cost === 1 ? "Abertura" : "Aberturas"}`;
+  return `${spent} · ${remaining === 1 ? "resta 1" : `restam ${remaining}`}`;
+}
+
+/**
+ * Card shown on the table when someone shares a trait, an inventory item or an opening spent (no dice). Returns
+ * null when the entry (or the opening action) does not exist.
  */
 export function buildPingSpec(sheet: ICharacterSheet, entry: IPingEntry): IRollSpec | null {
+  if (entry.kind === "opening") {
+    const action = OPENING_ACTIONS.find((candidate) => candidate.key === entry.id);
+    if (!action) return null;
+    return {
+      title: action.name,
+      subtitle: PING_SUBTITLES.opening,
+      rows: [],
+      notes: [action.effect, openingSpentNote(action.cost, sheet.combat.openings)],
+    };
+  }
   if (entry.kind === "trait") {
     const trait = sheet.traits.find((candidate) => candidate.id === entry.id);
     if (!trait) return null;

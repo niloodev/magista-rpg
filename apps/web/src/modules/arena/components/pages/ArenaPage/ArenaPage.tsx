@@ -3,6 +3,8 @@
 import dynamic from "next/dynamic";
 
 import { ImageLibraryTreeSkeleton } from "@/modules/images/components/molecules";
+import { JournalSidebarSkeleton } from "@/modules/journal/components/organisms/JournalSidebarSkeleton";
+import { JournalWindows } from "@/modules/journal/components/organisms/JournalWindows";
 import {
   ARENA_LOAD_ERROR_TITLE,
   ARENA_LOAD_RETRY_LABEL,
@@ -43,6 +45,14 @@ import {
   SceneLibrary,
 } from "../../organisms";
 import { useArenaPage } from "./ArenaPage.hook";
+
+const JournalArenaTab = dynamic(
+  () =>
+    import("@/modules/journal/components/organisms/JournalArenaTab").then(
+      (module) => module.JournalArenaTab,
+    ),
+  { loading: () => <JournalSidebarSkeleton /> },
+);
 
 const ArenaImagesTab = dynamic(
   () =>
@@ -341,6 +351,7 @@ export function ArenaPage() {
               tokenPreviewSize={tokenPreviewSize}
             />
           }
+          journal={<JournalArenaTab />}
           images={
             <ArenaImagesTab
               canPlace={canPlace}
@@ -388,6 +399,7 @@ export function ArenaPage() {
         />
         {turnWindow && <ArenaTurnWindow {...turnWindow} />}
         <ArenaSheetWindows panels={windowPanels} onDock={onDock} />
+        <JournalWindows panels={windowPanels} />
         <ProfileDialog open={profileOpen} onClose={onCloseProfile} />
         {isGm && npcDialogOpen && <NpcTokenDialog onSubmit={onSubmitNpc} onClose={onCloseNpc} />}
         {isGm && imageDrop && <ArenaImageTokenDialog {...imageDrop} />}

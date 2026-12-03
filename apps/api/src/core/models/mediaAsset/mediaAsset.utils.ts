@@ -31,6 +31,7 @@ const USAGE_LABELS: Record<ImageUsageKind, (owner: string, scene: string) => str
   figure: (owner) => `Token isométrico de ${owner}`,
   map: (owner) => `Mapa da cena ${owner}`,
   token: (owner, scene) => `Token ${owner} na cena ${scene}`,
+  journal: (owner) => `Documento ${owner} do Jornal`,
 };
 
 /**

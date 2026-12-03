@@ -5,6 +5,7 @@ import {
   ROLL_CARD_STYLES,
   ROLLED_BY_GM_LABEL,
   SHORT_NOTE_MAX_LENGTH,
+  JOURNAL_CARD_LABEL,
   SHOWCASE_CARD_LABEL,
 } from "@/modules/table/table.constants";
 import { Icon, Skeleton, skeletonSample } from "@/shared/components/atoms";
@@ -62,6 +63,17 @@ export function RollCardSkeleton({ card }: RollCardSkeletonProps) {
             <span className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-2 bg-black/75 py-1.5 font-sans text-xs font-semibold tracking-wider text-gold-300 uppercase">
               <Icon name="eye" size={14} aria-hidden="true" />
               {SHOWCASE_CARD_LABEL}
+            </span>
+          </span>
+        )}
+        {card.document && (
+          <span className="flex min-h-11 w-full items-center gap-3 border border-white/10 bg-black/40 p-1.5">
+            <span className="flex h-10 w-10 shrink-0 border border-white/10 bg-void-800">
+              <Skeleton shape="block" className="h-full w-full" />
+            </span>
+            <span className="flex items-center gap-2 font-sans text-xs font-semibold tracking-wider text-gold-300 uppercase">
+              <Icon name="eye" size={14} aria-hidden="true" />
+              {JOURNAL_CARD_LABEL}
             </span>
           </span>
         )}

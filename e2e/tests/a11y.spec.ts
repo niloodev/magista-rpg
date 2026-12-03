@@ -43,6 +43,16 @@ test.describe("acessibilidade (axe, WCAG 2.1 AA)", () => {
     expect(await violations(page)).toEqual([]);
   });
 
+  test("jornal", async ({ page }) => {
+    await loginAs(page, GM);
+    await page.goto("/mesa/jornal");
+    await expect(page.locator("[data-skeleton-region]")).toHaveCount(0);
+    expect(await violations(page), "página").toEqual([]);
+    await page.getByRole("button", { name: "Novo documento" }).click();
+    await expect(page.getByRole("dialog", { name: "Novo documento" })).toBeVisible();
+    expect(await violations(page), "novo documento").toEqual([]);
+  });
+
   test("biblioteca de imagens, seletor e mostrar aos jogadores", async ({ page }) => {
     const prefix = `E2E A11y ${Date.now().toString(36)}`;
     const gm = await apiAs(GM);

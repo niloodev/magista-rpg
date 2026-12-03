@@ -69,6 +69,8 @@
   --animate-flash-out: flash-out 1s ease-out forwards;
   --animate-pop-in: pop-in 0.35s var(--magista-ease-pop) both;
   --animate-slide-down-in: slide-down-in 0.5s ease-out both;
+  --animate-menu-in: menu-in 0.12s ease-out both;
+  --animate-menu-up-in: menu-up-in 0.12s ease-out both;
   --animate-overlay-in: overlay-in 0.3s ease-out both;
   --animate-overlay-out: overlay-out var(--dice-out-ms, 260ms) ease-in both;
   --animate-dice-in: dice-in 0.42s var(--magista-ease-pop) both;

@@ -20,7 +20,7 @@ import { useTreeRows } from "../../FolderTree.context";
  * the drag state from the tree store, so it only re-renders when its own answer changes.
  */
 export function useTreeItem(dragId: string, allowInside: boolean) {
-  const { rows } = useTreeRows();
+  const { rows, readOnly } = useTreeRows();
   const position = useSyncExternalStore(
     rows.subscribe,
     () => rows.positionOf(dragId),
@@ -31,8 +31,8 @@ export function useTreeItem(dragId: string, allowInside: boolean) {
     () => rows.isExcluded(dragId),
     () => false,
   );
-  const draggable = useDraggable({ id: dragId });
-  const droppable = useDroppable({ id: dragId, disabled: excluded });
+  const draggable = useDraggable({ id: dragId, disabled: readOnly });
+  const droppable = useDroppable({ id: dragId, disabled: excluded || readOnly });
   const { setNodeRef: setDragRef, listeners, attributes } = draggable;
   const { setNodeRef: setDropRef } = droppable;
   const onPointerDown = listeners?.onPointerDown as PointerEventHandler<HTMLElement> | undefined;

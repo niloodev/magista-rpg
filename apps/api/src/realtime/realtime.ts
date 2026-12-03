@@ -36,6 +36,7 @@ import {
   type IMarkedProposalPayload,
   type IMarkedResolutionPayload,
 } from "@/core/controllers/marked";
+import type { IJournalChange, IJournalReveal } from "@/core/controllers/journal";
 import {
   showcaseController,
   type IShowcaseDelivery,
@@ -47,6 +48,7 @@ import {
   registerArenaHandlers,
   registerArenaTurnHandlers,
   registerArenaWorldHandlers,
+  registerJournalHandlers,
   registerMarkedHandlers,
   registerPresenceHandlers,
   registerRollHandlers,
@@ -62,6 +64,7 @@ import {
   statusEmits,
   groupTokenRemovals,
   pendingOf,
+  restrictJournalHistory,
 } from "./realtime.utils";
 
 let io: RealtimeServer | null = null;
@@ -149,6 +152,7 @@ export function createRealtime(httpServer: HttpServer): RealtimeServer {
       onRolling: startTurnRolls,
     });
     registerShowcaseHandlers(socket, { onShown: broadcastShowcase, onStopped: closeShowcase });
+    registerJournalHandlers(socket, { onRevealed: broadcastJournalReveal });
     registerArenaWorldHandlers(socket, {
       onPartyMoved: ({ value, audience }) => {
         io?.to(arenaRoom(audience)).emit("arena:world-party", value);
@@ -233,6 +237,43 @@ function broadcastShowcase({ showcase, accountIds, card, replaced }: IShowcaseSh
 function closeShowcase({ showcase, accountIds }: IShowcaseDelivery): void {
   io?.to(showcaseRooms(accountIds)).emit("showcase:close", { id: showcase.id });
   io?.to(GM_ROOM).emit("showcase:active", null);
+}
+
+/**
+ * Tells the accounts that see a changed journal document (and the GM tabs) to fetch the journal again.
+ */
+export function broadcastJournalChanged({
+  all,
+  accountIds,
+  documentIds,
+  tree,
+}: IJournalChange): void {
+  io?.to(all ? [TABLE_ROOM] : [GM_ROOM, ...accountIds.map(accountRoom)]).emit("journal:changed", {
+    documentIds,
+    tree,
+  });
+}
+
+/**
+ * Keeps the feed history in step with a document's access: its reveal cards stay only for accounts that still see
+ * it (`all`: every player), and disappear when it is deleted (`null`), so a reload never shows the title again.
+ */
+export function restrictJournalCards(
+  documentId: string,
+  access: { all: boolean; accountIds: string[] } | null,
+): void {
+  recentRolls = restrictJournalHistory(recentRolls, documentId, access);
+}
+
+/**
+ * Opens a revealed document for its audience (never the GM tab that revealed it), tells who gained access and
+ * adds its feed card.
+ */
+function broadcastJournalReveal({ revealed, accountIds, card, change }: IJournalReveal): void {
+  const rooms = accountIds ? accountIds.map(accountRoom) : [TABLE_ROOM];
+  io?.to(rooms).except(GM_ROOM).emit("journal:open", revealed);
+  broadcastJournalChanged(change);
+  publishToTable(card, accountIds);
 }
 
 /**

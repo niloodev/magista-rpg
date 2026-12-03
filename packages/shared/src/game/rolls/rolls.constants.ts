@@ -20,7 +20,7 @@ export const COUNTER_ATTACK_FUMBLE_BELOW = 5;
 
 export const CRITICAL_DAMAGE_NOTE = "Crítico: dano máximo";
 
-export const PING_SUBTITLES = { trait: "Traço", item: "Item" } as const;
+export const PING_SUBTITLES = { trait: "Traço", item: "Item", opening: "Abertura" } as const;
 
 export const UNNAMED_ENTRY = "Sem nome";
 

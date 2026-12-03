@@ -96,6 +96,7 @@ export function CombatSkeleton() {
               </div>
               <ButtonSkeleton
                 label={action.rolls ? "Gastar e rolar" : "Gastar"}
+                alternateLabel="Na mesa"
                 size="sm"
                 variant="mystic"
                 icon={action.rolls ? "dices" : "zap"}

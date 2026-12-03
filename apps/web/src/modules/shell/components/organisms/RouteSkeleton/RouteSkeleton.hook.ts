@@ -8,6 +8,7 @@ import { SESSION_HINT_KEY, useSkeletonHint } from "@/modules/shell/providers";
 
 import {
   IMAGES_ROUTE,
+  JOURNAL_PAGE_ROUTE,
   SHEET_ROUTE_PREFIX,
   SHEET_WINDOW_ROUTE_PREFIX,
 } from "./RouteSkeleton.constants";
@@ -24,6 +25,7 @@ export function useRouteSkeleton() {
   return {
     arena: pathname === ARENA_PATH,
     images: pathname === IMAGES_ROUTE,
+    journal: pathname === JOURNAL_PAGE_ROUTE,
     sheet: sheetWindow || pathname.startsWith(SHEET_ROUTE_PREFIX),
     sheetWindow,
     ...hint,
