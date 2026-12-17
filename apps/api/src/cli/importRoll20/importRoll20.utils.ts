@@ -30,11 +30,17 @@ export async function readImage(folder: string, baseName: string): Promise<Buffe
 
 /**
  * Reads the command line of the importer: the folder, `--force`, any number of `--only "<name>"` (import just those
- * characters) and `--account "<login>"` (the player account that gets every imported character). Null when the
- * folder or the value of a flag is missing.
+ * characters), `--account "<login>"` (the player account that gets every imported character) and
+ * `--emails <file>` (emails of the accounts to create). Null when the folder or the value of a flag is missing.
  */
 export function parseImportArgs(args: readonly string[]): IImportArgs | null {
-  const parsed: IImportArgs = { folder: "", force: false, only: [], account: null };
+  const parsed: IImportArgs = {
+    folder: "",
+    force: false,
+    only: [],
+    account: null,
+    emailsFile: null,
+  };
   for (let index = 0; index < args.length; index += 1) {
     const arg = args[index] ?? "";
     if (arg === "--force") {
@@ -46,7 +52,8 @@ export function parseImportArgs(args: readonly string[]): IImportArgs | null {
       if (!value || value.startsWith("--")) return null;
       index += 1;
       if (arg === "--only") parsed.only.push(value);
-      else parsed.account = value;
+      else if (arg === "--account") parsed.account = value;
+      else parsed.emailsFile = value;
       continue;
     }
     if (arg.startsWith("--") || parsed.folder) return null;

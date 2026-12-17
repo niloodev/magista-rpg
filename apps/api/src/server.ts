@@ -3,12 +3,18 @@ import { createServer } from "node:http";
 import { createApp } from "@/app";
 import { disconnectDatabase } from "@/core/services/database";
 import { getEnv } from "@/core/services/env";
+import { isMailConfigured } from "@/core/services/mail";
 import { ensureBucket } from "@/core/services/media";
 import { createRealtime } from "@/realtime";
 
 const env = getEnv();
 const httpServer = createServer(createApp());
 const io = createRealtime(httpServer);
+
+if (!isMailConfigured())
+  console.warn(
+    "E-mail desligado (sem SMTP_HOST): confirmação e recuperação de senha não funcionam.",
+  );
 
 void ensureBucket()
   .catch((error: unknown) => {

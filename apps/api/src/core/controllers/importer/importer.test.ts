@@ -21,7 +21,7 @@ function buildDeps(existing: unknown = null, current: unknown = null): IImporter
   return {
     accounts: {
       findCredentialsByLogin: vi.fn().mockResolvedValue(existing),
-      upsertAccount: vi.fn().mockResolvedValue({ id: "acc-1", login: "Talis", role: "PLAYER" }),
+      createAccount: vi.fn().mockResolvedValue({ id: "acc-1", login: "Talis", role: "PLAYER" }),
     },
     characters: {
       upsertCharacter: vi.fn().mockResolvedValue(savedCharacter),
@@ -33,6 +33,7 @@ function buildDeps(existing: unknown = null, current: unknown = null): IImporter
     },
     hashPassword: vi.fn().mockResolvedValue("hash"),
     generatePassword: () => "senha-gerada",
+    sendConfirmation: vi.fn().mockResolvedValue(true),
     assets: {
       ingest: vi.fn().mockResolvedValue({
         id: "new",
@@ -46,7 +47,13 @@ function buildDeps(existing: unknown = null, current: unknown = null): IImporter
   };
 }
 
-const input = { raw, avatar: null, art: Buffer.from("png"), force: false };
+const input = {
+  raw,
+  avatar: null,
+  art: Buffer.from("png"),
+  force: false,
+  emails: [{ login: "talis", email: "talis@mesa.com" }],
+};
 
 describe("importer controller", () => {
   it("creates account, character and avatar for a new player", async () => {
@@ -88,7 +95,7 @@ describe("importer controller", () => {
 
     const forced = await createImporterController(deps).importCharacter({ ...input, force: true });
     expect(forced).toMatchObject({ payload: { status: "updated", password: null } });
-    expect(deps.accounts.upsertAccount).not.toHaveBeenCalled();
+    expect(deps.accounts.createAccount).not.toHaveBeenCalled();
     expect(deps.characters.upsertCharacter).toHaveBeenCalledWith(
       expect.objectContaining({ id: "char-1", accountIds: ["acc-1"] }),
     );
@@ -131,10 +138,11 @@ describe("importer controller", () => {
     const result = await createImporterController(deps).importCharacter({
       ...input,
       login: " Izábi Ferros ",
+      emails: [{ login: "izábi ferros", email: "izabi@mesa.com" }],
     });
     expect(result).toMatchObject({ payload: { status: "created", password: "senha-gerada" } });
     expect(deps.accounts.findCredentialsByLogin).toHaveBeenCalledWith("Izábi Ferros");
-    expect(deps.accounts.upsertAccount).toHaveBeenCalledWith(
+    expect(deps.accounts.createAccount).toHaveBeenCalledWith(
       expect.objectContaining({ login: "Izábi Ferros", role: "PLAYER" }),
     );
     expect(deps.characters.upsertCharacter).toHaveBeenCalledWith(
@@ -156,5 +164,33 @@ describe("importer controller", () => {
       raw: {},
     });
     expect(result).toEqual({ error: importerErrors.invalidExport });
+  });
+
+  it("creates no account without its email and confirms the email of a new one", async () => {
+    const deps = buildDeps();
+    const controller = createImporterController(deps);
+    expect(await controller.importCharacter({ ...input, emails: [] })).toEqual({
+      error: importerErrors.emailRequired,
+    });
+    expect(deps.accounts.createAccount).not.toHaveBeenCalled();
+    expect(await controller.importCharacter(input)).toMatchObject({
+      payload: { confirmationSent: true },
+    });
+    expect(deps.sendConfirmation).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "acc-1" }),
+      "talis@mesa.com",
+    );
+  });
+
+  it("reports a taken email and a confirmation that did not go out", async () => {
+    const deps = buildDeps();
+    deps.sendConfirmation = vi.fn().mockResolvedValue(false);
+    expect(await createImporterController(deps).importCharacter(input)).toMatchObject({
+      payload: { status: "created", confirmationSent: false },
+    });
+    deps.accounts.createAccount = vi.fn().mockResolvedValue(null);
+    expect(await createImporterController(deps).importCharacter(input)).toEqual({
+      error: importerErrors.emailTaken,
+    });
   });
 });

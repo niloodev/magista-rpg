@@ -17,15 +17,37 @@ model Account {
   login            String
   loginKey         String                   @unique
   passwordHash     String
+  email            String?                  @unique
+  emailVerifiedAt  DateTime?
   role             AccountRole              @default(PLAYER)
   sessionVersion   Int                      @default(0)
   access           CharacterAccess[]
   tokenStatusViews ArenaTokenStatusViewer[]
   journalAccess    JournalAccess[]
+  tokens           AccountToken[]
   createdAt        DateTime                 @default(now())
   updatedAt        DateTime                 @updatedAt
 
   @@map("accounts")
+}
+
+enum AccountTokenKind {
+  EMAIL_CONFIRM
+  PASSWORD_RESET
+}
+
+model AccountToken {
+  id        String           @id @default(uuid()) @db.Uuid
+  accountId String           @db.Uuid
+  account   Account          @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  kind      AccountTokenKind
+  tokenHash String           @unique
+  email     String
+  expiresAt DateTime
+  createdAt DateTime         @default(now())
+
+  @@unique([accountId, kind])
+  @@map("account_tokens")
 }
 
 model Character {

@@ -25,6 +25,21 @@ test.describe("acessibilidade (axe, WCAG 2.1 AA)", () => {
     expect(await violations(page)).toEqual([]);
   });
 
+  test("recuperação de senha e confirmação de e-mail", async ({ page }) => {
+    const token = "a".repeat(43);
+    for (const path of [
+      "/esqueci-senha",
+      "/redefinir-senha",
+      `/redefinir-senha#token=${token}`,
+      `/confirmar-email#token=${token}`,
+    ]) {
+      await page.goto("about:blank");
+      await page.goto(path);
+      await page.waitForLoadState("networkidle");
+      expect(await violations(page), path).toEqual([]);
+    }
+  });
+
   test("todas as abas da ficha e um modal aberto", async ({ page }) => {
     await loginAs(page, PLAYER);
     await openSheet(page, e2eState().playerCharacterId);

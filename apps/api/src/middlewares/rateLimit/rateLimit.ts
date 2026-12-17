@@ -6,20 +6,37 @@ import type { IAuthLocals } from "@/middlewares/requireAuth";
 import {
   API_MAX_REQUESTS,
   API_WINDOW_MS,
+  BODY_KEY_MAX_LENGTH,
+  EMAIL_LINK_MAX_REQUESTS_PER_IP,
+  EMAIL_SEND_MAX_REQUESTS,
+  FORGOT_PASSWORD_MAX_REQUESTS_PER_IP,
   LOGIN_MAX_FAILURES,
   LOGIN_MAX_FAILURES_PER_IP,
   LOGIN_WINDOW_MS,
   PASSWORD_CHANGE_MAX_FAILURES,
   RATE_LIMIT_ERROR,
+  WRONG_PASSWORD_STATUS,
 } from "./rateLimit.constants";
 
-function loginKey(req: Request): string {
+function bodyText(req: Request, field: string): string {
   const body: unknown = req.body;
-  const login =
-    typeof body === "object" && body !== null && "login" in body && typeof body.login === "string"
-      ? body.login.trim().toLowerCase()
-      : "";
-  return `${ipKeyGenerator(req.ip ?? "")}:${login}`;
+  if (typeof body !== "object" || body === null) return "";
+  const value: unknown = Reflect.get(body, field);
+  return typeof value === "string" ? value.slice(0, BODY_KEY_MAX_LENGTH).trim().toLowerCase() : "";
+}
+
+function loginKey(req: Request): string {
+  return `${ipKeyGenerator(req.ip ?? "")}:${bodyText(req, "login")}`;
+}
+
+function isNotWrongPassword(_req: Request, res: Response): boolean {
+  return res.statusCode !== WRONG_PASSWORD_STATUS;
+}
+
+function accountKey(req: Request, res: Response): string {
+  return (
+    (res as Response<unknown, IAuthLocals>).locals.auth?.accountId ?? ipKeyGenerator(req.ip ?? "")
+  );
 }
 
 /**
@@ -48,17 +65,67 @@ export const loginIpRateLimit = rateLimit({
 });
 
 /**
- * Guess guard for the current password on password changes: failed attempts per signed-in account
+ * Guess guard for the current password on password and email changes: wrong passwords per signed-in account
  * (runs after requireAuth).
  */
 export const passwordChangeRateLimit = rateLimit({
   windowMs: LOGIN_WINDOW_MS,
   limit: PASSWORD_CHANGE_MAX_FAILURES,
   skipSuccessfulRequests: true,
+  requestWasSuccessful: isNotWrongPassword,
   standardHeaders: "draft-8",
   legacyHeaders: false,
-  keyGenerator: (req: Request, res: Response) =>
-    (res as Response<unknown, IAuthLocals>).locals.auth?.accountId ?? ipKeyGenerator(req.ip ?? ""),
+  keyGenerator: accountKey,
+  message: { error: RATE_LIMIT_ERROR },
+});
+
+/**
+ * Keeps the confirmation emails a signed-in account can ask for low (runs after requireAuth). Wrong passwords
+ * send nothing and have their own limit, so they do not count here.
+ */
+export const confirmationEmailRateLimit = rateLimit({
+  windowMs: LOGIN_WINDOW_MS,
+  limit: EMAIL_SEND_MAX_REQUESTS,
+  skipFailedRequests: true,
+  requestWasSuccessful: isNotWrongPassword,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  keyGenerator: accountKey,
+  message: { error: RATE_LIMIT_ERROR },
+});
+
+/**
+ * Keeps the reset links sent to one address low. It counts every request, whether the account exists or not,
+ * so being limited reveals nothing.
+ */
+export const forgotPasswordRateLimit = rateLimit({
+  windowMs: LOGIN_WINDOW_MS,
+  limit: EMAIL_SEND_MAX_REQUESTS,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  keyGenerator: (req: Request) => bodyText(req, "email"),
+  message: { error: RATE_LIMIT_ERROR },
+});
+
+/**
+ * Per-IP ceiling of reset requests across every email.
+ */
+export const forgotPasswordIpRateLimit = rateLimit({
+  windowMs: LOGIN_WINDOW_MS,
+  limit: FORGOT_PASSWORD_MAX_REQUESTS_PER_IP,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: { error: RATE_LIMIT_ERROR },
+});
+
+/**
+ * Per-IP ceiling of the routes that use an email link (the token itself is too long to guess).
+ */
+export const emailLinkIpRateLimit = rateLimit({
+  windowMs: LOGIN_WINDOW_MS,
+  limit: EMAIL_LINK_MAX_REQUESTS_PER_IP,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
   message: { error: RATE_LIMIT_ERROR },
 });
 

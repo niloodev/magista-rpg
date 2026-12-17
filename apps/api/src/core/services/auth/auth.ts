@@ -1,4 +1,4 @@
-import { randomInt } from "node:crypto";
+import { createHash, randomBytes, randomInt } from "node:crypto";
 
 import argon2 from "argon2";
 import jwt from "jsonwebtoken";
@@ -6,6 +6,7 @@ import jwt from "jsonwebtoken";
 import { getEnv } from "@/core/services/env";
 
 import {
+  ACCOUNT_TOKEN_BYTES,
   DUMMY_PASSWORD_HASH,
   JWT_ALGORITHM,
   PASSWORD_ALPHABET,
@@ -71,4 +72,18 @@ export function generatePassword(): string {
 export async function verifyAgainstDummy(password: string): Promise<false> {
   await verifyPassword(DUMMY_PASSWORD_HASH, password);
   return false;
+}
+
+/**
+ * Creates the random one-time token that goes in an email link.
+ */
+export function generateAccountToken(): string {
+  return randomBytes(ACCOUNT_TOKEN_BYTES).toString("base64url");
+}
+
+/**
+ * Digest of a one-time token, the only form kept in the database (the token is random, so a fast hash is enough).
+ */
+export function hashAccountToken(token: string): string {
+  return createHash("sha256").update(token).digest("hex");
 }

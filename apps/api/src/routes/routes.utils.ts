@@ -19,7 +19,7 @@ export function viewerOf(res: AuthedResponse): IViewer {
  * Returns the payload on success so the route can broadcast it.
  */
 export function sendResult<T, E extends string>(
-  res: AuthedResponse,
+  res: Response,
   result: ControllerResult<T, E>,
   statusOf: Record<E, number>,
   successStatus = 200,

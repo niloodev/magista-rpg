@@ -11,13 +11,13 @@ Monorepo npm workspaces, Node 24 (`nvm use`):
 
 ## Comandos (na raiz)
 
-- `npm run db:up` sobe o Postgres (docker, porta 5434) e o storage de imagens SeaweedFS (porta 8333, só localhost) · `npm run db:migrate` · `npm run db:seed`
+- `npm run db:up` sobe o Postgres (docker, porta 5434), o storage de imagens SeaweedFS (porta 8333, só localhost) e o Mailpit, que segura os e-mails do dev (http://localhost:8025) · `npm run db:migrate` · `npm run db:seed`
 - `npm run dev` sobe api (:3333) e web (:3000)
 - `npm run version:bump` sobe a versão do app (web): todos os assets e mídias são baixados de novo pelos aparelhos na próxima abertura
 - `npm run lint` · `npm run typecheck` · `npm test` (unitários: shared, api, web) · `npm run test:e2e` (precisa de `npm run dev` e do seed) · `npm run format`
-- `npm run import:roll20 -- "<pasta>" [--force] [--only "<nome>"] [--account "<login>"]` importa exports do Roll20 (`--only` só os personagens com esse nome, `--account` liga as fichas a essa conta de jogador em vez de uma conta com o nome do personagem) · `npm run import:roll20-pages -- "<pasta-pages>" [--only 2,12] [--folders nomes.json] [--folders-template] [--force]` importa as páginas (mapas, tamanho e pastas) como cenas da Arena · `npm run account:password -- "<login>" [senha]` define/gera senha
-- Produção no PC do Mestre (Docker, túnel HTTPS do playit, dados separados do dev; ver `docs/reference/DEPLOY.md`): `npm run prod:init -- <https://endereço>` · `prod:up` · `prod:down` · `prod:status` · `prod:logs` · `prod:backup` · `prod:restore -- <pasta>` · `prod:update` · `prod:cli -- <comando>` (ex.: `account:create-gm "Mestre"`, `import:roll20`)
-- `npm run account:create-gm -- "<login>" [senha]` cria uma conta de Mestre (o seed só existe no dev)
+- `npm run import:roll20 -- "<pasta>" [--force] [--only "<nome>"] [--account "<login>"] [--emails <arquivo>]` importa exports do Roll20 (`--emails` traz linhas `login,e-mail` das contas que vão ser criadas, `--only` só os personagens com esse nome, `--account` liga as fichas a essa conta de jogador em vez de uma conta com o nome do personagem) · `npm run import:roll20-pages -- "<pasta-pages>" [--only 2,12] [--folders nomes.json] [--folders-template] [--force]` importa as páginas (mapas, tamanho e pastas) como cenas da Arena · `npm run account:password -- "<login>" [senha]` define/gera senha
+- Produção no PC do Mestre (Docker, túnel HTTPS do playit, dados separados do dev; ver `docs/reference/DEPLOY.md`): `npm run prod:init -- <https://endereço>` · `prod:up` · `prod:down` · `prod:status` · `prod:logs` · `prod:backup` · `prod:restore -- <pasta>` · `prod:update` · `prod:cli -- <comando>` (ex.: `account:create-gm "Mestre" "<e-mail>"`, `import:roll20`)
+- `npm run account:create-gm -- "<login>" "<e-mail>" [senha]` cria uma conta de Mestre (o seed só existe no dev) · `npm run account:emails -- <arquivo> [--dry-run]` preenche o e-mail de contas existentes (linhas `login,e-mail`) e manda os links de confirmação
 - `npm run storage:dump -- "<pasta>"` · `npm run storage:restore -- "<pasta>"` backup das imagens · `npm run media:migrate-local -- "<pasta>"` sobe a antiga `MEDIA_DIR` uma vez · `npm run media:assets` move as imagens antigas para assets (WebP, miniatura, sem duplicatas), que entram na biblioteca de imagens
 - Antes de concluir qualquer tarefa: lint + typecheck + test verdes; mudou fluxo de usuário, rode também `npm run test:e2e`.
 
@@ -40,7 +40,7 @@ Cada feature tem **um** doc com regra, implementação e design juntos. O frontm
 - `docs/concepts/GAME.md`: atributos, classes, perícias, combate, subida de nível, rolagens, feed, animação de dados, ping de traço/item, latência (`shared/game/{catalog,rules,dice,rolls}`, `controllers/roll`, `modules/table`).
 - `docs/concepts/SHEET.md`: ficha, autosave e conflitos, imagens do personagem, inventário e traços, popout, perfil (`modules/{sheet,profile}`, `controllers/character`).
 - `docs/concepts/FEATURES.md`: tags especiais e a Marca (`modules/{features,marked}`, `controllers/marked`).
-- `docs/concepts/LIBRARY.md`: acesso por papel, contas, biblioteca de fichas, pastas e `FolderTree` (`modules/library`, `controllers/{library,account}`).
+- `docs/concepts/LIBRARY.md`: acesso por papel, contas, e-mail e recuperação de senha, biblioteca de fichas, pastas e `FolderTree` (`modules/library`, `controllers/{library,account,accountEmail}`).
 - `docs/concepts/IMAGES.md`: biblioteca de imagens, assets, `LibraryImageField`, showcase (`modules/{images,showcase}`, `controllers/{imageLibrary,mediaAsset,showcase}`, `services/media`).
 - `docs/concepts/JOURNAL.md`: Jornal (documentos da sessão), pastas, quem vê e revelar (`modules/journal`, `controllers/journal`, `models/journal*`).
 - `docs/concepts/ARENA.md`: Arena base: cenas, tabuleiro, tokens, seleção, menu, painéis, janelas de ficha, vida e sanidade, Aplicar mudança, renderer, assets e versão (`modules/arena`, `controllers/arena`).

@@ -32,24 +32,36 @@ Precisa de Docker com Compose, `openssl` e o Node 24 (`nvm use`) para os comando
 
 1. **Criar o env:** `npm run prod:init -- https://<endereço-do-túnel>` cria o `.env.production` com senhas e segredos aleatórios. Guarde uma cópia dele junto dos backups: sem ele, o banco restaurado não abre.
 2. **Túnel:** no painel do playit, crie um agente do tipo Docker e ponha a chave dele em `PLAYIT_SECRET_KEY` no `.env.production` (o agente roda como o serviço `playit` do compose, com a rede do host, e liga e desliga junto com a mesa). O túnel HTTPS do domínio aponta para esse agente, em `127.0.0.1` com HTTP `80` e HTTPS `443` (`PROD_HTTP_PORT` e `PROD_HTTPS_PORT`). O agente do Windows não serve: ele não alcança as portas que o WSL repassa. Na primeira subida o Caddy pede o certificado assim que o túnel responde (`npm run prod:logs -- caddy` mostra "certificate obtained successfully"); o HTTP do domínio redireciona para o HTTPS.
-3. **Subir:** `npm run prod:up` compila as imagens, aplica as migrações e sobe tudo. Termina dizendo "Mesa no ar".
-4. **Conta do Mestre:** `npm run prod:cli -- account:create-gm "Mestre"` mostra a senha gerada uma vez só.
-5. **Importar o Roll20:**
-   - Fichas e contas: `npm run prod:cli -- import:roll20 "<pasta 002 - Players>"`, que mostra as senhas das contas.
+3. **E-mail:** preencha `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` e `MAIL_FROM` no `.env.production` com os dados de qualquer provedor SMTP. Porta 587 usa STARTTLS (`SMTP_SECURE=false`); porta 465 usa `SMTP_SECURE=true`. Valores com espaço, `<`, `>`, `$` ou `#` vão entre aspas simples, porque os scripts leem o arquivo como shell: `MAIL_FROM='Magista <mesa@exemplo.com>'`. Sem `SMTP_HOST` a mesa funciona, mas ninguém confirma e-mail nem recupera a senha sozinho (a API avisa no log ao subir).
+4. **Subir:** `npm run prod:up` compila as imagens, aplica as migrações e sobe tudo. Termina dizendo "Mesa no ar".
+5. **Conta do Mestre:** `npm run prod:cli -- account:create-gm "Mestre" "mestre@exemplo.com"` mostra a senha gerada uma vez só.
+6. **Importar o Roll20:**
+   - Fichas e contas: `npm run prod:cli -- import:roll20 "<pasta 002 - Players>" --emails emails.csv`, que mostra as senhas das contas.
    - Mapas: `npm run prod:cli -- import:roll20-pages "<pasta pages>"`.
-6. **Entrar:** abra o endereço do túnel e entre com a conta do Mestre.
+7. **Entrar:** abra o endereço do túnel e entre com a conta do Mestre.
+
+## E-mail das contas que já existem
+
+Contas criadas antes da recuperação por e-mail não têm endereço. Com o SMTP configurado e a mesa atualizada (`npm run prod:update`):
+
+1. Crie um `emails.csv` (fora do git) com uma linha `login,e-mail` por conta. O login pode ter vírgula: vale a última da linha.
+2. Faça um backup: `npm run prod:backup`.
+3. Confira sem gravar: `npm run prod:cli -- account:emails emails.csv --dry-run`. Ele também lista quem ficou de fora.
+4. Grave e envie os links: `npm run prod:cli -- account:emails emails.csv`. Qualquer erro na lista (login desconhecido, e-mail repetido) impede a gravação inteira. Senhas, fichas e acessos não mudam.
+
+Se algum link não sair, resolva o envio e rode a mesma lista de novo: quem já confirmou fica como está e os outros recebem um link novo. O link vale 24 h; depois disso cada jogador pede outro no Perfil.
 
 ## Dia a dia
 
-| Comando                                      | O que faz                                                                                                                                                 |
-| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm run prod:up`                            | Liga a mesa (e recompila se o código mudou)                                                                                                               |
-| `npm run prod:down`                          | Desliga a mesa. Os dados ficam nos volumes                                                                                                                |
-| `npm run prod:status` · `npm run prod:logs`  | Estado dos containers · logs ao vivo (`npm run prod:logs -- api` só da API)                                                                               |
-| `npm run prod:backup`                        | Banco (`db.dump`) e imagens (`storage/`) numa pasta datada em `BACKUP_DIR` (padrão `backups/`), guardando as `BACKUP_KEEP` mais novas                     |
-| `npm run prod:restore -- <pasta>`            | Substitui tudo pelo backup, pedindo confirmação                                                                                                           |
-| `npm run prod:update`                        | Sobe a versão do app (os aparelhos baixam os assets de novo), faz backup se a mesa estiver ligada, recompila e reinicia                                   |
-| `npm run prod:cli -- <comando> [argumentos]` | Roda um comando da API contra a produção: `account:create-gm`, `account:password`, `import:roll20`, `import:roll20-pages`, `media:assets`, `storage:dump` |
+| Comando                                      | O que faz                                                                                                                                                                   |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run prod:up`                            | Liga a mesa (e recompila se o código mudou)                                                                                                                                 |
+| `npm run prod:down`                          | Desliga a mesa. Os dados ficam nos volumes                                                                                                                                  |
+| `npm run prod:status` · `npm run prod:logs`  | Estado dos containers · logs ao vivo (`npm run prod:logs -- api` só da API)                                                                                                 |
+| `npm run prod:backup`                        | Banco (`db.dump`) e imagens (`storage/`) numa pasta datada em `BACKUP_DIR` (padrão `backups/`), guardando as `BACKUP_KEEP` mais novas                                       |
+| `npm run prod:restore -- <pasta>`            | Substitui tudo pelo backup, pedindo confirmação                                                                                                                             |
+| `npm run prod:update`                        | Sobe a versão do app (os aparelhos baixam os assets de novo), faz backup se a mesa estiver ligada, recompila e reinicia                                                     |
+| `npm run prod:cli -- <comando> [argumentos]` | Roda um comando da API contra a produção: `account:create-gm`, `account:password`, `account:emails`, `import:roll20`, `import:roll20-pages`, `media:assets`, `storage:dump` |
 
 Os containers usam `restart: unless-stopped`: desligados pelo `prod:down`, ficam desligados. Se o Docker ou o PC reiniciarem com a mesa ligada, ela volta sozinha. Para que ela volte depois de reiniciar o PC, o Docker precisa iniciar com o sistema.
 

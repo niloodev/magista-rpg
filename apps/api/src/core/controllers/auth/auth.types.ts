@@ -33,6 +33,7 @@ export interface IAuthControllerDeps {
   hashPassword: (password: string) => Promise<string>;
   verifyAgainstDummy: (password: string) => Promise<false>;
   signToken: (payload: ISessionTokenPayload) => string;
+  notifyPasswordChanged: (accountId: string) => void;
   quickLogins: () => Record<AccountRole, string> | null;
 }
 

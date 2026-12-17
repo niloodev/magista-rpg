@@ -18,6 +18,11 @@ Formato: rota: quem pode usar. Controller.
 - `POST /auth/quick-login`: só com `DEV_QUICK_LOGIN=true` fora de produção e da própria máquina (entra como a conta de seed do papel pedido, sem senha). Controller: `auth.quickLogin`
 - `GET /auth/me` · `POST /auth/logout`: logado. Controller: sessão do `requireAuth` · `auth.logout` (revoga todas as sessões)
 - `PUT /auth/password`: logado; corpo `{ currentPassword, newPassword }` (mínimo 10, diferente da atual), 5 falhas por conta a cada 15 min. Controller: `auth.changePassword` (revoga as outras sessões e sockets e renova o cookie desta aba)
+- `GET /auth/email`: logado; devolve `{ email, verified, pendingEmail }` só da própria conta. Controller: `accountEmail.getEmail`
+- `PUT /auth/email` · `POST /auth/email/resend`: logado; trocar pede `{ currentPassword, email }` e o novo só vale depois de confirmado (409 se for de outra conta); 5 envios por conta a cada 15 min, somando os dois (senha errada tem limite próprio, o mesmo da troca de senha); 503 se o e-mail não sair. Controller: `accountEmail.changeEmail` · `resendConfirmation`
+- `POST /auth/email/confirm`: todos; corpo `{ token }` do link (24 h, uso único). Controller: `accountEmail.confirmEmail`
+- `POST /auth/password/forgot`: todos; corpo `{ email }`, sempre a mesma resposta (503 só quando o envio está desligado); 5 pedidos por e-mail e 60 por IP a cada 15 min. Controller: `accountEmail.requestPasswordReset`
+- `POST /auth/password/reset`: todos; corpo `{ token, newPassword }` (30 min, uso único); revoga todas as sessões e sockets da conta. Controller: `accountEmail.resetPassword`. As duas rotas que usam um link dividem um limite de 300 por IP a cada 15 min
 - `GET /characters` · `GET /characters/:id`: Mestre: todas · Jogador: as liberadas para a conta (`character_access`). Controller: `character.listCharacters` · `getCharacter`
 - `PUT /characters/:id/sheet`: com acesso ou Mestre; corpo `{ sheet, baseUpdatedAt }` (409 se outro salvou antes); jogador não muda classe, nível nem máximos nem passa do máximo. Controller: `character.updateSheet`
 - `POST /characters` · `PATCH /characters/:id` · `DELETE /characters/:id`: só Mestre (criar em branco numa pasta, renomear, excluir). Controller: `character.createCharacter` · `renameCharacter` · `deleteCharacter`
@@ -27,7 +32,7 @@ Formato: rota: quem pode usar. Controller.
 - `PUT /characters/:id/token`: só Mestre; corpo `{ style?, showName? }` (`portrait` ou `figure`; `showName` vale também para os tokens da ficha já no mapa, e tokens novos da ficha nascem com ele); grava sem mexer no `updatedAt` e manda `character:images`. Controller: `character.setTokenSettings`
 - `GET /folders` · `POST /folders` · `PATCH /folders/:id` · `DELETE /folders/:id`: só Mestre (excluir sobe o conteúdo para a pasta-pai). Controller: `library.listFolders` · `createFolder` · `renameFolder` · `deleteFolder`
 - `POST /library/move`: só Mestre; corpo `{ kind, id, parentId, index }` (recusa pasta dentro de si mesma). Controller: `library.moveItem`
-- `GET /accounts` · `POST /accounts`: só Mestre; criar devolve a senha uma única vez. Controller: `account.listAccounts` · `createAccount`
+- `GET /accounts` · `POST /accounts`: só Mestre; criar pede `{ login, email, password? }`, manda o link de confirmação e devolve a senha uma única vez, com `confirmationSent`. Controller: `account.listAccounts` · `createAccount`
 - `POST /characters/:id/level-up`: só Mestre. Controller: `roll.levelUp`
 - `GET /arena` (`?sceneId=` ou `?world=1` só Mestre): logado; jogador: cena ativa sem tokens ocultos, mais `controllableCharacterIds` (ou o Mapa Mundi, quando está no ar). Controller: `arena.getView`
 - `GET /arena/maps`: logado; só as URLs dos mapas de todas as cenas, sem nomes (a tela de carregamento põe todos no cache; ver os mapas antes é aceito pela mesa). Controller: `arena.listMapUrls`

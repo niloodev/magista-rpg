@@ -8,10 +8,15 @@ import type { AccountError } from "./account.errors";
 export interface IAccountControllerDeps {
   accounts: Pick<
     IAccountModels,
-    "findCredentialsByLogin" | "updatePassword" | "listAccounts" | "createAccount"
+    | "findCredentialsByLogin"
+    | "findContactByEmail"
+    | "updatePassword"
+    | "listAccounts"
+    | "createAccount"
   >;
   hashPassword: (password: string) => Promise<string>;
   generatePassword: () => string;
+  sendConfirmation: (account: IAccount, email: string) => Promise<boolean>;
 }
 
 export interface IAccountController {

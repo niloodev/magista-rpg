@@ -3,6 +3,11 @@ paths:
   - "apps/api/src/middlewares/**"
   - "apps/api/src/core/controllers/auth/**"
   - "apps/api/src/core/services/auth/**"
+  - "apps/api/src/core/controllers/accountEmail/**"
+  - "apps/api/src/core/models/accountToken/**"
+  - "apps/api/src/core/services/mail/**"
+  - "apps/api/src/cli/setEmails/**"
+  - "apps/api/src/cli/cli.utils.ts"
   - "apps/api/src/core/services/env/**"
   - "apps/api/src/realtime/realtime.auth.ts"
   - "apps/api/src/realtime/realtime.ts"
@@ -12,6 +17,7 @@ paths:
   - "packages/shared/src/schemas/auth/**"
   - "apps/web/src/modules/auth/**"
   - "e2e/tests/auth.spec.ts"
+  - "e2e/tests/password-reset.spec.ts"
 ---
 
 # Segurança
@@ -22,6 +28,11 @@ Auditoria feita em 2026-11-14 (branch `feat/character-sheet`). Ler ao mexer em a
 
 - **Força bruta e password spraying no login**: 10 falhas por IP + login e 30 falhas por IP a cada 15 min (429); limite geral de 600 req/min por IP (onde: `middlewares/rateLimit`)
 - **Troca de senha por quem pegou a sessão**: `PUT /auth/password` exige a senha atual (argon2), 5 falhas por conta a cada 15 min (429); nova senha com mínimo de 10 e diferente da atual; ao trocar, `sessionVersion` sobe (todas as outras sessões caem), os sockets da conta são derrubados (`disconnectAccount`) e só a aba que trocou recebe um cookie novo; resposta com `Cache-Control: no-store` (onde: `auth.changePassword`, `middlewares/rateLimit`)
+- **Recuperação de senha por e-mail**: token de 32 bytes aleatórios, só o sha256 no banco (`account_tokens`), um vivo por conta e tipo (pedir outro anula o anterior), apagado no uso (dois usos ao mesmo tempo: só um vale); vale 30 min (senha) ou 24 h (e-mail). O token vai no fragmento da URL (`#token=`), que não chega a servidor, log nem `Referer`, e o link sai do `WEB_ORIGIN`, nunca do `Host`. Só e-mail confirmado recebe link de senha; a confirmação pede um clique, para leitores de e-mail que abrem links não gastarem o token. Redefinir sobe o `sessionVersion`, derruba os sockets e avisa por e-mail; trocar a senha (no Perfil, pelo link ou pelo CLI) anula os links de senha e qualquer troca de e-mail pendente, para quem descobriu a senha não retomar a conta depois; só a primeira confirmação do e-mail da própria conta continua valendo (`revokeAccountLinks`). O link de senha só vale se ainda for o e-mail confirmado. A página tira o token da barra de endereço e do histórico ao abrir e o guarda só em memória (`useLinkToken`) (onde: `accountEmail`, models `accountToken` e `account`)
+- **Enumeração de contas pela recuperação**: `POST /auth/password/forgot` responde sempre a mesma mensagem e faz a busca e o envio em segundo plano, então nem o tempo revela a conta; o limite de 5 pedidos por e-mail a cada 15 min conta também e-mails que não existem (onde: `accountEmail.requestPasswordReset`, `middlewares/rateLimit`)
+- **Troca de e-mail por quem pegou a sessão**: exige a senha atual (5 falhas por conta a cada 15 min, somadas às da troca de senha); o e-mail antigo continua valendo até o novo ser confirmado e recebe um aviso já no pedido e outro na troca (onde: `accountEmail.changeEmail`)
+- **Privacidade do e-mail**: nunca entra no `IAccount` (sessão, presença, lista de contas do Mestre); só a própria conta lê o seu em `GET /auth/email` (onde: model `account`, `toContact`)
+- **SMTP**: em produção sempre com TLS (`SMTP_SECURE` ou STARTTLS obrigatório); textos dos e-mails escapados no HTML; falha de envio vai para o log sem endereços (`describeMailError`) (onde: `core/services/mail`)
 - **Enumeração de contas pelo tempo**: Login inexistente também executa argon2 (`verifyAgainstDummy`); mensagem de erro única (onde: `core/controllers/auth`)
 - **Senhas**: argon2id; senhas geradas com `crypto.randomInt`; nunca retornadas nem logadas (onde: `core/services/auth`)
 - **Roubo ou reuso de sessão**: JWT HS256 fixado, cookie httpOnly + SameSite=Lax, `Secure` obrigatório em produção; `sessionVersion` revoga tudo no logout e na troca de senha (onde: `core/services/auth`, `env`)
@@ -75,6 +86,11 @@ Auditoria feita em 2026-11-14 (branch `feat/character-sheet`). Ler ao mexer em a
 
 - **Socket aberto após reset de senha pelo CLI**: o `setPassword` revoga as sessões HTTP, mas um socket já conectado só cai quando reconectar (o logout pela tela derruba na hora). Revalidar a conta a cada `roll:request` se isso virar problema.
 - **Campos livres para o jogador**: atributos, bônus de CA dos itens e Aberturas são editáveis pelo jogador, como no Roll20. Classe, nível e máximos são só do Mestre.
+- **E-mail já em uso é dito a quem está logado**: ao trocar o próprio e-mail, um jogador descobre se aquele endereço é de outra conta (sem saber qual), com no máximo 5 tentativas a cada 15 min e a senha atual. Aceito: sem o aviso a pessoa esperaria um link que nunca chega.
+- **Pedir links em nome de outro**: quem souber o e-mail confirmado de alguém pode mandar até 5 links de redefinição a cada 15 min para a caixa dela (e anular o link anterior), mas nunca vê o link.
+- **Bloquear o "esqueci a senha" de todos**: em produção todos dividem o IP do túnel, então 60 pedidos em 15 min travam novos pedidos de link para a mesa inteira. Quem já tem o link não é afetado (limite próprio de 300 por IP) e o Mestre ainda troca a senha pelo CLI.
+- **E-mail digitado errado pelo Mestre**: quem receber o link por engano consegue confirmar o endereço e depois redefinir a senha daquela conta. Aceito: exigir login para confirmar atrapalharia quem abre o link em outro aparelho. O Mestre confere a lista com `account:emails --dry-run`, que destaca a troca de e-mail já confirmado, e corrige gravando o endereço certo, o que anula o link errado.
+- **`account:password` não avisa por e-mail**: é o Mestre quem troca, na linha de comando; os links de senha pendentes são anulados.
 - **Senha por argumento no CLI**: `account:password -- "<login>" <senha>` deixa a senha no histórico do shell; prefira a senha gerada.
 - **Edição simultânea fora dos campos do Mestre**: quando Mestre e jogador editam a mesma ficha ao mesmo tempo, a aba do jogador aplica os campos do Mestre (classe, nível e máximos) sobre o rascunho e a aba do Mestre mantém o rascunho dele; nos demais campos vence o último a salvar. O servidor checa a versão antes das permissões (409 antes de 403) e grava ancorado na versão lida do banco.
 

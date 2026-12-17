@@ -29,7 +29,9 @@ async function resetProfileAccount(): Promise<void> {
     return;
   }
   const gm = await apiAs(GM);
-  await gm.post("/accounts", { data: PROFILE_ACCOUNT });
+  await gm.post("/accounts", {
+    data: { ...PROFILE_ACCOUNT, email: "e2e-perfil@magista.test" },
+  });
   await gm.dispose();
   const changed = await signIn(NEW_PASSWORD);
   if (!changed) return;
@@ -58,17 +60,18 @@ test.describe("perfil na mesa", () => {
     const dialog = page.getByRole("dialog", { name: "Perfil" });
     await expect(dialog).toContainText(PROFILE_ACCOUNT.login);
     await expect(dialog).toContainText("Jogador");
+    const passwordForm = dialog.getByRole("form", { name: "Trocar senha" });
 
     await dialog.getByLabel("Senha atual").fill("senha-errada-123");
     await dialog.getByLabel("Nova senha", { exact: true }).fill(NEW_PASSWORD);
     await dialog.getByLabel("Confirmar nova senha").fill(NEW_PASSWORD);
     await dialog.getByRole("button", { name: "Salvar nova senha" }).click();
-    await expect(dialog.getByRole("alert")).toHaveText("Senha atual incorreta.");
+    await expect(passwordForm.getByRole("alert")).toHaveText("Senha atual incorreta.");
     await expect(dialog.getByLabel("Senha atual")).toBeFocused();
 
     await dialog.getByLabel("Senha atual").fill(PROFILE_ACCOUNT.password);
     await dialog.getByRole("button", { name: "Salvar nova senha" }).click();
-    await expect(dialog.getByRole("status")).toContainText("Senha alterada");
+    await expect(passwordForm.getByRole("status")).toContainText("Senha alterada");
     await page.keyboard.press("Escape");
     await expect(page.getByText("Conectado", { exact: true })).toBeVisible();
     await page.reload();

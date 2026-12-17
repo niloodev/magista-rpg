@@ -14,3 +14,5 @@ export const DUMMY_PASSWORD_HASH =
   "$argon2id$v=19$m=65536,t=3,p=4$BA5jyEimzHCN87P6DyZmjA$6ssUtb4/mAwpTuSAO4kHkvUVhJGaE+3PFnPMAqqvye0";
 
 export const PASSWORD_MIN_LENGTH = ACCOUNT_PASSWORD_MIN_LENGTH;
+
+export const ACCOUNT_TOKEN_BYTES = 32;

@@ -4,4 +4,6 @@ export interface IImportArgs {
   force: boolean;
   only: string[];
   account: string | null;
+  /** File with one "login,email" line per account that may be created. */
+  emailsFile: string | null;
 }

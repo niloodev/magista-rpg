@@ -4,6 +4,7 @@ import {
   quickLoginInputSchema,
 } from "@magista/shared";
 
+import { accountEmailController } from "@/core/controllers/accountEmail";
 import { accountModels } from "@/core/models/account";
 import {
   hashPassword,
@@ -108,6 +109,7 @@ export function createAuthController(deps: IAuthControllerDeps): IAuthController
         accountId,
         await deps.hashPassword(parsed.data.newPassword),
       );
+      deps.notifyPasswordChanged(accountId);
       const token = deps.signToken({ sub: accountId, ver: sessionVersion });
       return { message: "Senha alterada", payload: { token } };
     } catch (error) {
@@ -133,6 +135,7 @@ export const authController = createAuthController({
   hashPassword,
   verifyAgainstDummy,
   signToken: signSessionToken,
+  notifyPasswordChanged: accountEmailController.notifyPasswordChanged,
   quickLogins: () => {
     if (!isQuickLoginEnabled()) return null;
     const env = getEnv();

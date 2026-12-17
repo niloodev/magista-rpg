@@ -6,6 +6,7 @@ export const LOGIN_COPY = {
   characterPlaceholder: "Login da sua conta",
   passwordLabel: "Senha",
   passwordPlaceholder: "••••••••",
+  forgotPassword: "Esqueci minha senha",
   submit: "Acessar Ficha",
   submitting: "Verificando...",
   footer: ["Acesso exclusivo a jogadores cadastrados.", "As fichas são liberadas pelo Mestre."],

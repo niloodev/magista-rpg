@@ -1,6 +1,7 @@
 import { isErrorResult } from "@magista/shared";
-import { Router, type CookieOptions, type Response } from "express";
+import { Router, type CookieOptions } from "express";
 
+import { accountEmailController } from "@/core/controllers/accountEmail";
 import {
   changePassword,
   isQuickLoginEnabled,
@@ -11,17 +12,19 @@ import {
 import { SESSION_COOKIE_NAME, SESSION_TTL_SECONDS } from "@/core/services/auth";
 import { getEnv } from "@/core/services/env";
 import {
+  confirmationEmailRateLimit,
+  emailLinkIpRateLimit,
+  forgotPasswordIpRateLimit,
+  forgotPasswordRateLimit,
   loginIpRateLimit,
   loginRateLimit,
   passwordChangeRateLimit,
   requireAuth,
-  type IAuthLocals,
 } from "@/middlewares";
 import { disconnectAccount } from "@/realtime";
+import { sendResult, type AuthedResponse } from "@/routes/routes.utils";
 
-import { AUTH_ERROR_STATUS } from "./auth.routes.constants";
-
-type AuthedResponse = Response<unknown, IAuthLocals>;
+import { ACCOUNT_EMAIL_ERROR_STATUS, AUTH_ERROR_STATUS } from "./auth.routes.constants";
 
 function sessionCookieOptions(): CookieOptions {
   return {
@@ -90,3 +93,57 @@ authRoutes.put(
     res.json({ message: result.message, payload: session });
   },
 );
+
+authRoutes.get("/email", requireAuth, async (_req, res: AuthedResponse) => {
+  res.set("Cache-Control", "no-store");
+  const result = await accountEmailController.getEmail(res.locals.auth.accountId);
+  sendResult(res, result, ACCOUNT_EMAIL_ERROR_STATUS);
+});
+
+authRoutes.put(
+  "/email",
+  requireAuth,
+  passwordChangeRateLimit,
+  confirmationEmailRateLimit,
+  async (req, res: AuthedResponse) => {
+    res.set("Cache-Control", "no-store");
+    const result = await accountEmailController.changeEmail(res.locals.auth.accountId, req.body);
+    sendResult(res, result, ACCOUNT_EMAIL_ERROR_STATUS);
+  },
+);
+
+authRoutes.post(
+  "/email/resend",
+  requireAuth,
+  confirmationEmailRateLimit,
+  async (_req, res: AuthedResponse) => {
+    res.set("Cache-Control", "no-store");
+    const result = await accountEmailController.resendConfirmation(res.locals.auth.accountId);
+    sendResult(res, result, ACCOUNT_EMAIL_ERROR_STATUS);
+  },
+);
+
+authRoutes.post("/email/confirm", emailLinkIpRateLimit, async (req, res) => {
+  const result = await accountEmailController.confirmEmail(req.body);
+  sendResult(res, result, ACCOUNT_EMAIL_ERROR_STATUS);
+});
+
+authRoutes.post(
+  "/password/forgot",
+  forgotPasswordIpRateLimit,
+  forgotPasswordRateLimit,
+  async (req, res) => {
+    const result = await accountEmailController.requestPasswordReset(req.body);
+    sendResult(res, result, ACCOUNT_EMAIL_ERROR_STATUS);
+  },
+);
+
+authRoutes.post("/password/reset", emailLinkIpRateLimit, async (req, res) => {
+  const result = await accountEmailController.resetPassword(req.body);
+  if (isErrorResult(result)) {
+    res.status(ACCOUNT_EMAIL_ERROR_STATUS[result.error]).json(result);
+    return;
+  }
+  disconnectAccount(result.payload.accountId);
+  res.json({ message: result.message, payload: null });
+});

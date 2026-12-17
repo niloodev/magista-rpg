@@ -12,3 +12,10 @@ export async function canAccessCharacter(
 ): Promise<boolean> {
   return viewer.role === "GM" || characters.hasAccess(characterId, viewer.accountId);
 }
+
+/**
+ * Runs a task without holding the response; a failure is only logged.
+ */
+export function runInBackground(label: string, task: () => Promise<void>): void {
+  void task().catch((error: unknown) => console.error(`${label} failed:`, error));
+}

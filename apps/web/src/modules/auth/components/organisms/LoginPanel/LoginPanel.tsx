@@ -1,7 +1,9 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 
+import { FORGOT_PASSWORD_PATH } from "@/modules/auth/auth.constants";
 import { Button, Divider, Input, Text } from "@/shared/components/atoms";
 import { FormField, Panel, PasswordField } from "@/shared/components/molecules";
 
@@ -83,11 +85,20 @@ export function LoginPanel() {
           </Button>
         </form>
 
+        <div className="mt-3 flex justify-center">
+          <Link
+            href={FORGOT_PASSWORD_PATH}
+            className="inline-flex min-h-11 items-center font-sans text-sm text-accent-text underline-offset-4 hover:underline"
+          >
+            {LOGIN_COPY.forgotPassword}
+          </Link>
+        </div>
+
         {quickLoginEnabled && (
           <QuickLogin disabled={submitting} onGm={onQuickGm} onPlayer={onQuickPlayer} />
         )}
 
-        <Text variant="hint" className="mt-7 text-center">
+        <Text variant="hint" className="mt-4 text-center">
           {LOGIN_COPY.footer[0]}
           <br />
           {LOGIN_COPY.footer[1]}

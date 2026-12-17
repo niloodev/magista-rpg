@@ -3,6 +3,7 @@ import { basename, join, resolve } from "node:path";
 
 import { isErrorResult } from "@magista/shared";
 
+import { parseEmailList } from "@/cli/cli.utils";
 import { importerController } from "@/core/controllers/importer";
 import { disconnectDatabase } from "@/core/services/database";
 import { ensureBucket } from "@/core/services/media";
@@ -13,7 +14,10 @@ import { isWantedFolder, parseImportArgs, readImage } from "./importRoll20.utils
 async function run(): Promise<void> {
   const args = parseImportArgs(process.argv.slice(2));
   if (!args) throw new Error(IMPORT_USAGE);
-  const { force, only, account } = args;
+  const { force, only, account, emailsFile } = args;
+  const emails = emailsFile
+    ? parseEmailList(await readFile(resolve(process.env.INIT_CWD ?? ".", emailsFile), "utf8"))
+    : [];
   const root = resolve(process.env.INIT_CWD ?? ".", args.folder);
   await ensureBucket();
   const entries = await readdir(root, { withFileTypes: true });
@@ -46,17 +50,19 @@ async function run(): Promise<void> {
       ...images,
       force,
       login: account ?? undefined,
+      emails,
     });
     if (isErrorResult(result)) {
       failures += 1;
       console.error(`x ${folder}: ${result.error}`);
       continue;
     }
-    const { name, status, password, mediaWarning } = result.payload;
+    const { name, status, password, mediaWarning, confirmationSent } = result.payload;
     console.log(
       `${status === "skipped" ? "=" : "+"} ${name}: ${status}${account ? ` (conta ${account})` : ""} [${basename(folder)}]`,
     );
     if (mediaWarning) console.warn(`  ! ${mediaWarning}`);
+    if (confirmationSent === false) console.warn("  ! O link de confirmação do e-mail não saiu.");
     if (password) created.push({ name: account ?? name, password });
   }
 

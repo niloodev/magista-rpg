@@ -1,10 +1,11 @@
-import { createAccountInputSchema } from "@magista/shared";
+import { createAccountInputSchema, type AccountRole, type ICreatedAccount } from "@magista/shared";
 import { z } from "zod";
 
+import { accountEmailController } from "@/core/controllers/accountEmail";
 import { accountModels } from "@/core/models/account";
 import { generatePassword, hashPassword, PASSWORD_MIN_LENGTH } from "@/core/services/auth";
 
-import { accountErrors } from "./account.errors";
+import { accountErrors, type AccountError } from "./account.errors";
 import type { IAccountController, IAccountControllerDeps } from "./account.types";
 
 const setPasswordSchema = z.object({
@@ -14,7 +15,7 @@ const setPasswordSchema = z.object({
 
 /**
  * Builds the account controller used by GM tooling: password resets and GM accounts (CLI), listing and
- * creating player accounts (library screen).
+ * creating player accounts (library screen). New accounts get a link to confirm their email.
  */
 export function createAccountController(deps: IAccountControllerDeps): IAccountController {
   const setPassword: IAccountController["setPassword"] = async (input) => {
@@ -42,21 +43,32 @@ export function createAccountController(deps: IAccountControllerDeps): IAccountC
     }
   };
 
-  const createAccount: IAccountController["createAccount"] = async (viewer, input) => {
-    if (viewer.role !== "GM") return { error: accountErrors.gmOnly };
+  const register = async (
+    input: unknown,
+    role: AccountRole,
+  ): Promise<ICreatedAccount | { error: AccountError }> => {
     const parsed = createAccountInputSchema.safeParse(input);
     if (!parsed.success) return { error: accountErrors.invalidNewAccount };
+    const { login, email } = parsed.data;
+    if (await deps.accounts.findCredentialsByLogin(login))
+      return { error: accountErrors.loginTaken };
+    if (await deps.accounts.findContactByEmail(email)) return { error: accountErrors.emailTaken };
+    const password = parsed.data.password ?? deps.generatePassword();
+    const account = await deps.accounts.createAccount({
+      login,
+      email,
+      passwordHash: await deps.hashPassword(password),
+      role,
+    });
+    if (!account) return { error: accountErrors.loginOrEmailTaken };
+    return { account, password, confirmationSent: await deps.sendConfirmation(account, email) };
+  };
+
+  const createAccount: IAccountController["createAccount"] = async (viewer, input) => {
+    if (viewer.role !== "GM") return { error: accountErrors.gmOnly };
     try {
-      if (await deps.accounts.findCredentialsByLogin(parsed.data.login))
-        return { error: accountErrors.loginTaken };
-      const password = parsed.data.password ?? deps.generatePassword();
-      const account = await deps.accounts.createAccount({
-        login: parsed.data.login,
-        passwordHash: await deps.hashPassword(password),
-        role: "PLAYER",
-      });
-      if (!account) return { error: accountErrors.loginTaken };
-      return { message: "Conta criada", payload: { account, password } };
+      const created = await register(input, "PLAYER");
+      return "error" in created ? created : { message: "Conta criada", payload: created };
     } catch (error) {
       console.error("createAccount failed:", error);
       return { error: accountErrors.unexpected };
@@ -64,19 +76,9 @@ export function createAccountController(deps: IAccountControllerDeps): IAccountC
   };
 
   const createGm: IAccountController["createGm"] = async (input) => {
-    const parsed = createAccountInputSchema.safeParse(input);
-    if (!parsed.success) return { error: accountErrors.invalidNewAccount };
     try {
-      if (await deps.accounts.findCredentialsByLogin(parsed.data.login))
-        return { error: accountErrors.loginTaken };
-      const password = parsed.data.password ?? deps.generatePassword();
-      const account = await deps.accounts.createAccount({
-        login: parsed.data.login,
-        passwordHash: await deps.hashPassword(password),
-        role: "GM",
-      });
-      if (!account) return { error: accountErrors.loginTaken };
-      return { message: "Conta do Mestre criada", payload: { account, password } };
+      const created = await register(input, "GM");
+      return "error" in created ? created : { message: "Conta do Mestre criada", payload: created };
     } catch (error) {
       console.error("createGm failed:", error);
       return { error: accountErrors.unexpected };
@@ -90,4 +92,5 @@ export const accountController = createAccountController({
   accounts: accountModels,
   hashPassword,
   generatePassword,
+  sendConfirmation: accountEmailController.sendConfirmation,
 });

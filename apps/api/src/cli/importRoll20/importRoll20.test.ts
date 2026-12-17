@@ -43,14 +43,23 @@ describe("Roll20 import arguments", () => {
         "Heylel, de Lux",
         "--account",
         "Izábi Ferros",
+        "--emails",
+        "emails.csv",
         "--force",
       ]),
-    ).toEqual({ folder: "pasta", force: true, only: ["Heylel, de Lux"], account: "Izábi Ferros" });
+    ).toEqual({
+      folder: "pasta",
+      force: true,
+      only: ["Heylel, de Lux"],
+      account: "Izábi Ferros",
+      emailsFile: "emails.csv",
+    });
     expect(parseImportArgs(["pasta"])).toEqual({
       folder: "pasta",
       force: false,
       only: [],
       account: null,
+      emailsFile: null,
     });
   });
 

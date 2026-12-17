@@ -1,7 +1,11 @@
 import jwt from "jsonwebtoken";
 import { beforeAll, describe, expect, it } from "vitest";
 
+import { confirmEmailInputSchema } from "@magista/shared";
+
 import {
+  generateAccountToken,
+  hashAccountToken,
   hashPassword,
   signSessionToken,
   verifyAgainstDummy,
@@ -26,6 +30,14 @@ describe("auth service", () => {
     expect(verifySessionToken(jwt.sign({ sub: "acc", ver: 0 }, "y".repeat(40)))).toBeNull();
     const none = jwt.sign({ sub: "acc", ver: 0 }, "", { algorithm: "none" });
     expect(verifySessionToken(none)).toBeNull();
+  });
+
+  it("creates unique link tokens in the shared format and stores only their digest", () => {
+    const token = generateAccountToken();
+    expect(confirmEmailInputSchema.safeParse({ token }).success).toBe(true);
+    expect(generateAccountToken()).not.toBe(token);
+    expect(hashAccountToken(token)).toMatch(/^[0-9a-f]{64}$/);
+    expect(hashAccountToken(token)).toBe(hashAccountToken(token));
   });
 
   it("hashes and verifies passwords; the dummy check always fails", async () => {

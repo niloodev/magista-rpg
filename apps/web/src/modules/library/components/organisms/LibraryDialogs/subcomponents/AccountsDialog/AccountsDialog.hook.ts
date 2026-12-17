@@ -4,7 +4,8 @@ import type { ICreatedAccount } from "@magista/shared";
 import { useEffect, useId, useState, type FormEvent } from "react";
 
 import { COPY_FEEDBACK_MS } from "./AccountsDialog.constants";
-import type { AccountsDialogProps } from "./AccountsDialog.types";
+import type { AccountFieldErrors, AccountsDialogProps } from "./AccountsDialog.types";
+import { firstInvalidAccountField, validateNewAccount } from "./AccountsDialog.utils";
 
 /**
  * New account form plus the one-time display of the created credentials (with copy to clipboard).
@@ -12,8 +13,10 @@ import type { AccountsDialogProps } from "./AccountsDialog.types";
 export function useAccountsDialog({ onCreate }: Pick<AccountsDialogProps, "onCreate">) {
   const formId = useId();
   const [login, setLogin] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<AccountFieldErrors>({});
   const [pending, setPending] = useState(false);
   const [created, setCreated] = useState<ICreatedAccount | null>(null);
   const [copied, setCopied] = useState(false);
@@ -27,8 +30,21 @@ export function useAccountsDialog({ onCreate }: Pick<AccountsDialogProps, "onCre
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (pending) return;
+    const input = {
+      login: login.trim(),
+      email: email.trim(),
+      password: password || undefined,
+    };
+    const found = validateNewAccount(input);
+    const invalid = firstInvalidAccountField(found);
+    setFieldErrors(found);
+    setError(null);
+    if (invalid) {
+      document.getElementById(`${formId}-${invalid}`)?.focus();
+      return;
+    }
     setPending(true);
-    const result = await onCreate({ login: login.trim(), password: password || undefined });
+    const result = await onCreate(input);
     setPending(false);
     if ("error" in result) {
       setError(result.error);
@@ -36,6 +52,7 @@ export function useAccountsDialog({ onCreate }: Pick<AccountsDialogProps, "onCre
     }
     setCreated(result.created);
     setLogin("");
+    setEmail("");
     setPassword("");
     setError(null);
   };
@@ -55,18 +72,27 @@ export function useAccountsDialog({ onCreate }: Pick<AccountsDialogProps, "onCre
   return {
     formId,
     login,
+    email,
     password,
     error,
+    fieldErrors,
     pending,
     created,
     copied,
     onLoginChange: (value: string) => {
       setLogin(value);
       setError(null);
+      setFieldErrors((current) => ({ ...current, login: undefined }));
+    },
+    onEmailChange: (value: string) => {
+      setEmail(value);
+      setError(null);
+      setFieldErrors((current) => ({ ...current, email: undefined }));
     },
     onPasswordChange: (value: string) => {
       setPassword(value);
       setError(null);
+      setFieldErrors((current) => ({ ...current, password: undefined }));
     },
     submit,
     copyCredentials,

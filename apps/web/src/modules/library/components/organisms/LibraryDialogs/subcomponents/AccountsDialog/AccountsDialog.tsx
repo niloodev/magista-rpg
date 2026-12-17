@@ -1,6 +1,6 @@
 "use client";
 
-import { ACCOUNT_LOGIN_MAX_LENGTH } from "@magista/shared";
+import { ACCOUNT_LOGIN_MAX_LENGTH, EMAIL_MAX_LENGTH } from "@magista/shared";
 
 import { Button, Icon, Input } from "@/shared/components/atoms";
 import { FormField, Modal, PasswordField } from "@/shared/components/molecules";
@@ -12,12 +12,15 @@ export function AccountsDialog({ rows, onCreate, onClose }: AccountsDialogProps)
   const {
     formId,
     login,
+    email,
     password,
     error,
+    fieldErrors,
     pending,
     created,
     copied,
     onLoginChange,
+    onEmailChange,
     onPasswordChange,
     submit,
     copyCredentials,
@@ -47,6 +50,11 @@ export function AccountsDialog({ rows, onCreate, onClose }: AccountsDialogProps)
             </h3>
             <p className="font-sans text-sm text-muted-strong">
               Anote ou copie a senha agora: ela não será mostrada de novo.
+            </p>
+            <p className="font-sans text-sm text-muted-strong">
+              {created.confirmationSent
+                ? "O link para confirmar o e-mail já foi enviado ao jogador."
+                : "O link de confirmação não saiu. O jogador pode pedir outro no Perfil quando o envio voltar."}
             </p>
             <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 font-sans text-sm">
               <dt className="text-muted-strong">Login</dt>
@@ -78,28 +86,51 @@ export function AccountsDialog({ rows, onCreate, onClose }: AccountsDialogProps)
           className="grid gap-4 border border-white/10 bg-black/30 p-4"
         >
           <h3 className="font-serif text-base text-foreground">Nova conta</h3>
-          <FormField id={`${formId}-login`} label="Login" error={error ?? undefined}>
+          <FormField id={`${formId}-login`} label="Login" error={fieldErrors.login}>
             <Input
               id={`${formId}-login`}
               value={login}
               maxLength={ACCOUNT_LOGIN_MAX_LENGTH}
               autoComplete="off"
-              invalid={Boolean(error)}
+              invalid={Boolean(fieldErrors.login)}
               onChange={(event) => onLoginChange(event.target.value)}
+            />
+          </FormField>
+          <FormField
+            id={`${formId}-email`}
+            label="E-mail"
+            error={fieldErrors.email}
+            hint="O jogador confirma pelo link que enviamos e depois pode recuperar a senha sozinho."
+          >
+            <Input
+              id={`${formId}-email`}
+              type="email"
+              value={email}
+              maxLength={EMAIL_MAX_LENGTH}
+              autoComplete="off"
+              invalid={Boolean(fieldErrors.email)}
+              onChange={(event) => onEmailChange(event.target.value)}
             />
           </FormField>
           <FormField
             id={`${formId}-password`}
             label="Senha (opcional)"
+            error={fieldErrors.password}
             hint="Deixe em branco para gerar uma senha segura. Mínimo de 10 caracteres."
           >
             <PasswordField
               id={`${formId}-password`}
               value={password}
               autoComplete="new-password"
+              invalid={Boolean(fieldErrors.password)}
               onChange={(event) => onPasswordChange(event.target.value)}
             />
           </FormField>
+          {error && (
+            <p role="alert" className="font-sans text-[15px] text-error">
+              {error}
+            </p>
+          )}
           <div>
             <Button
               type="submit"

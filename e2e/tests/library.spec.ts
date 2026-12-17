@@ -250,6 +250,7 @@ test.describe("biblioteca de fichas em árvore", () => {
     await page.getByRole("button", { name: "Contas" }).click();
     const accounts = page.getByRole("dialog", { name: "Contas de jogador" });
     await accounts.getByLabel("Login").fill(PLAYER.login);
+    await accounts.getByLabel("E-mail").fill("e2e-repetido@magista.test");
     await accounts.getByRole("button", { name: "Criar conta" }).click();
     await expect(accounts.getByText("Já existe uma conta com esse login.")).toBeVisible();
     expect(await axeViolations(page), "modal de contas").toEqual([]);

@@ -6,7 +6,7 @@ import { Modal } from "@/shared/components/molecules";
 import { PROFILE_COPY } from "./ProfileDialog.constants";
 import { useProfileDialog } from "./ProfileDialog.hook";
 import type { ProfileDialogProps } from "./ProfileDialog.types";
-import { ChangePasswordForm } from "./subcomponents";
+import { ChangePasswordForm, EmailForm } from "./subcomponents";
 
 export function ProfileDialog({ open, onClose }: ProfileDialogProps) {
   const { sectionId, login, roleLabel, performanceMode, onPerformanceChange, onPasswordChanged } =
@@ -41,6 +41,9 @@ export function ProfileDialog({ open, onClose }: ProfileDialogProps) {
             <dt className="text-muted-strong">{PROFILE_COPY.role}</dt>
             <dd className="text-foreground">{roleLabel}</dd>
           </dl>
+        </section>
+        <section className="border border-border/30 bg-black/40 p-4">
+          <EmailForm />
         </section>
         <section className="border border-border/30 bg-black/40 p-4">
           <ChangePasswordForm onChanged={onPasswordChanged} />

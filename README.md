@@ -49,7 +49,7 @@ cp apps/web/.env.example apps/web/.env.local
 
 ```bash
 npm install
-npm run db:up        # Postgres (:5434) + image storage (:8333, localhost only)
+npm run db:up        # Postgres (:5434) + image storage (:8333) + Mailpit (inbox at http://localhost:8025)
 npm run db:migrate
 npm run db:seed
 npm run dev          # web http://localhost:3000 · api http://localhost:3333
@@ -60,11 +60,12 @@ npm run dev          # web http://localhost:3000 · api http://localhost:3333
 Each player goes in a subfolder with a `character.json` (Roll20 export) and, optionally, `avatar.*` and `token.*`. The player's login is the character's name; the Roll20 `token.*` becomes the **avatar** and `avatar.*` becomes the full **art**.
 
 ```bash
-npm run import:roll20 -- "/path/to/Players"            # creates the accounts and prints the generated passwords
+npm run import:roll20 -- "/path/to/Players" --emails emails.csv  # creates the accounts (one "login,email" line each) and prints the generated passwords
 npm run import:roll20 -- "/path/to/Players" --force    # overwrites sheets already imported
 npm run import:roll20 -- "/path/to/characters" --only "Heylel, de Lux" --account "Player"  # one sheet, linked to an existing account
 npm run import:roll20-pages -- "/path/to/pages"        # Roll20 pages (maps, size and folders) as Arena scenes
 npm run account:password -- "<login>"                  # generates a new password
+npm run account:emails -- emails.csv --dry-run         # checks a "login,email" list; without --dry-run, saves it and sends the links
 ```
 
 Images live in the SeaweedFS container (S3 protocol, never exposed): the API is the only client and serves them under `/media/...`. Every upload becomes a deduplicated asset (sha256), re-encoded to WebP with a 256 px thumbnail.
@@ -82,7 +83,7 @@ It runs on the GM's own PC with Docker, exposed through a [playit.gg](https://pl
 ```bash
 npm run prod:init -- https://<tunnel-address>   # creates .env.production with random secrets
 npm run prod:up                                 # builds, migrates and starts (prod:down stops, data stays)
-npm run prod:cli -- account:create-gm "GM"      # the GM account
+npm run prod:cli -- account:create-gm "GM" "gm@example.com"  # the GM account
 npm run prod:backup                             # database and images in a dated folder
 npm run prod:update                             # bumps the app version, backs up, rebuilds and restarts
 ```
@@ -93,6 +94,7 @@ npm run prod:update                             # bumps the app version, backs u
 | ---------------------------------------------------- | ------------------ | --------------------------------------------------------------------------------------------------- |
 | `WEB_ORIGIN`                                         |                    | The tunnel's `https://` address (the same one the players open)                                     |
 | `POSTGRES_PASSWORD` · `JWT_SECRET` · `S3_SECRET_KEY` | set by `prod:init` | Production secrets; keep a copy of the file with the backups                                        |
+| `SMTP_*` · `MAIL_FROM`                               |                    | Any SMTP provider, for email confirmation and password recovery (off without `SMTP_HOST`)           |
 | `TRUST_PROXY`                                        | `1`                | Stays at `1`: playit forwards raw TLS, so every request comes through the agent                     |
 | `SITE_DOMAIN`                                        | from `prod:init`   | The tunnel domain, without `https://` (Caddy issues its certificate)                                |
 | `PLAYIT_SECRET_KEY`                                  |                    | Key of the playit Docker agent, which runs as a compose service and starts and stops with the table |
@@ -104,22 +106,25 @@ npm run prod:update                             # bumps the app version, backs u
 
 API (`apps/api/.env`, validated in `core/services/env`):
 
-| Variable                          | Default                          | Purpose                                                                                                                                                                              |
-| --------------------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `NODE_ENV`                        | `development`                    | `production` turns on the production safeguards                                                                                                                                      |
-| `PORT`                            | `3333`                           | API port                                                                                                                                                                             |
-| `WEB_ORIGIN`                      | `http://localhost:3000`          | The only origin accepted by CORS and the WebSocket                                                                                                                                   |
-| `DATABASE_URL`                    |                                  | Postgres                                                                                                                                                                             |
-| `JWT_SECRET`                      |                                  | Random, at least 32 characters                                                                                                                                                       |
-| `COOKIE_SECURE`                   | `false`                          | HTTPS-only cookie. **Required `true` in production** (the API refuses to start without it)                                                                                           |
-| `S3_ENDPOINT`                     | `http://127.0.0.1:8333`          | Image storage (the SeaweedFS from docker-compose)                                                                                                                                    |
-| `S3_REGION`                       | `us-east-1`                      | Required by the S3 protocol (SeaweedFS accepts any value)                                                                                                                            |
-| `S3_BUCKET`                       | `magista-media`                  | Image bucket (created when the API starts)                                                                                                                                           |
-| `S3_ACCESS_KEY` · `S3_SECRET_KEY` | `magista` · `magista-dev-secret` | Storage credentials (the same as the container). **Change the secret in production** (the API refuses the default)                                                                   |
-| `TRUST_PROXY`                     | `0`                              | Exact number of proxies in front of the API (so the rate limit sees the real IP). A higher value lets clients spoof their IP                                                         |
-| `DEV_FORCED_D20`                  | empty                            | Development only: forces every d20 to this value (`20` for a critical, `1` for a fumble)                                                                                             |
-| `DEV_QUICK_LOGIN`                 | `false`                          | Development only: enables `POST /auth/quick-login` (password-less login as the seed GM or player, from the local machine only). `NEXT_PUBLIC_DEV_QUICK_LOGIN=true` shows the buttons |
-| `SEED_*`                          |                                  | Seed accounts (GM and test character), also used by the e2e suite                                                                                                                    |
+| Variable                                  | Default                          | Purpose                                                                                                                                                                              |
+| ----------------------------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `NODE_ENV`                                | `development`                    | `production` turns on the production safeguards                                                                                                                                      |
+| `PORT`                                    | `3333`                           | API port                                                                                                                                                                             |
+| `WEB_ORIGIN`                              | `http://localhost:3000`          | The only origin accepted by CORS and the WebSocket                                                                                                                                   |
+| `DATABASE_URL`                            |                                  | Postgres                                                                                                                                                                             |
+| `JWT_SECRET`                              |                                  | Random, at least 32 characters                                                                                                                                                       |
+| `COOKIE_SECURE`                           | `false`                          | HTTPS-only cookie. **Required `true` in production** (the API refuses to start without it)                                                                                           |
+| `S3_ENDPOINT`                             | `http://127.0.0.1:8333`          | Image storage (the SeaweedFS from docker-compose)                                                                                                                                    |
+| `S3_REGION`                               | `us-east-1`                      | Required by the S3 protocol (SeaweedFS accepts any value)                                                                                                                            |
+| `S3_BUCKET`                               | `magista-media`                  | Image bucket (created when the API starts)                                                                                                                                           |
+| `S3_ACCESS_KEY` · `S3_SECRET_KEY`         | `magista` · `magista-dev-secret` | Storage credentials (the same as the container). **Change the secret in production** (the API refuses the default)                                                                   |
+| `TRUST_PROXY`                             | `0`                              | Exact number of proxies in front of the API (so the rate limit sees the real IP). A higher value lets clients spoof their IP                                                         |
+| `SMTP_HOST` · `SMTP_PORT` · `SMTP_SECURE` | Mailpit in development           | SMTP server. `SMTP_SECURE=true` is TLS from the start (465); otherwise production requires STARTTLS (587)                                                                            |
+| `SMTP_USER` · `SMTP_PASSWORD`             | empty                            | SMTP credentials, always together                                                                                                                                                    |
+| `MAIL_FROM`                               |                                  | Sender. **Required in production** when `SMTP_HOST` is set                                                                                                                           |
+| `DEV_FORCED_D20`                          | empty                            | Development only: forces every d20 to this value (`20` for a critical, `1` for a fumble)                                                                                             |
+| `DEV_QUICK_LOGIN`                         | `false`                          | Development only: enables `POST /auth/quick-login` (password-less login as the seed GM or player, from the local machine only). `NEXT_PUBLIC_DEV_QUICK_LOGIN=true` shows the buttons |
+| `SEED_*`                                  |                                  | Seed accounts (GM and test character), also used by the e2e suite                                                                                                                    |
 
 Web (`apps/web/.env.local`): `NEXT_PUBLIC_API_URL` (default `http://localhost:3333`; the production image uses the relative `/api` behind the proxy).
 

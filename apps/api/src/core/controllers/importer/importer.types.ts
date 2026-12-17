@@ -1,5 +1,6 @@
-import type { ControllerResult } from "@magista/shared";
+import type { ControllerResult, IAccount } from "@magista/shared";
 
+import type { IEmailAssignment } from "@/core/controllers/accountEmail";
 import type { IAccountModels } from "@/core/models/account";
 import type { IImageAssets } from "@/core/controllers/mediaAsset";
 import type { ICharacterModels } from "@/core/models/character";
@@ -15,6 +16,8 @@ export interface IImportCharacterInput {
   force: boolean;
   /** Login of the player account that owns the character (created if missing); defaults to the character name. */
   login?: string;
+  /** Emails by login, for the accounts that have to be created. */
+  emails?: IEmailAssignment[];
 }
 
 export interface IImportCharacterPayload {
@@ -23,13 +26,16 @@ export interface IImportCharacterPayload {
   status: "created" | "updated" | "skipped";
   password: string | null;
   mediaWarning: string | null;
+  /** Whether the new account got its confirmation email (null when no account was created). */
+  confirmationSent: boolean | null;
 }
 
 export interface IImporterControllerDeps {
-  accounts: Pick<IAccountModels, "findCredentialsByLogin" | "upsertAccount">;
+  accounts: Pick<IAccountModels, "findCredentialsByLogin" | "createAccount">;
   characters: Pick<ICharacterModels, "upsertCharacter" | "findByAccountAndName" | "setImageKey">;
   hashPassword: (password: string) => Promise<string>;
   generatePassword: () => string;
+  sendConfirmation: (account: IAccount, email: string) => Promise<boolean>;
   assets: Pick<IImageAssets, "ingest" | "release">;
 }
 

@@ -5,6 +5,7 @@ paths:
   - "apps/api/src/core/controllers/account/**"
   - "apps/api/src/core/models/folder/**"
   - "apps/api/src/core/models/account/**"
+  - "apps/api/src/core/controllers/accountEmail/**"
   - "apps/api/src/routes/folders/**"
   - "apps/api/src/routes/library/**"
   - "apps/api/src/routes/accounts/**"
@@ -15,17 +16,20 @@ paths:
 
 # Biblioteca de fichas, pastas e contas
 
-Conceito: acesso por papel, contas e liberação de fichas, biblioteca com pastas e arrastar e soltar (`FolderTree`, também usado por cenas e imagens). Código: `apps/web/src/modules/library`, `apps/api/src/core/controllers/{library,account}`, `apps/api/src/core/models/{folder*,account*}`.
+Conceito: acesso por papel, contas e liberação de fichas, biblioteca com pastas e arrastar e soltar (`FolderTree`, também usado por cenas e imagens). Código: `apps/web/src/modules/library`, `apps/api/src/core/controllers/{library,account,accountEmail}`, `apps/api/src/core/models/{folder*,account*}`.
 
 ## Regras (acesso)
 
 - **Jogador** (`PLAYER`): entra com o login da conta + senha (contas importadas usam o nome do personagem como login). Pode ter **várias fichas**: abre, edita e rola com as que o Mestre liberou para a conta. Vê suas fichas em lista, com busca. Não cria nem exclui fichas.
 - **Mestre** (`GM`): conta própria; vê todas as fichas e o chat. Na biblioteca de fichas (`/mesa`) organiza tudo em **pastas aninhadas** (árvore com drag and drop: reordenar, mover para dentro de pastas, tirar para a raiz), cria e exclui fichas, cria contas de jogador e libera o **acesso** de cada ficha para uma ou mais contas (acesso N:N, tabela `character_access`).
+- **E-mail da conta**: obrigatório em toda conta nova (modal de contas, `account:create-gm`, `import:roll20` com `--emails`) e único. Só vale para recuperar a senha depois de confirmado pelo link; sem confirmar, a pessoa entra normalmente e vê o aviso no Perfil, onde troca o e-mail (com a senha) ou pede outro link. Não dá para remover. A coluna aceita vazio só por causa das contas antigas: `account:emails -- <arquivo>` as preenche a partir de linhas `login,e-mail`, sem mexer em senha, fichas ou acessos (confere a lista inteira antes de gravar; `--dry-run` só confere; rodar de novo reenvia o link a quem ainda não confirmou).
 - Ordem manual: pastas e fichas guardam `position` dentro da pasta-pai; as listas da ficha (habilidades, Reino Interior, inventário, traços) também podem ser reordenadas por drag and drop pelo jogador e pelo Mestre.
 
 ## Implementação
 
 Biblioteca de fichas: módulo `modules/library` (organism `CharacterLibrary` na `/mesa`, `FolderTree` com dnd-kit para o Mestre, lista plana para o jogador e para a busca; `librarySlice` com dados, busca e pastas expandidas, salvas por visitante no `localStorage`). Movimentos são otimistas (`applyMove`, mesma regra do servidor) e desfeitos se a API recusar. Ficha: o `sheetSlice` guarda as fichas abertas na aba por id (`sheets[characterId]`, cada uma com carregamento, rascunho e autosave próprios; respostas de uma ficha que não foi aberta são ignoradas), e a `SheetPage` lê só a entrada do seu id, então trocar de ficha vai direto ao skeleton. Posição e pasta das fichas são gravadas por SQL direto, sem mexer no `updatedAt` usado na concorrência do autosave. Listas da ficha usam o organism genérico `shared/components/organisms/SortableList`.
+
+Recuperação de senha e e-mail: controller `accountEmail` (API), service `core/services/mail` (SMTP; no dev cai no Mailpit, http://localhost:8025), páginas `/esqueci-senha`, `/redefinir-senha` e `/confirmar-email` em `modules/auth` (`AuthScreen` + `AuthPanel`, a moldura do login com logo menor e título) e `EmailForm` no Perfil. Segurança do fluxo: `docs/reference/SECURITY.md`.
 
 ## Design
 

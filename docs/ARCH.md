@@ -22,12 +22,12 @@ shared/              FOLHA: componentes atômicos reutilizáveis e tipos genéri
 
 ```
 routes/<recurso>/    ENTRY HTTP: chama o controller e traduz o envelope em status (mapa ERROR_STATUS em *.constants)
-cli/<comando>/       ENTRY de linha de comando (importRoll20, importRoll20Pages, mediaAssets, setPassword, storage): lê argumentos e chama controllers (storage fala direto com o service de mídia: dump, restore, migrate-local)
+cli/<comando>/       ENTRY de linha de comando (importRoll20, importRoll20Pages, mediaAssets, setEmails, setPassword, storage): lê argumentos e chama controllers (storage fala direto com o service de mídia: dump, restore, migrate-local)
 realtime/            ENTRY Socket.IO: auth do handshake, handlers por domínio em handlers/<dominio>/
 core/controllers/    borda do domínio: valida (Zod do shared), chama models por interface, devolve envelope (exceção: mediaAsset é um orquestrador interno de model + service de mídia, sem envelope, usado pelos outros controllers e pela CLI via `@/core/controllers/mediaAsset`)
-core/models/         acesso a dados (Prisma) + mapeamento linha ↔ DTO (*.utils.ts); mediaAsset e mediaFolder são a biblioteca de imagens
-core/services/       infra: database (Prisma), auth (argon2/JWT), env (Zod), media (storage S3 local, SeaweedFS: mediaStorage + characterImages + arenaImages + assetFiles com optimizeMap e makeThumbnail, servido em /media), roll20 (conversão pura do export), dice (`serverRandomInt`, o dado do servidor das rolagens e da iniciativa)
-middlewares/         requireAuth (sessão + papel lidos do banco), rateLimit (login e API), errorHandler
+core/models/         acesso a dados (Prisma) + mapeamento linha ↔ DTO (*.utils.ts); mediaAsset e mediaFolder são a biblioteca de imagens; accountToken guarda os links de uso único dos e-mails
+core/services/       infra: database (Prisma), auth (argon2/JWT), env (Zod), mail (SMTP com nodemailer e os textos dos e-mails), media (storage S3 local, SeaweedFS: mediaStorage + characterImages + arenaImages + assetFiles com optimizeMap e makeThumbnail, servido em /media), roll20 (conversão pura do export), dice (`serverRandomInt`, o dado do servidor das rolagens e da iniciativa)
+middlewares/         requireAuth (sessão + papel lidos do banco), rateLimit (login, senha, e-mails e API), errorHandler
 ```
 
 Fluxo: `route → controller → model → services/database`. Routes e handlers nunca tocam Prisma.
@@ -99,7 +99,7 @@ Cada feature (estado, services, eventos e telas) está descrita no doc do seu co
 ## Testes
 
 - **Unitários (Vitest)**: arquivo `X.test.ts` ao lado da unidade em `packages/shared`, `apps/api` e `apps/web` (funções puras, controllers com dependências falsas, slices do store).
-- **E2E (Playwright + axe)**: workspace `e2e/`, um spec por fluxo de funcionalidade (`auth`, `sheet`, `sheet-reorder`, `library`, `images`, `window`, `modals`, `rolls`, `ping`, `profile`, `levelup`, `marked`, `arena`, `arena-gm`, `arena-tokens`, `arena-sheets`, `arena-token-status`, `arena-token-figure`, `arena-player-tokens`, `arena-turns`, `arena-world`, `sheet-effects`, `images-library`, `images-picker`, `showcase`, `journal`, `a11y`; o Chromium do e2e roda com WebGL por SwiftShader para a Arena); nada de medir layout ou skeleton no e2e (isso fica com a revisão visual do usuário). O `global-setup` reseta a ficha do personagem de teste do seed via API. Rolagens determinísticas no e2e: interceptar o WebSocket (`routeWebSocket`) em vez de depender da sorte. Specs que abrem uma segunda conta com `browser.newContext()` importam o `test` de `e2e/support/test.ts`, que fecha esses contextos ao fim de cada teste (senão as páginas antigas seguem vivas e pesam no resto da suíte). `holdApi` (`e2e/support/hold.ts`) segura requisições quando um teste precisa de um estado intermediário (e serve para ver skeletons ao conferir o visual).
+- **E2E (Playwright + axe)**: workspace `e2e/`, um spec por fluxo de funcionalidade (`auth`, `password-reset`, `sheet`, `sheet-reorder`, `library`, `images`, `window`, `modals`, `rolls`, `ping`, `profile`, `levelup`, `marked`, `arena`, `arena-gm`, `arena-tokens`, `arena-sheets`, `arena-token-status`, `arena-token-figure`, `arena-player-tokens`, `arena-turns`, `arena-world`, `sheet-effects`, `images-library`, `images-picker`, `showcase`, `journal`, `a11y`; o Chromium do e2e roda com WebGL por SwiftShader para a Arena); nada de medir layout ou skeleton no e2e (isso fica com a revisão visual do usuário). O `global-setup` reseta a ficha do personagem de teste do seed via API. Rolagens determinísticas no e2e: interceptar o WebSocket (`routeWebSocket`) em vez de depender da sorte. Specs que abrem uma segunda conta com `browser.newContext()` importam o `test` de `e2e/support/test.ts`, que fecha esses contextos ao fim de cada teste (senão as páginas antigas seguem vivas e pesam no resto da suíte). `holdApi` (`e2e/support/hold.ts`) segura requisições quando um teste precisa de um estado intermediário (e serve para ver skeletons ao conferir o visual).
 
 ## Definition of Done
 

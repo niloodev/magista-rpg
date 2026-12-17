@@ -1,6 +1,7 @@
-import { contextImageName, LOGIN_MAX_LENGTH } from "@magista/shared";
+import { contextImageName, emailSchema, LOGIN_MAX_LENGTH } from "@magista/shared";
 
-import { accountModels } from "@/core/models/account";
+import { accountEmailController, type IEmailAssignment } from "@/core/controllers/accountEmail";
+import { accountModels, toLoginKey } from "@/core/models/account";
 import { characterModels } from "@/core/models/character";
 import { imageAssets } from "@/core/controllers/mediaAsset";
 import { generatePassword, hashPassword } from "@/core/services/auth";
@@ -9,10 +10,14 @@ import { fromRoll20Export, type IRoll20Character } from "@/core/services/roll20"
 import { importerErrors } from "./importer.errors";
 import type { IImporterController, IImporterControllerDeps } from "./importer.types";
 
+function emailOf(login: string, emails: IEmailAssignment[] = []): string | undefined {
+  return emails.find((entry) => toLoginKey(entry.login) === toLoginKey(login))?.email;
+}
+
 /**
  * Builds the Roll20 importer. The character goes to a player account (by default the login is the character
- * name; `login` picks another, like the player's own name), created with a generated password when missing, with
- * access to the imported character; a character with the same name already granted to that account is only
+ * name; `login` picks another, like the player's own name), created with a generated password and its email from `emails`
+ * when missing, with access to the imported character; a character with the same name already granted to that account is only
  * overwritten when force is set.
  */
 export function createImporterController(deps: IImporterControllerDeps): IImporterController {
@@ -40,17 +45,22 @@ export function createImporterController(deps: IImporterControllerDeps): IImport
             status: "skipped",
             password: null,
             mediaWarning: null,
+            confirmationSent: null,
           },
         };
       }
       const password = existing ? null : deps.generatePassword();
-      const account = existing
-        ? existing.account
-        : await deps.accounts.upsertAccount({
+      const email = existing ? null : emailSchema.safeParse(emailOf(login, input.emails));
+      if (email && !email.success) return { error: importerErrors.emailRequired };
+      const account = !email
+        ? existing?.account
+        : await deps.accounts.createAccount({
             login,
+            email: email.data,
             passwordHash: await deps.hashPassword(password ?? ""),
             role: "PLAYER",
           });
+      if (!account) return { error: importerErrors.emailTaken };
       const character = await deps.characters.upsertCharacter({
         id: current?.id,
         accountIds: [account.id],
@@ -88,6 +98,7 @@ export function createImporterController(deps: IImporterControllerDeps): IImport
         console.error("import media failed:", error);
         mediaWarning = importerErrors.mediaFailed;
       }
+      const confirmationSent = email && (await deps.sendConfirmation(account, email.data));
       return {
         message: "Personagem importado",
         payload: {
@@ -96,6 +107,7 @@ export function createImporterController(deps: IImporterControllerDeps): IImport
           status: current ? "updated" : "created",
           password,
           mediaWarning,
+          confirmationSent,
         },
       };
     } catch (error) {
@@ -112,5 +124,6 @@ export const importerController = createImporterController({
   characters: characterModels,
   hashPassword,
   generatePassword,
+  sendConfirmation: accountEmailController.sendConfirmation,
   assets: imageAssets,
 });

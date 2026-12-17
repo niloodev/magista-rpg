@@ -28,6 +28,7 @@ function build(
     hashPassword: vi.fn().mockResolvedValue("new-hash"),
     verifyAgainstDummy: vi.fn().mockResolvedValue(false),
     signToken: vi.fn().mockReturnValue("token"),
+    notifyPasswordChanged: vi.fn(),
     quickLogins: () => quickLogins,
   };
   return { deps, controller: createAuthController(deps) };
@@ -156,6 +157,7 @@ describe("auth controller change password", () => {
     });
     expect(deps.verifyPassword).toHaveBeenCalledWith("hash", "senha-antiga");
     expect(deps.accounts.updatePassword).toHaveBeenCalledWith("acc-1", "new-hash");
+    expect(deps.notifyPasswordChanged).toHaveBeenCalledWith("acc-1");
     expect(deps.signToken).toHaveBeenCalledWith({ sub: "acc-1", ver: 4 });
   });
 
@@ -165,6 +167,7 @@ describe("auth controller change password", () => {
       error: authErrors.wrongPassword,
     });
     expect(deps.accounts.updatePassword).not.toHaveBeenCalled();
+    expect(deps.notifyPasswordChanged).not.toHaveBeenCalled();
   });
 
   it("refuses short, unchanged or malformed passwords", async () => {

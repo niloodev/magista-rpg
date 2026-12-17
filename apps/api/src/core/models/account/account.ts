@@ -1,7 +1,13 @@
 import { getDatabase } from "@/core/services/database";
 
 import type { IAccountModels } from "./account.types";
-import { isUniqueViolation, toAccount, toLoginKey } from "./account.utils";
+import {
+  isUniqueViolation,
+  revokeAccountLinks,
+  toAccount,
+  toContact,
+  toLoginKey,
+} from "./account.utils";
 
 const findCredentialsByLogin: IAccountModels["findCredentialsByLogin"] = async (login) => {
   const row = await getDatabase().account.findUnique({
@@ -43,13 +49,51 @@ const listAccounts: IAccountModels["listAccounts"] = async () => {
   return rows.map(toAccount);
 };
 
+const findContactById: IAccountModels["findContactById"] = async (id) => {
+  const row = await getDatabase().account.findUnique({ where: { id } });
+  return row && toContact(row);
+};
+
+const findContactByEmail: IAccountModels["findContactByEmail"] = async (email) => {
+  const row = await getDatabase().account.findUnique({ where: { email } });
+  return row && toContact(row);
+};
+
+const listContacts: IAccountModels["listContacts"] = async () => {
+  const rows = await getDatabase().account.findMany({ orderBy: { loginKey: "asc" } });
+  return rows.map(toContact);
+};
+
+const assignEmails: IAccountModels["assignEmails"] = async (entries) => {
+  const database = getDatabase();
+  try {
+    await database.$transaction(
+      entries.map(({ accountId, email }) =>
+        database.account.update({
+          where: { id: accountId },
+          data: { email, emailVerifiedAt: null, tokens: { deleteMany: {} } },
+        }),
+      ),
+    );
+    return true;
+  } catch (error) {
+    if (isUniqueViolation(error)) return false;
+    throw error;
+  }
+};
+
 const countPlayersByIds: IAccountModels["countPlayersByIds"] = async (ids) =>
   getDatabase().account.count({ where: { id: { in: ids }, role: "PLAYER" } });
 
-const createAccount: IAccountModels["createAccount"] = async ({ login, passwordHash, role }) => {
+const createAccount: IAccountModels["createAccount"] = async ({
+  login,
+  email,
+  passwordHash,
+  role,
+}) => {
   try {
     const row = await getDatabase().account.create({
-      data: { login: login.trim(), loginKey: toLoginKey(login), passwordHash, role },
+      data: { login: login.trim(), loginKey: toLoginKey(login), email, passwordHash, role },
     });
     return toAccount(row);
   } catch (error) {
@@ -58,23 +102,39 @@ const createAccount: IAccountModels["createAccount"] = async ({ login, passwordH
   }
 };
 
-const upsertAccount: IAccountModels["upsertAccount"] = async ({ login, passwordHash, role }) => {
+const upsertAccount: IAccountModels["upsertAccount"] = async ({
+  login,
+  email,
+  passwordHash,
+  role,
+}) => {
   const loginKey = toLoginKey(login);
+  const emailVerifiedAt = new Date();
   const row = await getDatabase().account.upsert({
     where: { loginKey },
-    create: { login: login.trim(), loginKey, passwordHash, role },
-    update: { login: login.trim(), passwordHash, role, sessionVersion: { increment: 1 } },
+    create: { login: login.trim(), loginKey, email, emailVerifiedAt, passwordHash, role },
+    update: {
+      login: login.trim(),
+      email,
+      emailVerifiedAt,
+      passwordHash,
+      role,
+      sessionVersion: { increment: 1 },
+      tokens: { deleteMany: {} },
+    },
   });
   return toAccount(row);
 };
 
-const updatePassword: IAccountModels["updatePassword"] = async (id, passwordHash) => {
-  const row = await getDatabase().account.update({
-    where: { id },
-    data: { passwordHash, sessionVersion: { increment: 1 } },
+const updatePassword: IAccountModels["updatePassword"] = (id, passwordHash) =>
+  getDatabase().$transaction(async (transaction) => {
+    const row = await transaction.account.update({
+      where: { id },
+      data: { passwordHash, sessionVersion: { increment: 1 } },
+    });
+    await revokeAccountLinks(transaction, row);
+    return row.sessionVersion;
   });
-  return row.sessionVersion;
-};
 
 const revokeSessions: IAccountModels["revokeSessions"] = async (id) => {
   await getDatabase().account.update({ where: { id }, data: { sessionVersion: { increment: 1 } } });
@@ -85,6 +145,10 @@ export const accountModels: IAccountModels = {
   findById,
   findCredentialsById,
   listAccounts,
+  findContactById,
+  findContactByEmail,
+  listContacts,
+  assignEmails,
   countPlayersByIds,
   createAccount,
   upsertAccount,
