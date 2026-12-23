@@ -308,6 +308,21 @@ describe("account email", () => {
     await unconfirmed.settle();
     expect(unconfirmed.deps.sendMail).not.toHaveBeenCalled();
   });
+
+  it("tells a player that the GM generated a password, only on a confirmed email", async () => {
+    const confirmed = build();
+    confirmed.controller.notifyPasswordResetByGm("acc-1");
+    await confirmed.settle();
+    expect(confirmed.deps.sendMail).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ to: EMAIL, subject: expect.stringContaining("O Mestre gerou") }),
+    );
+    const unconfirmed = build({
+      accounts: { findContactById: vi.fn().mockResolvedValue({ ...contact, verified: false }) },
+    });
+    unconfirmed.controller.notifyPasswordResetByGm("acc-1");
+    await unconfirmed.settle();
+    expect(unconfirmed.deps.sendMail).not.toHaveBeenCalled();
+  });
 });
 
 describe("email list from the command line", () => {

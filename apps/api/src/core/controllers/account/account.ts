@@ -86,6 +86,7 @@ export function createAccountController(deps: IAccountControllerDeps): IAccountC
       if (account.role !== "PLAYER") return { error: accountErrors.playersOnly };
       const password = deps.generatePassword();
       await deps.accounts.updatePassword(account.id, await deps.hashPassword(password));
+      deps.notifyPasswordResetByGm(account.id);
       return { message: "Senha nova gerada", payload: { login: account.login, password } };
     } catch (error) {
       console.error("resetPassword failed:", error);
@@ -111,4 +112,5 @@ export const accountController = createAccountController({
   hashPassword,
   generatePassword,
   sendConfirmation: accountEmailController.sendConfirmation,
+  notifyPasswordResetByGm: accountEmailController.notifyPasswordResetByGm,
 });

@@ -20,9 +20,9 @@ export async function mailsTo(address: string): Promise<MailSummary[]> {
 }
 
 /**
- * Waits for an email with that subject and returns the link inside it.
+ * Waits for an email with that subject and returns its text.
  */
-export async function linkFromMail(address: string, subject: string): Promise<string> {
+export async function textFromMail(address: string, subject: string): Promise<string> {
   const find = async () => (await mailsTo(address)).find((mail) => mail.Subject === subject);
   await expect.poll(async () => Boolean(await find())).toBe(true);
   const api = await request.newContext({ baseURL: MAILPIT_URL });
@@ -30,7 +30,14 @@ export async function linkFromMail(address: string, subject: string): Promise<st
     Text: string;
   };
   await api.dispose();
-  const link = /https?:\/\/\S+#token=\S+/.exec(Text)?.[0];
+  return Text;
+}
+
+/**
+ * Waits for an email with that subject and returns the link inside it.
+ */
+export async function linkFromMail(address: string, subject: string): Promise<string> {
+  const link = /https?:\/\/\S+#token=\S+/.exec(await textFromMail(address, subject))?.[0];
   if (!link) throw new Error(`E-mail "${subject}" sem link.`);
   return link;
 }

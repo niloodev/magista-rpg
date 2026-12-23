@@ -23,8 +23,10 @@ import {
   emailChangeRequestedMessage,
   isMailConfigured,
   passwordChangedMessage,
+  passwordResetByGmMessage,
   resetPasswordMessage,
   sendMail,
+  type IMailContent,
 } from "@/core/services/mail";
 
 import { runInBackground } from "../controllers.utils";
@@ -244,12 +246,22 @@ export function createAccountEmailController(deps: IAccountEmailDeps): IAccountE
     }
   };
 
-  const notifyPasswordChanged: IAccountEmailController["notifyPasswordChanged"] = (accountId) =>
-    deps.runInBackground("password change notice", async () => {
+  const notifyConfirmed = (
+    accountId: string,
+    label: string,
+    toMessage: (login: string) => IMailContent,
+  ) =>
+    deps.runInBackground(label, async () => {
       const contact = await deps.accounts.findContactById(accountId);
       if (!contact?.verified || !contact.email) return;
-      await deps.sendMail({ to: contact.email, ...passwordChangedMessage(contact.account.login) });
+      await deps.sendMail({ to: contact.email, ...toMessage(contact.account.login) });
     });
+
+  const notifyPasswordChanged: IAccountEmailController["notifyPasswordChanged"] = (accountId) =>
+    notifyConfirmed(accountId, "password change notice", passwordChangedMessage);
+
+  const notifyPasswordResetByGm: IAccountEmailController["notifyPasswordResetByGm"] = (accountId) =>
+    notifyConfirmed(accountId, "password reset by GM notice", passwordResetByGmMessage);
 
   return {
     getEmail,
@@ -261,6 +273,7 @@ export function createAccountEmailController(deps: IAccountEmailDeps): IAccountE
     assignEmails,
     sendConfirmation,
     notifyPasswordChanged,
+    notifyPasswordResetByGm,
   };
 }
 
