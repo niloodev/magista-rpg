@@ -122,6 +122,45 @@ describe("sheet slice", () => {
     expect(apply({ ...event, id: "closed", previousUpdatedAt: "v1" })).toBe(true);
   });
 
+  it("keeps the draft when Arena damage arrives, and takes only what it did not touch", () => {
+    const store = loaded();
+    const { editSheet, applyRemoteResources } = store.getState();
+    editSheet("c1", (sheet) => void (sheet.resources.sanity = { current: 3, max: null }));
+    const { resources } = createEmptySheet();
+    applyRemoteResources({
+      id: "c1",
+      resources: { ...resources, health: { current: 7, max: null } },
+      previousUpdatedAt: character.updatedAt,
+      updatedAt: "v8",
+    });
+    expect(entry(store)).toMatchObject({
+      saveStatus: "pending",
+      character: {
+        updatedAt: "v8",
+        sheet: { resources: { health: { current: 7 }, sanity: { current: 3 } } },
+      },
+    });
+  });
+
+  it("keeps the same sheet object once a save is stored, so nothing derived from it is redone", () => {
+    const store = loaded();
+    store.getState().editSheet("c1", (sheet) => void (sheet.identity.alignmentNote = "a"));
+    const edited = entry(store)?.character;
+    store.getState().markSheetSaved("c1", 1, "v2");
+    expect(entry(store)?.character?.sheet).toBe(edited?.sheet);
+    expect(entry(store)?.character?.features).toBe(edited?.features);
+  });
+
+  it("releases a sheet that left the screen only when nothing waits to be saved", () => {
+    const store = loaded();
+    store.getState().editSheet("c1", (sheet) => void (sheet.identity.alignmentNote = "a"));
+    store.getState().releaseSheet("c1");
+    expect(entry(store)?.saveStatus).toBe("pending");
+    store.getState().markSheetSaved("c1", 1, "v2");
+    store.getState().releaseSheet("c1");
+    expect(entry(store)).toBeUndefined();
+  });
+
   it("keeps the newer remote version when the answer of an older save arrives late", () => {
     const store = loaded();
     store.getState().editSheet("c1", (sheet) => void (sheet.identity.alignmentNote = "a"));

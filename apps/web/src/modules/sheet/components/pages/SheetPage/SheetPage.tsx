@@ -16,7 +16,6 @@ import {
   SheetSkeleton,
   SheetSummaryBar,
   SkillsPanel,
-  TraitsPanel,
   VitalsPanel,
 } from "@/modules/sheet/components/organisms";
 import { SHEET_MAIN_CLASSES } from "@/modules/sheet/sheet.constants";
@@ -27,7 +26,7 @@ import { TabPanel, Tabs } from "@/shared/components/molecules";
 import { SHEET_RETRY_LABEL } from "./SheetPage.constants";
 import { useSheetPage } from "./SheetPage.hook";
 import type { SheetPageProps } from "./SheetPage.types";
-import { SheetStatusBar } from "./subcomponents";
+import { SheetStatusBar, SheetTraits } from "./subcomponents";
 
 export const SheetPage = memo(function SheetPage(props: SheetPageProps) {
   const { characterId, variant = "page" } = props;
@@ -201,11 +200,7 @@ export const SheetPage = memo(function SheetPage(props: SheetPageProps) {
                   active={isActive("tracos")}
                   className="flex flex-col gap-6 pt-6"
                 >
-                  <TraitsPanel
-                    {...section}
-                    addon={<FeatureSlots {...featureSlot} slot="traitsAddon" />}
-                  />
-                  <FeatureSlots {...featureSlot} slot="traitsSection" />
+                  <SheetTraits {...section} {...featureSlot} />
                 </TabPanel>
                 {!panel && (
                   <TabPanel

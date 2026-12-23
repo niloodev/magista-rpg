@@ -35,15 +35,24 @@ test.describe("telas de erro", () => {
     await expect(window).toHaveCount(0);
   });
 
-  test("uma página que quebra oferece tentar de novo e voltar para a mesa", async ({ page }) => {
+  test("uma página que quebra volta com Tentar de novo quando a causa passou", async ({ page }) => {
     const { playerCharacterId } = e2eState();
     await loginAs(page, PLAYER);
-    await breakSheet(page, playerCharacterId);
+    const repair = await breakSheet(page, playerCharacterId);
     await page.goto(`/ficha/${playerCharacterId}`);
     await expect(
       page.getByRole("heading", { level: 1, name: "Esta tela parou de funcionar" }),
     ).toBeVisible();
-    await expect(page.getByRole("button", { name: "Tentar de novo" })).toBeVisible();
+    await repair();
+    await page.getByRole("button", { name: "Tentar de novo" }).click();
+    await expect(page.locator("#sheet-tab-geral")).toBeVisible();
+  });
+
+  test("a página que quebra tem um caminho de volta para a mesa", async ({ page }) => {
+    const { playerCharacterId } = e2eState();
+    await loginAs(page, PLAYER);
+    await breakSheet(page, playerCharacterId);
+    await page.goto(`/ficha/${playerCharacterId}`);
     await page.getByRole("link", { name: "Ir para a mesa" }).click();
     await expect(page.getByText("Conectado", { exact: true })).toBeVisible();
   });

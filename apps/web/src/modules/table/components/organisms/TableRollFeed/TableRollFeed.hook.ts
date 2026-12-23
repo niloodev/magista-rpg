@@ -1,8 +1,6 @@
-import type { IRollPending } from "@magista/shared";
-
 import { useApp } from "@/modules/shell/store";
 
-const NO_PENDING: IRollPending[] = [];
+import { NO_PENDING } from "./TableRollFeed.constants";
 
 /** The rolls of the table as they arrive. */
 export function useTableRollFeed(withPending: boolean) {

@@ -39,6 +39,11 @@ export interface SheetActions {
   markSheetSaving: (characterId: string) => void;
   markSheetSaved: (characterId: string, revision: number, updatedAt: string) => void;
   markSheetSaveFailed: (characterId: string, error: string) => void;
+  /**
+   * Forgets a sheet that left the screen, unless it still has something to save: opening it again starts clean, also
+   * when what it held is what broke the screen.
+   */
+  releaseSheet: (characterId: string) => void;
   /** Forgets the sheet and its draft, leaving only the reason (the account no longer has it). */
   dropSheet: (characterId: string, error: string) => void;
   applyRemoteCharacter: (character: ICharacter) => void;

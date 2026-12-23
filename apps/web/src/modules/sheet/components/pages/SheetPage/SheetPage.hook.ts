@@ -80,7 +80,13 @@ export function useSheetPage({ characterId, variant = "page" }: SheetPageProps) 
     return () => window.clearTimeout(timer);
   }, [sheetState.revision, sheetState.savedRevision, flush]);
 
-  useEffect(() => () => void flush(), [flush]);
+  useEffect(
+    () => () => {
+      void flush();
+      store.getState().releaseSheet(characterId);
+    },
+    [flush, store, characterId],
+  );
 
   useEffect(() => {
     if (!socket) return;
@@ -115,9 +121,11 @@ export function useSheetPage({ characterId, variant = "page" }: SheetPageProps) 
   useEffect(() => {
     if (hasArt !== null && variant !== "panel") setHint(SHEET_ART_HINT_KEY, hasArt ? 1 : 0);
   }, [hasArt, setHint, variant]);
+  const sheet = character?.sheet;
+  const features = character?.features;
   const derived = useMemo(
-    () => (character ? deriveSheet(character.sheet, { features: character.features }) : null),
-    [character],
+    () => (sheet && features ? deriveSheet(sheet, { features }) : null),
+    [sheet, features],
   );
 
   const onEdit = useCallback(

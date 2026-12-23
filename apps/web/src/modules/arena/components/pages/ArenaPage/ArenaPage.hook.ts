@@ -175,6 +175,8 @@ export function useArenaPage() {
     const loaded = store.getState().arena.view?.tokens ?? [];
     const kept = withLocalEdits(loaded, before).filter((token, index) => token !== loaded[index]);
     if (kept.length > 0) store.getState().applyArenaTokens(kept);
+    const party = pendingNudge.current.get(WORLD_PARTY_ID);
+    if (party) store.getState().applyWorldParty(party);
   }, [store, withLocalEdits]);
 
   const { assetScreen } = useArenaAssets(desktop, controlsRef);
