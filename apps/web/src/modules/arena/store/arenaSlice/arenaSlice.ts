@@ -38,7 +38,13 @@ export const createArenaSlice: StateCreator<AppStore, [], [], ArenaSlice> = (set
     finishArenaLoad: (view) => {
       const missed = replay.stop();
       set((state) => ({
-        arena: { ...state.arena, status: "ready", view, turnOrder: view.turnOrder, error: null },
+        arena: {
+          ...state.arena,
+          status: "ready",
+          view: { ...view, tokens: reuseUnchanged(state.arena.view?.tokens ?? [], view.tokens) },
+          turnOrder: view.turnOrder,
+          error: null,
+        },
       }));
       for (const apply of missed) apply();
       set((state) => {

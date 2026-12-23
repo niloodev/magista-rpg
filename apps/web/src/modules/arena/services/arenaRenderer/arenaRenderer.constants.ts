@@ -95,6 +95,15 @@ export const ARENA_WARM_UP_DELAY_MS = 700;
 /** Largest side of the world map texture in the light mode (a quarter of the memory of the full one). */
 export const ARENA_WORLD_LITE_TEXTURE = 2048;
 
+/** Largest side of a scene map texture in the light mode (about 64 MB at most, a quarter of the full one). */
+export const ARENA_MAP_LITE_TEXTURE = 4096;
+
+/** Radius of a round portrait cut, as a share of its side: past the inner edge of the ring, short of its outer one. */
+export const ARENA_PORTRAIT_CUT = 0.49;
+
+/** How far outside the view a token still draws, in screen pixels (its name and bars go past its own size). */
+export const ARENA_CULL_MARGIN_PX = 240;
+
 /** Points of each animation's timeline (ms) the warm-up draws, so the pieces that start late are created too. */
 export const ARENA_WARM_STEPS_MS = [0, 250, 600, 1100, 1800, 2700, 3800] as const;
 

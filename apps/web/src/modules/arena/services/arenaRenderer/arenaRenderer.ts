@@ -86,6 +86,9 @@ import {
   ARENA_WARM_STEPS_MS,
   ARENA_WARM_TOKEN_SIZE,
   ARENA_WARM_UP_DELAY_MS,
+  ARENA_CULL_MARGIN_PX,
+  ARENA_MAP_LITE_TEXTURE,
+  ARENA_PORTRAIT_CUT,
   ARENA_WORLD_LITE_TEXTURE,
 } from "./arenaRenderer.constants";
 import type {
@@ -131,7 +134,6 @@ interface ITokenView {
   /** Width / height of the loaded image (the shape of an isometric figure). */
   aspect: number | null;
   initial: Text | null;
-  mask: Graphics;
   display: IArenaPoint;
   target: IArenaPoint;
   drawnKey: string;
@@ -149,6 +151,8 @@ interface ITokenView {
   party: ArenaPartyToken | null;
   /** Extra scale that keeps the party token between a smallest and a largest size on screen. */
   screenScale: number;
+  /** Camera scale its label was last sized for. */
+  fittedScale: number;
 }
 
 interface ICameraTween {
@@ -233,7 +237,7 @@ async function loadTexture(url: string, maxSize: number): Promise<ILoadedTexture
     }
   }
   try {
-    const bitmap = await createImageBitmap(blob, {
+    const bitmap = await createImageBitmap(original, {
       resizeWidth: target.width,
       resizeHeight: target.height,
       resizeQuality: "high",
@@ -272,6 +276,33 @@ async function loadTokenTexture(url: string, maxSide: number): Promise<Texture> 
 }
 
 /**
+ * A round portrait: the image cut in a circle once, into its own texture, instead of masking the token on every frame
+ * (each mask is a separate pass on the GPU). The cut hides under the ring.
+ */
+async function loadPortraitTexture(url: string, maxSide: number): Promise<Texture> {
+  const blob = await fetchMediaBlob(url);
+  const image = await createImageBitmap(blob, {
+    resizeWidth: maxSide,
+    resizeHeight: maxSide,
+    resizeQuality: "high",
+  });
+  try {
+    const canvas = document.createElement("canvas");
+    canvas.width = maxSide;
+    canvas.height = maxSide;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Canvas 2D indisponível");
+    context.beginPath();
+    context.arc(maxSide / 2, maxSide / 2, maxSide * ARENA_PORTRAIT_CUT, 0, Math.PI * 2);
+    context.clip();
+    context.drawImage(image, 0, 0);
+    return Texture.from(await createImageBitmap(canvas), true);
+  } finally {
+    image.close();
+  }
+}
+
+/**
  * Decodes a fixed image of the app (the world map) from the bytes the asset loader already downloaded for the
  * loading screen, no larger than `maxSize`. The texture keeps mipmaps, so the map stays crisp (not grainy) when the
  * camera pulls back to the whole world.
@@ -284,7 +315,7 @@ async function loadStaticTexture(url: string, maxSize: number): Promise<ILoadedT
   let bitmap = original;
   if (target.scaled) {
     try {
-      bitmap = await createImageBitmap(blob, {
+      bitmap = await createImageBitmap(original, {
         resizeWidth: target.width,
         resizeHeight: target.height,
         resizeQuality: "high",
@@ -492,7 +523,7 @@ export class ArenaRenderer implements IArenaRenderer {
       loaded =
         scene?.kind === "world"
           ? await this.loadWorldTexture(mapUrl)
-          : await loadTexture(mapUrl, this.maxTextureSize).catch(() => null);
+          : await loadTexture(mapUrl, this.mapTextureSize).catch(() => null);
       if (this.destroyed || version !== this.sceneVersion) {
         if (loaded && !this.isWorldTexture(loaded.texture)) destroyTexture(loaded.texture);
         return;
@@ -550,6 +581,13 @@ export class ArenaRenderer implements IArenaRenderer {
         return null;
       });
     return this.worldTexture;
+  }
+
+  /** Largest side of a scene map texture: smaller in the light mode, whose machines have little video memory. */
+  private get mapTextureSize(): number {
+    return this.options.lite
+      ? Math.min(this.maxTextureSize, ARENA_MAP_LITE_TEXTURE)
+      : this.maxTextureSize;
   }
 
   private isWorldTexture(texture: Texture): boolean {
@@ -1211,6 +1249,18 @@ export class ArenaRenderer implements IArenaRenderer {
     return sx + radius > 0 && sy + radius > 0 && sx - radius < width && sy - radius < height;
   }
 
+  /** Whether a token, its bars and its name may show in the view. */
+  private isNearScreen(view: ITokenView): boolean {
+    const { scale, x, y } = this.camera;
+    const { halfWidth, halfHeight } = this.extentsOf(view);
+    const reachX = halfWidth * scale + ARENA_CULL_MARGIN_PX;
+    const reachY = halfHeight * scale + ARENA_CULL_MARGIN_PX;
+    const sx = view.display.x * scale + x;
+    const sy = view.display.y * scale + y;
+    const { width, height } = this.viewport();
+    return sx + reachX > 0 && sy + reachY > 0 && sx - reachX < width && sy - reachY < height;
+  }
+
   private attachEffect(view: ITokenView, effect: IArenaEffectPlayer): void {
     view.effects.push(effect);
     view.container.addChild(effect.container);
@@ -1460,6 +1510,7 @@ export class ArenaRenderer implements IArenaRenderer {
         view.bars.setStatus(view.pendingStatus, { animate: true, float: false }, now);
         view.pendingStatus = undefined;
       }
+      this.fitToken(view, now);
       animating = view.bars.step(now) || animating;
       let dx = 0;
       let dy = 0;
@@ -1521,17 +1572,25 @@ export class ArenaRenderer implements IArenaRenderer {
     view.shadow.alpha = Math.max(1 - rise * ARENA_FLOAT_SHADOW.fade, 0.3);
   }
 
+  /**
+   * Shows only the tokens near the view and sizes their label and bars for the zoom, once per frame however many
+   * wheel events came. The others are sized when they come into view. A token with an animation always shows, since it
+   * may reach far from the token.
+   */
+  private fitToken(view: ITokenView, now: number): void {
+    if (view.data.party) this.fitPartyScreen(view);
+    const animated = view.effects.length > 0 || view.aura !== null || this.fading.length > 0;
+    const near = view.data.party || this.isNearScreen(view);
+    view.container.visible = near || animated;
+    if (!near) return;
+    const { scale } = this.camera;
+    if (view.data.party || view.fittedScale !== scale) this.scaleLabel(view);
+    if (this.cameraTween === null)
+      view.bars.layout(view.data.size, scale, now, this.extentsOf(view).halfHeight);
+  }
+
   private applyCamera(userMove = true): void {
     if (userMove) this.cameraTween = null;
-    const now = performance.now();
-    const flying = this.cameraTween !== null;
-    for (const view of this.tokens.values()) {
-      if (view.data.party) this.fitPartyScreen(view);
-      this.scaleLabel(view);
-      if (!flying) {
-        view.bars.layout(view.data.size, this.camera.scale, now, this.extentsOf(view).halfHeight);
-      }
-    }
     this.world.scale.set(this.camera.scale);
     this.world.position.set(this.camera.x, this.camera.y);
     this.fitClouds();
@@ -1579,7 +1638,6 @@ export class ArenaRenderer implements IArenaRenderer {
     const container = new Container();
     const shadow = new Graphics();
     const base = new Graphics();
-    const mask = new Graphics();
     const ring = new Graphics();
     const label = new Text({
       text: data.name,
@@ -1596,7 +1654,7 @@ export class ArenaRenderer implements IArenaRenderer {
       fontFamily: this.options.fontFamily,
       lite: this.options.lite,
     });
-    container.addChild(shadow, base, mask, ring, label, bars.container);
+    container.addChild(shadow, base, ring, label, bars.container);
     container.eventMode = "static";
     container.on("pointerdown", (event: FederatedPointerEvent) => this.onTokenDown(data.id, event));
     container.on("pointerover", () => this.setHovered(data.id, true));
@@ -1611,7 +1669,6 @@ export class ArenaRenderer implements IArenaRenderer {
       portrait: null,
       aspect: null,
       initial: null,
-      mask,
       display: { x: data.x, y: data.y },
       target: { x: data.x, y: data.y },
       drawnKey: "",
@@ -1624,6 +1681,7 @@ export class ArenaRenderer implements IArenaRenderer {
       aura: null,
       party: null,
       screenScale: 1,
+      fittedScale: 0,
     };
     this.tokens.set(data.id, view);
     void this.attachPortrait(view);
@@ -1662,9 +1720,9 @@ export class ArenaRenderer implements IArenaRenderer {
       : ARENA_TOKEN_TEXTURE_SIZE;
   }
 
-  /** Cache key of a token image: the same URL at another texture size is another texture. */
+  /** Cache key of a token image: the same URL in another style is another texture (a circle or the whole image). */
   private portraitKey(view: ITokenView): string | null {
-    return view.data.imageUrl ? `${this.portraitSide(view)}|${view.data.imageUrl}` : null;
+    return view.data.imageUrl ? `${view.data.style}|${view.data.imageUrl}` : null;
   }
 
   private async attachPortrait(view: ITokenView): Promise<void> {
@@ -1673,12 +1731,11 @@ export class ArenaRenderer implements IArenaRenderer {
     if (!url || !key) return;
     let pending = this.portraits.get(key);
     if (!pending) {
-      const loading: Promise<Texture | null> = loadTokenTexture(url, this.portraitSide(view)).catch(
-        () => {
-          if (this.portraits.get(key) === loading) this.portraits.delete(key);
-          return null;
-        },
-      );
+      const load = view.data.style === "figure" ? loadTokenTexture : loadPortraitTexture;
+      const loading: Promise<Texture | null> = load(url, this.portraitSide(view)).catch(() => {
+        if (this.portraits.get(key) === loading) this.portraits.delete(key);
+        return null;
+      });
       pending = loading;
       this.portraits.set(key, pending);
     }
@@ -1777,7 +1834,6 @@ export class ArenaRenderer implements IArenaRenderer {
       .circle(0, data.size * 0.05, data.size / 2 + 2)
       .fill({ color: ARENA_COLORS.black, alpha: 0.45 });
     view.base.clear();
-    view.mask.clear();
     view.ring.clear();
     view.initial?.destroy();
     view.initial = null;
@@ -1813,17 +1869,12 @@ export class ArenaRenderer implements IArenaRenderer {
       .circle(0, data.size * 0.05, radius + 2)
       .fill({ color: ARENA_COLORS.black, alpha: 0.45 });
     view.base.clear().circle(0, 0, radius).fill({ color: ARENA_COLORS.void700 });
-    view.mask
-      .clear()
-      .circle(0, 0, radius - ringWidth / 2)
-      .fill({ color: ARENA_COLORS.black });
     view.ring.clear().circle(0, 0, radius).stroke({ width: ringWidth, color: ringColor });
     if (selected)
       view.ring
         .circle(0, 0, radius + ringWidth * 1.6)
         .stroke({ width: 2, color: ARENA_COLORS.gold400, alpha: 0.45 });
     if (view.portrait) {
-      view.portrait.mask = view.mask;
       view.portrait.width = data.size;
       view.portrait.height = data.size;
       view.initial?.destroy();
@@ -1840,7 +1891,6 @@ export class ArenaRenderer implements IArenaRenderer {
     const { halfWidth, halfHeight } = this.extentsOf(view);
     view.shadow.clear();
     view.base.clear();
-    view.mask.clear();
     view.ring.clear();
     if (selected) {
       const pad = Math.max(4, data.size * 0.04);
@@ -1867,7 +1917,6 @@ export class ArenaRenderer implements IArenaRenderer {
       });
     }
     if (view.portrait) {
-      view.portrait.mask = null;
       view.portrait.width = halfWidth * 2;
       view.portrait.height = halfHeight * 2;
       view.initial?.destroy();
@@ -1878,6 +1927,7 @@ export class ArenaRenderer implements IArenaRenderer {
   private scaleLabel(view: ITokenView): void {
     const fontSize = Number(view.label.style.fontSize) || ARENA_LABEL_MIN_SCREEN_PX;
     view.label.scale.set(labelScale(fontSize, this.camera.scale) / view.screenScale);
+    view.fittedScale = this.camera.scale;
   }
 
   /** Keeps the party token readable when the camera is far and small when it is close. */
