@@ -7,6 +7,7 @@ paths:
   - "apps/api/src/core/controllers/roll/**"
   - "apps/api/src/core/services/dice/**"
   - "apps/api/src/realtime/handlers/rolls/**"
+  - "apps/api/src/realtime/broadcasts/feed/**"
   - "apps/api/src/realtime/handlers/presence/**"
   - "apps/web/src/modules/table/**"
   - "e2e/tests/rolls.spec.ts"

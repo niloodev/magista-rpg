@@ -292,3 +292,10 @@ export function createLatestThrottle<T>(
     if (open) next();
   };
 }
+
+/**
+ * Rooms of an audience: the whole table, or the GM plus the chosen accounts.
+ */
+export function audienceRooms(accountIds: string[] | null): string[] {
+  return accountIds ? [GM_ROOM, ...accountIds.map(accountRoom)] : [TABLE_ROOM];
+}

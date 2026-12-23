@@ -25,7 +25,7 @@ shared/              FOLHA: componentes atômicos reutilizáveis, hooks, confer�
 ```
 routes/<recurso>/    ENTRY HTTP: chama o controller e traduz o envelope em status (mapa ERROR_STATUS em *.constants)
 cli/<comando>/       ENTRY de linha de comando (importRoll20, importRoll20Pages, mediaAssets, setEmails, setPassword, storage): lê argumentos e chama controllers (storage fala direto com o service de mídia: dump, restore, migrate-local)
-realtime/            ENTRY Socket.IO: auth do handshake, handlers por domínio em handlers/<dominio>/
+realtime/            ENTRY Socket.IO: auth do handshake, o que chega em handlers/<dominio>/ e o que sai em broadcasts/<assunto>/ (emitter guarda o servidor)
 core/controllers/    borda do domínio: valida (Zod do shared), chama models por interface, devolve envelope (exceção: mediaAsset é um orquestrador interno de model + service de mídia, sem envelope, usado pelos outros controllers e pela CLI via `@/core/controllers/mediaAsset`)
 core/models/         acesso a dados (Prisma) + mapeamento linha ↔ DTO (*.utils.ts); mediaAsset e mediaFolder são a biblioteca de imagens; accountToken guarda os links de uso único dos e-mails
 core/services/       infra: database (Prisma), auth (argon2/JWT), env (Zod), mail (SMTP com nodemailer e os textos dos e-mails), media (storage S3 local, SeaweedFS: mediaStorage + characterImages + arenaImages + assetFiles com optimizeMap e makeThumbnail, servido em /media), roll20 (conversão pura do export), dice (`serverRandomInt`, o dado do servidor das rolagens e da iniciativa)

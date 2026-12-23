@@ -11,6 +11,7 @@ paths:
   - "apps/api/src/routes/images/**"
   - "apps/api/src/routes/media/**"
   - "apps/api/src/realtime/handlers/showcase/**"
+  - "apps/api/src/realtime/broadcasts/showcase/**"
   - "apps/api/src/cli/mediaAssets/**"
   - "apps/api/src/cli/storage/**"
   - "packages/shared/src/schemas/media/**"

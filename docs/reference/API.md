@@ -2,6 +2,7 @@
 paths:
   - "apps/api/src/routes/**"
   - "apps/api/src/realtime/realtime.ts"
+  - "apps/api/src/realtime/broadcasts/**"
   - "apps/api/src/realtime/handlers/index.ts"
   - "packages/shared/src/contracts/**"
 ---

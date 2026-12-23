@@ -11,6 +11,7 @@ paths:
   - "apps/api/src/core/services/env/**"
   - "apps/api/src/realtime/realtime.auth.ts"
   - "apps/api/src/realtime/realtime.ts"
+  - "apps/api/src/realtime/broadcasts/access/**"
   - "apps/api/src/routes/auth/**"
   - "apps/api/src/cli/setPassword/**"
   - "apps/api/src/cli/createGm/**"

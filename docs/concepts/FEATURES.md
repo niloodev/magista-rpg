@@ -7,6 +7,7 @@ paths:
   - "apps/api/src/core/controllers/marked/**"
   - "apps/api/src/core/models/markedShare/**"
   - "apps/api/src/realtime/handlers/marked/**"
+  - "apps/api/src/realtime/broadcasts/marked/**"
   - "e2e/tests/marked.spec.ts"
 ---
 
@@ -29,7 +30,7 @@ Mecânicas exclusivas que o Mestre liga em uma ficha pelo item "Tags especiais" 
 
 ## Implementação
 
-Tags especiais: módulo `modules/features` é o registro (`FEATURE_SHEET_SLOTS`) da UI de cada tag na ficha (`FeatureSlots` por slot e `FeatureBadges`); a `SheetPage` só monta os slots. A tag Marcado vive em `modules/marked` (`markedSlice`, services de socket `markedRequests`, `MarkedProvider` no layout `(table)` que escuta os eventos `marked:*` e monta o `MarkedProposalModal` global, `MarkedSoulPanel`, `MarkedSharedTrait`, `MarkedBackdrop`). No servidor, `core/controllers/marked` guarda o chamado pendente em memória e o traço ativo em `marked_shares`; é montado em `realtime.ts` com a presença (`isCharacterAttended`) e os handlers ficam em `realtime/handlers/marked`.
+Tags especiais: módulo `modules/features` é o registro (`FEATURE_SHEET_SLOTS`) da UI de cada tag na ficha (`FeatureSlots` por slot e `FeatureBadges`); a `SheetPage` só monta os slots. A tag Marcado vive em `modules/marked` (`markedSlice`, services de socket `markedRequests`, `MarkedProvider` no layout `(table)` que escuta os eventos `marked:*` e monta o `MarkedProposalModal` global, `MarkedSoulPanel`, `MarkedSharedTrait`, `MarkedBackdrop`). No servidor, `core/controllers/marked` guarda o chamado pendente em memória e o traço ativo em `marked_shares`; é montado em `realtime/broadcasts/marked` com a presença (`isCharacterAttended`) e os handlers ficam em `realtime/handlers/marked`.
 
 ## Design
 

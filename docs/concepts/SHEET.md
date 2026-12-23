@@ -1,5 +1,6 @@
 ---
 paths:
+  - "apps/api/src/realtime/broadcasts/characters/**"
   - "apps/web/src/modules/sheet/**"
   - "apps/web/src/modules/profile/**"
   - "apps/web/src/core/services/windows/**"
