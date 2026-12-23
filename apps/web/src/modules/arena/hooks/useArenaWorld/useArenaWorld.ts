@@ -34,7 +34,13 @@ import { appendStroke, shownFog } from "./useArenaWorld.utils";
  * flickers back. While this tab moves the party, the echoes of its own moves are ignored and only the newest
  * answer counts, so the token never steps back during quick moves.
  */
-export function useArenaWorld({ isGm, onAnnounce, onError, onReload }: UseArenaWorldProps) {
+export function useArenaWorld({
+  isGm,
+  isPartyPending,
+  onAnnounce,
+  onError,
+  onReload,
+}: UseArenaWorldProps) {
   const socket = useTableSocket();
   const store = useAppStoreApi();
   const world = useApp((state) => state.arena.view?.world ?? null);
@@ -54,7 +60,7 @@ export function useArenaWorld({ isGm, onAnnounce, onError, onReload }: UseArenaW
   useEffect(() => {
     if (!socket) return;
     const onParty = (party: IWorldPoint) => {
-      if (movesInFlight.current === 0) store.getState().applyWorldParty(party);
+      if (movesInFlight.current === 0 && !isPartyPending()) store.getState().applyWorldParty(party);
     };
     const onFog = (event: IArenaWorldFogEvent) => store.getState().applyWorldFog(event);
     socket.on("arena:world-party", onParty);
@@ -63,7 +69,7 @@ export function useArenaWorld({ isGm, onAnnounce, onError, onReload }: UseArenaW
       socket.off("arena:world-party", onParty);
       socket.off("arena:world-fog", onFog);
     };
-  }, [socket, store]);
+  }, [socket, store, isPartyPending]);
 
   useEffect(() => () => window.clearTimeout(flushTimer.current), []);
 
@@ -122,7 +128,7 @@ export function useArenaWorld({ isGm, onAnnounce, onError, onReload }: UseArenaW
       return;
     }
     onError(null);
-    store.getState().applyWorldParty(result.party);
+    if (!isPartyPending()) store.getState().applyWorldParty(result.party);
     onAnnounce(WORLD_TEXTS.partyMoved);
   });
 

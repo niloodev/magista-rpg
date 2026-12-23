@@ -156,6 +156,7 @@ export function useArenaPage() {
       }),
     [isMoving, sizesInFlight],
   );
+  const isPartyPending = useCallback(() => pendingNudge.current.has(WORLD_PARTY_ID), []);
 
   const load = useCallback(async () => {
     const seq = ++loadSeq.current;
@@ -182,6 +183,7 @@ export function useArenaPage() {
   const { assetScreen } = useArenaAssets(desktop, controlsRef);
   const reload = useStableCallback(() => void load());
   const world = useArenaWorld({
+    isPartyPending,
     isGm,
     onAnnounce: setAnnouncement,
     onError: setActionError,
@@ -388,7 +390,11 @@ export function useArenaPage() {
     const clamped = Math.min(Math.max(size, ARENA_TOKEN_SIZE_MIN), ARENA_TOKEN_SIZE_MAX);
     const patches = selectedTokens.map((token) => ({ id: token.id, size: clamped }));
     store.getState().patchArenaTokens(patches);
-    pendingSize.current = patches;
+    const changed = new Set(patches.map((patch) => patch.id));
+    pendingSize.current = [
+      ...(pendingSize.current ?? []).filter((patch) => !changed.has(patch.id)),
+      ...patches,
+    ];
     window.clearTimeout(sizeTimer.current);
     sizeTimer.current = window.setTimeout(() => {
       const sizes = flushSize();

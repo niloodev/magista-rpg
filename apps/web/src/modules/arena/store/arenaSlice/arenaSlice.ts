@@ -37,21 +37,20 @@ export const createArenaSlice: StateCreator<AppStore, [], [], ArenaSlice> = (set
     },
     finishArenaLoad: (view) => {
       const missed = replay.stop();
+      set((state) => ({
+        arena: { ...state.arena, status: "ready", view, turnOrder: view.turnOrder, error: null },
+      }));
+      for (const apply of missed) apply();
       set((state) => {
-        const present = new Set(view.tokens.map((token) => token.id));
-        if (view.world) present.add(WORLD_PARTY_ID);
+        const present = new Set(state.arena.view?.tokens.map((token) => token.id));
+        if (state.arena.view?.world) present.add(WORLD_PARTY_ID);
         return {
           arena: {
             ...state.arena,
-            status: "ready",
-            view,
-            turnOrder: view.turnOrder,
-            error: null,
             selectedTokenIds: state.arena.selectedTokenIds.filter((id) => present.has(id)),
           },
         };
       });
-      for (const apply of missed) apply();
     },
     failArenaLoad: (error) => {
       replay.stop();

@@ -414,6 +414,15 @@ describe("events that arrive while the Arena loads", () => {
     expect(store.getState().arena.view?.tokens[0]?.x).toBe(0);
   });
 
+  it("keeps a token created and selected during the load selected", () => {
+    const store = loaded();
+    store.getState().startArenaLoad();
+    store.getState().applyArenaToken(token("new"));
+    store.getState().selectArenaTokens(["new"], "replace");
+    store.getState().finishArenaLoad(view);
+    expect(store.getState().arena.selectedTokenIds).toEqual(["new"]);
+  });
+
   it("forgets them when the load fails", () => {
     const store = loaded();
     store.getState().startArenaLoad();

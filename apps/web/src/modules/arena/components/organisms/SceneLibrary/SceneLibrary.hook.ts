@@ -33,8 +33,8 @@ import { parseExpandedFolders, sceneFolderMenu } from "./SceneLibrary.utils";
 import { SceneTreeLeaf } from "./subcomponents";
 
 /**
- * The GM scene library: loads scenes and folders (again on every Arena change and after a reconnection), keeps the open folders on
- * this device, moves items with drag and drop (shown at once, undone if the API refuses) and runs the
+ * The GM scene library: loads scenes and folders (again on every Arena change and whenever the connection comes
+ * back, even when the tab was opened without it), keeps the open folders on this device, moves items with drag and drop (shown at once, undone if the API refuses) and runs the
  * create, rename, map and delete dialogs. Opening a scene shows it on the GM screen only; "Colocar no ar"
  * shows it to the whole table.
  */
@@ -81,15 +81,10 @@ export function useSceneLibrary({
   useEffect(() => {
     if (!socket) return;
     const onChange = () => void load();
-    let connectedBefore = socket.connected;
-    const onConnect = () => {
-      if (connectedBefore) void load();
-      connectedBefore = true;
-    };
     socket.on("arena:scene", onChange);
-    socket.on("connect", onConnect);
+    socket.on("connect", onChange);
     return () => {
-      socket.off("connect", onConnect);
+      socket.off("connect", onChange);
       socket.off("arena:scene", onChange);
     };
   }, [socket, load]);
