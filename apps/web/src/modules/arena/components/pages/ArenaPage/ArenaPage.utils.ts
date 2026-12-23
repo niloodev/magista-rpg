@@ -1,9 +1,29 @@
 import type { WorldFogMode } from "@magista/shared";
 
-import { WORLD_TEXTS } from "@/modules/arena/arena.constants";
+import {
+  ARENA_SELECTION_BAR_SLOT,
+  ARENA_ZOOM_COLUMN_WIDTH,
+  WORLD_TEXTS,
+} from "@/modules/arena/arena.constants";
 import type { useArenaTokenStatus } from "@/modules/arena/hooks";
 
 type ArenaTokenStatus = ReturnType<typeof useArenaTokenStatus>;
+
+/**
+ * Where the bar at the bottom of the map goes (selection or fog tools): above the token tray or the GM's
+ * showcase bar when one of them is there.
+ */
+export function selectionSlotOf({ tray, showcase }: { tray: boolean; showcase: boolean }): string {
+  const { base, bottom } = ARENA_SELECTION_BAR_SLOT;
+  return `${base} ${tray || showcase ? bottom.raised : bottom.free}`;
+}
+
+/**
+ * Room of the GM's showcase bar: between the panels and clear of the zoom column.
+ */
+export function showcaseAreaOf(panels: { left: number; right: number }) {
+  return { left: panels.left, right: panels.right + ARENA_ZOOM_COLUMN_WIDTH };
+}
 
 /**
  * Props of the "Dano ou cura" menu, or null while it is closed.

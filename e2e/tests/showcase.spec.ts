@@ -4,6 +4,7 @@ import { apiAs } from "../support/api";
 import { GM, PLAYER } from "../support/env";
 import { cleanImages, uploadImage } from "../support/images";
 import { loginAs } from "../support/session";
+import { showFromLibrary } from "../support/showcase";
 import { test } from "../support/test";
 
 const PREFIX = `E2E Showcase ${Date.now().toString(36)}`;
@@ -13,25 +14,6 @@ async function pageAs(browser: Browser, credentials: typeof GM): Promise<Page> {
   await loginAs(page, credentials);
   await expect(page.getByText("Conectado")).toBeVisible();
   return page;
-}
-
-async function showFromLibrary(gm: Page, imageName: string, title: string, onlyPlayer?: string) {
-  await gm.getByRole("link", { name: "Imagens" }).click();
-  await gm.waitForURL("**/mesa/imagens");
-  await gm.getByRole("searchbox", { name: "Buscar imagem por nome" }).fill(imageName);
-  await gm.getByRole("button", { name: imageName, exact: true }).click();
-  await gm
-    .getByRole("complementary", { name: "Detalhes da imagem" })
-    .getByRole("button", { name: "Mostrar aos jogadores" })
-    .click();
-  const dialog = gm.getByRole("dialog", { name: "Mostrar aos jogadores" });
-  await dialog.getByLabel("Título (opcional)").fill(title);
-  if (onlyPlayer) {
-    await dialog.getByText("Toda a mesa").click();
-    await dialog.getByText(onlyPlayer, { exact: true }).click();
-  }
-  await dialog.getByRole("button", { name: "Mostrar", exact: true }).click();
-  await expect(dialog).toBeHidden();
 }
 
 /** The API keeps showing the image after the test, and its bar would cover the buttons of the next specs. */

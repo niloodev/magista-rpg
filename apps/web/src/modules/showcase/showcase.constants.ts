@@ -24,10 +24,18 @@ export const SHOWCASE_TEXTS = {
   showing: "Mostrando",
   untitled: "Imagem sem título",
   reopen: "Ver de novo",
-  stop: "Parar para todos",
+  stop: "Parar",
+  /** Rest of the button label, only for screen readers when the bar is narrow. */
+  stopScope: " para todos",
   stopped: "Imagem fechada para todos.",
   view: "Ver imagem",
   offline: "Sem conexão com a mesa. Tente de novo em instantes.",
 } as const;
 
 export const SHOWCASE_ACCOUNT_SKELETON_ROWS = 3;
+
+/** Room the side panels of the page take on each edge, read by the GM's bar (`useShowcaseBarArea`). */
+export const SHOWCASE_BAR_AREA_VARS = {
+  left: "--magista-showcase-left",
+  right: "--magista-showcase-right",
+} as const;
