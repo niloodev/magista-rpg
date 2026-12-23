@@ -402,11 +402,14 @@ export const ARENA_IMAGE_DROP_MAX = 12;
 
 export const ARENA_CHARACTERS_HINT_ID = "arena-characters-hint";
 
+/** Zoom column and the gap before it, in pixels: what the bars at the bottom of the map keep clear on the right. */
+export const ARENA_ZOOM_COLUMN_WIDTH = 60;
+
 /** Where the selection bar sits: inside the map area, clear of the zoom column, centered and wrapping when narrow. */
 export const ARENA_SELECTION_BAR_SLOT = {
   base: "pointer-events-none absolute right-[4.75rem] left-4 z-20 flex justify-center",
-  /** Without the token tray the bar sits on the bottom edge; with it (players), above the tray. */
-  bottom: { free: "bottom-4", aboveTray: "bottom-[5.75rem]" },
+  /** On the bottom edge, or above what already sits there: the token tray (players) or the showcase bar (GM). */
+  bottom: { free: "bottom-4", raised: "bottom-[5.75rem]" },
 } as const;
 
 /** Floating sheet windows open at the same time in the Arena (opening another closes the one at the back). */

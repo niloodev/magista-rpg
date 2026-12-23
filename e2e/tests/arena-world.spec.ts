@@ -3,7 +3,9 @@ import { expect, type APIRequestContext } from "@playwright/test";
 import { apiAs, payloadOf } from "../support/api";
 import { openArena, setLiveScene } from "../support/arena";
 import { GM, PLAYER } from "../support/env";
+import { cleanImages, uploadImage } from "../support/images";
 import { loginAs } from "../support/session";
+import { showFromLibrary, stopShowing } from "../support/showcase";
 import { test } from "../support/test";
 
 interface WorldView {
@@ -17,6 +19,8 @@ const readWorld = async (api: APIRequestContext, preview = false) =>
 
 const setWorldLive = async (gm: APIRequestContext, live: boolean) =>
   payloadOf(await gm.put("/arena/world/live", { data: { live } }));
+
+const SHOWN_PREFIX = "E2E Pílula";
 
 /** Two Arenas open at once, both drawn without a GPU. */
 const TWO_ARENAS_TIMEOUT_MS = 90_000;
@@ -33,7 +37,9 @@ test.describe("arena: Mapa Mundi", () => {
     await setWorldLive(gm, false);
   });
 
-  test.afterAll(async () => {
+  test.afterAll(async ({ browser }) => {
+    await stopShowing(browser);
+    await cleanImages(gm, SHOWN_PREFIX);
     await setLiveScene(gm, previous.activeSceneId);
     if (previous.worldLive) await setWorldLive(gm, true);
     await gm.dispose();
@@ -123,5 +129,28 @@ test.describe("arena: Mapa Mundi", () => {
       .click();
     await expect.poll(async () => (await readWorld(gm, true)).world?.fogVersion).toBe(before + 2);
     expect((await readWorld(gm, true)).world?.fog).toMatch(/^A+=*$/);
+  });
+
+  test("com uma imagem sendo mostrada, as ferramentas, o zoom e a pílula continuam clicáveis", async ({
+    page,
+  }) => {
+    const image = await uploadImage(gm, `${SHOWN_PREFIX} ${Date.now().toString(36)}.png`);
+    await loginAs(page, GM);
+    await expect(page.getByText("Conectado")).toBeVisible();
+    await showFromLibrary(page, image.name, SHOWN_PREFIX);
+    await page.goto("/mesa");
+    await openArena(page);
+    await page.getByRole("tab", { name: "Mapas" }).click();
+    await page.getByRole("button", { name: "Mapa Mundi", exact: true }).click();
+    const pill = page.getByRole("region", { name: `Mostrando: ${SHOWN_PREFIX}` });
+    await expect(pill).toBeVisible();
+    const tools = page.getByRole("region", { name: "Névoa do Mapa Mundi" });
+    await tools.getByRole("checkbox", { name: "Ver como os jogadores" }).check();
+    await page.getByRole("button", { name: "Afastar", exact: true }).click();
+    await page.getByRole("button", { name: "Ajustar mapa", exact: true }).click();
+    await page.getByRole("button", { name: "Atalhos do mapa" }).click();
+    await page.keyboard.press("Escape");
+    await pill.getByRole("button", { name: "Parar para todos" }).click();
+    await expect(pill).toBeHidden();
   });
 });

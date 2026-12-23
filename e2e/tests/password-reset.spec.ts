@@ -1,8 +1,8 @@
 import { expect, request, type APIRequestContext } from "@playwright/test";
 
-import { apiAs } from "../support/api";
+import { apiAs, payloadOf } from "../support/api";
 import { API_URL, GM, WEB_URL } from "../support/env";
-import { linkFromMail, mailsTo } from "../support/mail";
+import { linkFromMail, mailsTo, textFromMail } from "../support/mail";
 import { loginAs } from "../support/session";
 import { test } from "../support/test";
 
@@ -16,9 +16,13 @@ const EMAIL = `e2e-senha-${RUN}@magista.test`;
 
 const INTRUDER_EMAIL = `e2e-invasor-${RUN}@magista.test`;
 
+const NOTICE_EMAIL = `e2e-aviso-${RUN}@magista.test`;
+
 const CONFIRM_SUBJECT = "Confirme seu e-mail na Mesa Magista";
 
 const RESET_SUBJECT = "Redefinir a senha da Mesa Magista";
+
+const GM_RESET_SUBJECT = "O Mestre gerou uma senha nova para sua conta na Mesa Magista";
 
 const NEUTRAL_ANSWER =
   "Se este e-mail estiver confirmado em uma conta, o link chega em alguns minutos.";
@@ -38,12 +42,46 @@ async function resetAccount(): Promise<void> {
   const gm = await apiAs(GM);
   await gm.post("/accounts", { data: { ...ACCOUNT, email: "e2e-senha@magista.test" } });
   await gm.dispose();
-  const changed = await signIn(NEW_PASSWORD);
-  if (!changed) return;
-  await changed.put("/auth/password", {
-    data: { currentPassword: NEW_PASSWORD, newPassword: ACCOUNT.password },
+  if (await canSignIn(ACCOUNT.password)) return;
+  await restorePassword((await canSignIn(NEW_PASSWORD)) ? NEW_PASSWORD : await generateByGm());
+}
+
+async function canSignIn(password: string): Promise<boolean> {
+  const api = await signIn(password);
+  await api?.dispose();
+  return api !== null;
+}
+
+async function restorePassword(currentPassword: string): Promise<void> {
+  const api = await signIn(currentPassword);
+  const changed = await api?.put("/auth/password", {
+    data: { currentPassword, newPassword: ACCOUNT.password },
   });
-  await changed.dispose();
+  expect(changed?.ok()).toBe(true);
+  await api?.dispose();
+}
+
+/** The GM's "Gerar nova senha", which also gets the account back when a run stopped halfway. */
+async function generateByGm(): Promise<string> {
+  const gm = await apiAs(GM);
+  const accounts = await payloadOf<{ id: string; login: string }[]>(await gm.get("/accounts"));
+  const target = accounts.find((account) => account.login === ACCOUNT.login);
+  const { password } = await payloadOf<{ password: string }>(
+    await gm.post(`/accounts/${target?.id}/password`),
+  );
+  await gm.dispose();
+  return password;
+}
+
+async function confirmEmail(email: string): Promise<void> {
+  const api = await signIn(ACCOUNT.password);
+  const asked = await api?.put("/auth/email", {
+    data: { currentPassword: ACCOUNT.password, email },
+  });
+  expect(asked?.ok()).toBe(true);
+  const token = new URL(await linkFromMail(email, CONFIRM_SUBJECT)).hash.replace("#token=", "");
+  expect((await api?.post("/auth/email/confirm", { data: { token } }))?.ok()).toBe(true);
+  await api?.dispose();
 }
 
 test.describe("recuperação de senha por e-mail", () => {
@@ -115,6 +153,16 @@ test.describe("recuperação de senha por e-mail", () => {
     await reused.getByLabel("Confirmar nova senha").fill("terceira-senha-1");
     await reused.getByRole("button", { name: "Salvar senha" }).click();
     await expect(reused.getByText("Este link não vale mais. Peça um novo.")).toBeVisible();
+  });
+
+  test("o Mestre gera uma senha nova e o jogador é avisado por e-mail, sem a senha", async () => {
+    await resetAccount();
+    await confirmEmail(NOTICE_EMAIL);
+    const password = await generateByGm();
+    await restorePassword(password);
+    const text = await textFromMail(NOTICE_EMAIL, GM_RESET_SUBJECT);
+    expect(text).toContain(ACCOUNT.login);
+    expect(text).not.toContain(password);
   });
 
   test("e-mail desconhecido recebe a mesma resposta e nenhuma mensagem", async ({ page }) => {

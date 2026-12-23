@@ -74,4 +74,6 @@ export interface IAccountEmailController {
   sendConfirmation: (account: IAccount, email: string) => Promise<boolean>;
   /** Tells the confirmed email of the account, if any, that its password changed. */
   notifyPasswordChanged: (accountId: string) => void;
+  /** Tells the confirmed email of a player, if any, that the GM generated a new password. */
+  notifyPasswordResetByGm: (accountId: string) => void;
 }

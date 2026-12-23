@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { confirmEmailMessage, resetPasswordMessage } from "./mail.messages";
+import {
+  confirmEmailMessage,
+  passwordResetByGmMessage,
+  resetPasswordMessage,
+} from "./mail.messages";
 import { describeMailError, resolveMailSettings } from "./mail.utils";
 
 const unset = {
@@ -61,5 +65,13 @@ describe("mail messages", () => {
     expect(message.html).not.toContain("<b>");
     expect(message.html).toContain("&lt;b&gt;&quot;Zarkov&quot;&lt;/b&gt;");
     expect(confirmEmailMessage("Lyra", url, 24).text).toContain("24 horas");
+  });
+
+  it("tells the player the GM generated a password, with the login escaped and out of the subject", () => {
+    const message = passwordResetByGmMessage("<b>Lyra</b>");
+    expect(message.subject).toBe("O Mestre gerou uma senha nova para sua conta na Mesa Magista");
+    expect(message.text).toContain("Peça a senha nova ao Mestre");
+    expect(message.html).toContain("&lt;b&gt;Lyra&lt;/b&gt;");
+    expect(message.html).not.toContain("<b>");
   });
 });

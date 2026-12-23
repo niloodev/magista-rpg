@@ -19,7 +19,6 @@ import {
   ARENA_STAGE_LABEL,
   ARENA_MY_TRAY_LABEL,
   ARENA_SELECTION_TEXTS,
-  ARENA_SELECTION_BAR_SLOT,
   ARENA_WORLD_VIEW,
   WORLD_MAP_URL,
   WORLD_TEXTS,
@@ -41,9 +40,17 @@ import {
   useArenaTray,
 } from "@/modules/arena/hooks";
 import { useApp, useAppStoreApi } from "@/modules/shell/store";
+import { useShowcaseBarArea } from "@/modules/showcase/hooks";
 import { useIsDesktopViewport, useStableCallback } from "@/shared/hooks";
 
-import { changeMenuOf, effectPickerOf, fillConfirmOf, tokenSettingsOf } from "./ArenaPage.utils";
+import {
+  changeMenuOf,
+  effectPickerOf,
+  fillConfirmOf,
+  selectionSlotOf,
+  showcaseAreaOf,
+  tokenSettingsOf,
+} from "./ArenaPage.utils";
 
 /**
  * Drives the Arena page: puts together what each part of it does (loading and live events, token edits, panels and
@@ -53,6 +60,7 @@ export function useArenaPage() {
   const store = useAppStoreApi();
   const isGm = useApp((state) => state.session.data?.account.role === "GM");
   const connection = useApp((state) => state.table.connection);
+  const showcasing = useApp((state) => state.showcase.active !== null);
   const memberCount = useApp((state) => state.table.members.length);
   const { status, view, error, selectedTokenIds } = useApp(
     useShallow((state) => ({
@@ -84,6 +92,8 @@ export function useArenaPage() {
   }, [confirmation]);
   const { sidebar, openSheet, panels } = useArenaLayout(isGm);
   const { windowPanels } = panels;
+  const showcaseBar = isGm && showcasing;
+  useShowcaseBarArea(desktop && showcaseBar ? showcaseAreaOf(windowPanels) : null);
   const { load, edits } = useArenaSession({ desktop, onError: setActionError });
   const isPartyPending = useCallback(() => edits.nudgeOf(WORLD_PARTY_ID) !== undefined, [edits]);
 
@@ -417,11 +427,10 @@ export function useArenaPage() {
     npcDialogOpen: placement.npcDialogOpen,
     onNewNpc,
     onCloseNpc: placement.closeNpcDialog,
-    selectionSlotClassName: `${ARENA_SELECTION_BAR_SLOT.base} ${
-      trayTokens.length > 0
-        ? ARENA_SELECTION_BAR_SLOT.bottom.aboveTray
-        : ARENA_SELECTION_BAR_SLOT.bottom.free
-    }`,
+    selectionSlotClassName: selectionSlotOf({
+      tray: trayTokens.length > 0,
+      showcase: showcaseBar,
+    }),
     onSubmitNpc: placement.submitNpc,
     onDropFiles: isGm && scene && status === "ready" ? onDropFiles : undefined,
     onDropCharacterId: !isGm && scene && status === "ready" ? onDropCharacterId : undefined,

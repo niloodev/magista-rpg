@@ -75,6 +75,21 @@ export function passwordChangedMessage(login: string): IMailContent {
 }
 
 /**
+ * Notice sent to a player when the GM generates a new password for the account; the password never goes in it.
+ */
+export function passwordResetByGmMessage(login: string): IMailContent {
+  return render({
+    subject: "O Mestre gerou uma senha nova para sua conta na Mesa Magista",
+    title: "Senha nova gerada",
+    paragraphs: [
+      `O Mestre gerou uma senha nova para a conta ${login}. A antiga não vale mais e as sessões abertas foram encerradas.`,
+      "Peça a senha nova ao Mestre e, depois de entrar, troque por uma só sua no Perfil.",
+    ],
+    footer: "Se você não esperava por isso, fale com o Mestre.",
+  });
+}
+
+/**
  * Notice sent to the previous address after the email of an account changes.
  */
 export function emailChangedMessage(login: string): IMailContent {

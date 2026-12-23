@@ -25,6 +25,7 @@ function build(account: unknown = found) {
     hashPassword: vi.fn().mockResolvedValue("hash"),
     generatePassword: () => "gerada1234",
     sendConfirmation: vi.fn().mockResolvedValue(true),
+    notifyPasswordResetByGm: vi.fn(),
   };
   return { deps, controller: createAccountController(deps) };
 }
@@ -94,11 +95,13 @@ describe("account controller", () => {
     });
     expect(await controller.resetPassword(gm, id)).toEqual({ error: accountErrors.playersOnly });
     expect(deps.accounts.updatePassword).not.toHaveBeenCalled();
+    expect(deps.notifyPasswordResetByGm).not.toHaveBeenCalled();
     expect(await controller.resetPassword(gm, id)).toEqual({
       message: "Senha nova gerada",
       payload: { login: "Kael Magnus", password: "gerada1234" },
     });
     expect(deps.accounts.updatePassword).toHaveBeenCalledWith("a", "hash");
+    expect(deps.notifyPasswordResetByGm).toHaveBeenCalledExactlyOnceWith("a");
   });
 
   it("refuses duplicated logins", async () => {

@@ -18,6 +18,7 @@ export interface IAccountControllerDeps {
   hashPassword: (password: string) => Promise<string>;
   generatePassword: () => string;
   sendConfirmation: (account: IAccount, email: string) => Promise<boolean>;
+  notifyPasswordResetByGm: (accountId: string) => void;
 }
 
 export interface IAccountController {
