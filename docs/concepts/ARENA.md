@@ -95,7 +95,7 @@ Token isométrico: o DTO do token traz `style` (`portrait` ou `figure`), o estil
 
 ### Renderer (limites de memória)
 
-- `modules/arena/services/arenaRenderer`: classe imperativa (`setTokens`, `setSelection`...) com camadas de mapa, tokens, efeitos e interface; a câmera é lembrada por cena no `localStorage`. O mapa aceita até `ARENA_MAP_MAX_BYTES` (60 MB).
+- `modules/arena/services/arenaRenderer`: classe imperativa (`setTokens`, `setSelection`...) que monta as partes de `parts/` (`arenaBoard` com o que todas dividem: camadas, tokens, câmera e o próximo quadro; `arenaTokenViews`, `arenaTokenPainter`, `arenaPortraits`, `arenaFxStage`, `arenaMapLayer`, `arenaPassages`, `arenaFogLayer`, `arenaSelectionFrame`, `arenaInput`, `arenaWarmUp`; uma parte recebe só as que usa, sem ciclos), com camadas de mapa, tokens, efeitos e interface; a câmera é lembrada por cena no `localStorage`. O mapa aceita até `ARENA_MAP_MAX_BYTES` (60 MB).
 - Mapas maiores que `min(MAX_TEXTURE_SIZE, 8192)` (`ARENA_MAP_TEXTURE_MAX`: uma textura de 16384 px ocuparia cerca de 1 GB de memória de vídeo) são reduzidos com `createImageBitmap` e o sprite é esticado no tabuleiro. Texturas de retrato que nenhum token usa mais são liberadas, e uma falha de carregamento pode ser tentada de novo.
 - Render sob demanda: o ticker para quando nada anima.
 - Sem WebGL: estado amigável explicando o problema, nunca tela preta.
