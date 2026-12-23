@@ -21,10 +21,17 @@ x-api-env: &api-env
   MAIL_FROM: ${MAIL_FROM:-}
   DEV_QUICK_LOGIN: "false"
 
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "5"
+
 services:
   db:
     image: postgres:17-alpine
     restart: unless-stopped
+    logging: *logging
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-magista}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD}
@@ -42,6 +49,7 @@ services:
   storage:
     image: chrislusf/seaweedfs:4.52
     restart: unless-stopped
+    logging: *logging
     command: server -dir=/data -s3 -s3.port=8333 -ip.bind=0.0.0.0 -master.volumeSizeLimitMB=1024
     environment:
       AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY:?Defina S3_ACCESS_KEY}
@@ -62,10 +70,12 @@ services:
       db:
         condition: service_healthy
     restart: "no"
+    logging: *logging
 
   api:
     image: magista-prod-api
     restart: unless-stopped
+    logging: *logging
     environment: *api-env
     depends_on:
       migrate:
@@ -91,12 +101,14 @@ services:
       context: .
       dockerfile: apps/web/Dockerfile
     restart: unless-stopped
+    logging: *logging
     depends_on:
       - api
 
   caddy:
     image: caddy:2.10-alpine
     restart: unless-stopped
+    logging: *logging
     environment:
       SITE_DOMAIN: ${SITE_DOMAIN:?Defina SITE_DOMAIN no .env.production}
     ports:
@@ -113,6 +125,7 @@ services:
   playit:
     image: ghcr.io/playit-cloud/playit-agent:1.0
     restart: unless-stopped
+    logging: *logging
     network_mode: host
     environment:
       SECRET_KEY: ${PLAYIT_SECRET_KEY:?Defina PLAYIT_SECRET_KEY no .env.production (agente Docker do playit)}
