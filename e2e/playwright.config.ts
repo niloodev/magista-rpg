@@ -6,6 +6,13 @@ const executablePath = process.env.E2E_CHROMIUM_PATH;
 
 const WEBGL_ARGS = ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"];
 
+/** Specs that open the Arena. WebGL in software makes every page slow, so the others run without it. */
+const WEBGL_SPECS = /(arena.*|errors|images-picker|journal|sheet-effects)\.spec\.ts$/;
+
+const launchWith = (args: string[]) => ({
+  launchOptions: { args, ...(executablePath ? { executablePath } : {}) },
+});
+
 export default defineConfig({
   testDir: "./tests",
   fullyParallel: false,
@@ -21,8 +28,11 @@ export default defineConfig({
     screenshot: "only-on-failure",
     ...devices["Desktop Chrome"],
     viewport: { width: 1440, height: 900 },
-    launchOptions: { args: WEBGL_ARGS, ...(executablePath ? { executablePath } : {}) },
   },
+  projects: [
+    { name: "telas", testIgnore: WEBGL_SPECS, use: launchWith(["--disable-gpu"]) },
+    { name: "arena", testMatch: WEBGL_SPECS, use: launchWith(WEBGL_ARGS) },
+  ],
   webServer: {
     command: "npm run dev",
     cwd: "..",
