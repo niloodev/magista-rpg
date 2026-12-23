@@ -99,6 +99,8 @@ test.describe("biblioteca de fichas em árvore", () => {
     }
     await expect(folderToggle(page, FOLDER)).toHaveAttribute("aria-expanded", "true");
     await expect(page.getByRole("list", { name: `Conteúdo de ${FOLDER}` })).toContainText(SECOND);
+    await page.reload();
+    await expect(folderToggle(page, FOLDER)).toHaveAttribute("aria-expanded", "true");
 
     await openMenu(page, `Ações de ${FIRST}`, "Acesso de jogadores");
     const dialog = page.getByRole("dialog", { name: `Acesso a ${FIRST}` });

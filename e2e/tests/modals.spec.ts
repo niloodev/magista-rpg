@@ -80,7 +80,11 @@ test.describe("modais de criação, edição e exclusão", () => {
     await name.fill("Rascunho");
     for (let press = 0; press < 5; press += 1) await page.keyboard.press("Escape");
     const discard = page.getByRole("dialog", { name: "Descartar alterações?" });
-    if (!(await discard.isVisible())) await page.keyboard.press("Escape");
+    await expect(async () => {
+      if (await discard.isVisible()) return;
+      await page.keyboard.press("Escape");
+      await expect(discard).toBeVisible({ timeout: 1_000 });
+    }).toPass({ timeout: 10_000 });
     await expect(name).toHaveValue("Rascunho");
     await discard.getByRole("button", { name: "Descartar", exact: true }).click({ timeout: 5_000 });
     await expect(page.locator("dialog[open]")).toHaveCount(0);

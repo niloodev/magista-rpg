@@ -98,13 +98,20 @@ test.describe("ficha", () => {
   test("não rola com a ficha que não conseguiu salvar", async ({ page }) => {
     await loginAs(page, PLAYER);
     await openSheet(page, e2eState().playerCharacterId);
-    await page.route(/\/characters\/[^/]+\/sheet$/, (route) => route.abort());
+    let refused = 0;
+    await page.route(/\/characters\/[^/]+\/sheet$/, async (route) => {
+      await route.abort();
+      refused += 1;
+    });
     await page.getByRole("textbox", { name: "Valor de Força" }).fill("12");
     await page.getByRole("button", { name: /Rolar teste de Força/ }).click();
     await expect(page.getByText(/a ação não foi feita/)).toBeVisible();
     await expect(page.getByRole("button", { name: "Fechar (Esc)" })).toHaveCount(0);
     await page.getByRole("button", { name: "Fechar aviso" }).click();
     await expect(page.getByText(/a ação não foi feita/)).toHaveCount(0);
+    await expect
+      .poll(() => refused, { message: "a rolagem e o autosave falham" })
+      .toBeGreaterThan(1);
     await page.unroute(/\/characters\/[^/]+\/sheet$/);
     await page.getByRole("button", { name: "Tentar de novo" }).click();
     await expect(page.getByText("Salvo", { exact: true })).toBeVisible();
