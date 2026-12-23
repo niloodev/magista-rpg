@@ -1579,7 +1579,10 @@ export class ArenaRenderer implements IArenaRenderer {
    */
   private fitToken(view: ITokenView, now: number): void {
     if (view.data.party) this.fitPartyScreen(view);
-    const animated = view.effects.length > 0 || view.aura !== null || this.fading.length > 0;
+    const animated =
+      view.effects.length > 0 ||
+      view.aura !== null ||
+      this.fading.some(({ effect }) => effect.container.parent === view.container);
     const near = view.data.party || this.isNearScreen(view);
     view.container.visible = near || animated;
     if (!near) return;

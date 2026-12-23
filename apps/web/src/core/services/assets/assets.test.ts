@@ -28,6 +28,16 @@ describe("warmAsset", () => {
     expect(fetch).toHaveBeenCalledTimes(1);
   });
 
+  it("tells the size of a file that was already here, so it counts in the budget", async () => {
+    const { answers } = heldFetch();
+    const first = warmAsset("http://media/size", () => undefined);
+    answers[0]?.();
+    await first;
+    const onBytes = vi.fn();
+    await warmAsset("http://media/size", onBytes);
+    expect(onBytes).toHaveBeenLastCalledWith({ loaded: 3, total: 3 });
+  });
+
   it("starts again after being cancelled, and the cancelled one does not forget the new download", async () => {
     const { fetch, answers } = heldFetch();
     const leaving = new AbortController();

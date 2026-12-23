@@ -68,20 +68,20 @@ export function loadAsset(url: string, onBytes?: (bytes: IAssetBytes) => void): 
   return pending;
 }
 
-const warmed = new Map<string, Promise<void>>();
+const warmed = new Map<string, Promise<IAssetBytes>>();
 
 async function warm(
   url: string,
   onBytes: (bytes: IAssetBytes) => void,
   signal?: AbortSignal,
-): Promise<void> {
+): Promise<IAssetBytes> {
   const response = await fetch(url, { mode: "cors", credentials: "same-origin", signal });
   if (!response.ok) throw new Error(`Falha ao carregar ${url}: ${response.status}`);
   const total = Number(response.headers.get("content-length")) || 0;
   if (!response.body) {
     const size = (await response.arrayBuffer()).byteLength;
     onBytes({ loaded: size, total: size });
-    return;
+    return { loaded: size, total: size };
   }
   const reader = response.body.getReader();
   let received = 0;
@@ -92,13 +92,15 @@ async function warm(
     received += value.byteLength;
     onBytes({ loaded: received, total: Math.max(total, received) });
   }
+  return { loaded: received, total: received };
 }
 
 /**
  * Puts a media file (an absolute URL, as `toMediaUrl` gives) in the browser cache without keeping its bytes here:
- * the screen that shows it later gets it from the cache at once. Once per tab, unless `signal` stops it midway.
+ * the screen that shows it later gets it from the cache at once. Once per tab, unless `signal` stops it
+ * midway; a file already here reports its size again, so it counts in a budget.
  */
-export function warmAsset(
+export async function warmAsset(
   url: string,
   onBytes: (bytes: IAssetBytes) => void,
   signal?: AbortSignal,
@@ -115,7 +117,7 @@ export function warmAsset(
       .finally(() => signal?.removeEventListener("abort", forget));
     warmed.set(url, pending);
   }
-  return pending;
+  onBytes(await pending);
 }
 
 /**
