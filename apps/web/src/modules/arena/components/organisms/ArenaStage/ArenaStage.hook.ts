@@ -17,7 +17,7 @@ import { deferredRenderer, readSerifFont } from "./ArenaStage.utils";
 /**
  * Owns the PixiJS board: loads the renderer on demand (keeping pixi.js out of every other page), recreates it
  * when the performance mode changes, and pushes scene, tokens and selection into it. Reports "unsupported" when
- * WebGL is missing, and "ready" once the first scene is drawn.
+ * WebGL is missing, "failed" when the renderer could not be downloaded, and "ready" once the first scene is drawn.
  */
 export function useArenaStage({
   scene,
@@ -79,10 +79,15 @@ export function useArenaStage({
     const start = async () => {
       const fontFamily = readSerifFont();
       await document.fonts.ready;
-      const { ArenaRenderer } = await import("@/modules/arena/services/arenaRenderer");
+      const board = await import("@/modules/arena/services/arenaRenderer").catch(() => null);
       if (disposed) return;
+      if (!board) {
+        readyRef.current.resolve(null);
+        setStatus("failed");
+        return;
+      }
       try {
-        created = await ArenaRenderer.create(host, {
+        created = await board.ArenaRenderer.create(host, {
           lite,
           insetTop: ARENA_TOP_BAR_HEIGHT,
           insetBottom: ARENA_BOTTOM_INSET,
@@ -104,7 +109,9 @@ export function useArenaStage({
           },
         });
       } catch {
-        if (!disposed) setStatus("unsupported");
+        if (disposed) return;
+        readyRef.current.resolve(null);
+        setStatus("unsupported");
         return;
       }
       if (disposed) {
@@ -200,5 +207,5 @@ export function useArenaStage({
     [],
   );
 
-  return { hostRef, status };
+  return { hostRef, status, onReloadPage: () => window.location.reload() };
 }

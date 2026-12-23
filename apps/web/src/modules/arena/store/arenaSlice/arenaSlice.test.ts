@@ -360,3 +360,67 @@ describe("arena slice: world map", () => {
     expect(store.getState().arena.view?.world).toBeNull();
   });
 });
+
+describe("events that arrive while the Arena loads", () => {
+  const world = {
+    party: { x: 1, y: 1 },
+    fog: encodeFogMask(emptyFogMask()),
+    fogVersion: 1,
+  };
+
+  it("applies them again over the older answer", () => {
+    const store = loaded();
+    store.getState().startArenaLoad();
+    store.getState().applyArenaToken(token("a", { x: 70 }));
+    store.getState().removeArenaToken({ id: "b", sceneId: "s1" });
+    store.getState().applyArenaTokens([token("c", { position: 2 })]);
+    store.getState().finishArenaLoad(view);
+    const tokens = store.getState().arena.view?.tokens ?? [];
+    expect(tokens.map(({ id, x }) => [id, x])).toEqual([
+      ["a", 70],
+      ["c", 0],
+    ]);
+  });
+
+  it("keeps the newer fog and party of the world map", () => {
+    const store = loaded();
+    const shown = { ...view, scene: null, tokens: [], world };
+    store.getState().finishArenaLoad(shown);
+    store.getState().startArenaLoad();
+    const fog = encodeFogMask(fillFog("hide"));
+    store.getState().applyWorldFog({ fog, fogVersion: 2 });
+    store.getState().applyWorldParty({ x: 9, y: 9 });
+    store.getState().finishArenaLoad(shown);
+    expect(store.getState().arena.view?.world).toEqual({
+      party: { x: 9, y: 9 },
+      fog,
+      fogVersion: 2,
+    });
+  });
+
+  it("applies events of the scene being opened, and nothing from before the load", () => {
+    const store = loaded();
+    store.getState().applyArenaToken(token("a", { x: 70 }));
+    store.getState().startArenaLoad();
+    store.getState().applyArenaToken(token("d", { sceneId: "s2", x: 5 }));
+    store.getState().finishArenaLoad({
+      ...view,
+      scene: view.scene && { ...view.scene, id: "s2" },
+      tokens: [token("d", { sceneId: "s2" })],
+    });
+    expect(store.getState().arena.view?.tokens).toEqual([token("d", { sceneId: "s2", x: 5 })]);
+    store.getState().startArenaLoad();
+    store.getState().finishArenaLoad(view);
+    expect(store.getState().arena.view?.tokens[0]?.x).toBe(0);
+  });
+
+  it("forgets them when the load fails", () => {
+    const store = loaded();
+    store.getState().startArenaLoad();
+    store.getState().applyArenaToken(token("a", { x: 70 }));
+    store.getState().failArenaLoad("Falhou");
+    expect(store.getState().arena.view?.tokens[0]?.x).toBe(70);
+    store.getState().finishArenaLoad(view);
+    expect(store.getState().arena.view?.tokens[0]?.x).toBe(0);
+  });
+});

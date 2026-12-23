@@ -3,6 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 
 import {
   pickAttacker,
+  createTokenHolds,
+  keepLocalEdits,
   lacksOwnTokenName,
   ownTokenName,
   tokenDisplayName,
@@ -473,5 +475,33 @@ describe("own token names", () => {
     expect(lacksOwnTokenName(hidden, [{ id: "t", controllable: false }], [])).toBe(false);
     const shown = [{ id: "t", characterId: "lyra", showName: true }];
     expect(lacksOwnTokenName(shown, [{ id: "t", controllable: true }], [])).toBe(false);
+  });
+});
+
+describe("local edits", () => {
+  it("holds a token until the last answer", () => {
+    const holds = createTokenHolds();
+    holds.hold(["a", "b"]);
+    holds.hold(["a"]);
+    holds.release(["a", "b"]);
+    expect([holds.has("a"), holds.has("b")]).toEqual([true, false]);
+    holds.release(["a"]);
+    expect(holds.has("a")).toBe(false);
+  });
+
+  it("keeps the local spot and size only of the tokens being changed", () => {
+    const base = { x: 0, y: 0, size: 100, name: "antes" } as IArenaToken;
+    const current = ["a", "b", "c"].map((id) => ({ ...base, id, x: 30 }));
+    const incoming = ["a", "b", "c", "d"].map((id) => ({ ...base, id, size: 200, name: "novo" }));
+    const kept = keepLocalEdits(incoming, current, {
+      moving: (id) => id === "a" || id === "d",
+      sizing: (id) => id === "b",
+    });
+    expect(kept.map(({ x, size, name }) => [x, size, name])).toEqual([
+      [30, 200, "novo"],
+      [0, 100, "novo"],
+      [0, 200, "novo"],
+      [0, 200, "novo"],
+    ]);
   });
 });

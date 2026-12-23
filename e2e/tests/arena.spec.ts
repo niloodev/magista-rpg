@@ -83,6 +83,43 @@ test.describe("arena", () => {
       .toMatchObject({ x: (before?.x ?? 0) + 20, y: (before?.y ?? 0) + 50 });
   });
 
+  test("com a conexão lenta, as setas não perdem passo", async ({ page }) => {
+    await page.routeWebSocket(/socket\.io/, (ws) => {
+      const server = ws.connectToServer();
+      server.onMessage((message) => void setTimeout(() => ws.send(message), 500));
+    });
+    await loginAs(page, PLAYER);
+    await openArena(page);
+    const spot = async () =>
+      (await readArena(gm, sceneId)).tokens.find((token) => token.id === own.id)?.x;
+    const before = (await spot()) ?? 0;
+    await page.getByRole("navigation", { name: "Meus tokens" }).getByRole("button").click();
+    await page.getByRole("application", { name: /Mapa da cena/ }).focus();
+    for (let round = 0; round < 3; round += 1) {
+      await page.keyboard.press("ArrowRight");
+      await page.waitForTimeout(600);
+      await page.keyboard.press("ArrowRight");
+      await page.waitForTimeout(300);
+    }
+    await expect.poll(spot).toBe(before + 60);
+    await page.waitForTimeout(1200);
+    expect(await spot()).toBe(before + 60);
+  });
+
+  test("se o mapa não baixa, a Arena avisa e oferece recarregar", async ({ page }) => {
+    await loginAs(page, PLAYER);
+    const renderer = /arenaRenderer/i;
+    await page.route(renderer, (route) => route.abort());
+    await page.getByRole("link", { name: "Arena" }).click();
+    await expect(page.getByRole("heading", { name: "O mapa não carregou" })).toBeVisible({
+      timeout: 40_000,
+    });
+    await page.unroute(renderer);
+    await page.getByRole("button", { name: "Recarregar" }).click();
+    await expect(page.getByRole("application", { name: /Mapa da cena/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "O mapa não carregou" })).toHaveCount(0);
+  });
+
   test("o jogador arrasta o próprio token com o mouse", async ({ page }) => {
     await loginAs(page, PLAYER);
     await openArena(page);

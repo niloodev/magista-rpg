@@ -44,6 +44,12 @@ export const ARENA_UNSUPPORTED_TEXTS = {
   body: "A Arena precisa de WebGL. Ative a aceleração de hardware do navegador ou tente outro navegador.",
 } as const;
 
+export const ARENA_BOARD_FAILED_TEXTS = {
+  title: "O mapa não carregou",
+  body: "Uma parte da Arena não foi baixada: a conexão caiu ou o app foi atualizado. Recarregue a página.",
+  action: "Recarregar",
+} as const;
+
 export const ARENA_LOAD_RETRY_LABEL = "Tentar de novo";
 
 export const ARENA_STAGE_HINT =

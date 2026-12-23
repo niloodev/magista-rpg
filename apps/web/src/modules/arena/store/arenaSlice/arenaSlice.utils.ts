@@ -182,3 +182,25 @@ export function sameTurnOrder(a: IArenaTurnOrder | null, b: IArenaTurnOrder): bo
     })
   );
 }
+
+/**
+ * Remembers what arrives from the table while the Arena is being fetched: the answer replaces the whole view, so
+ * anything newer than it is applied again on top. Nothing is kept outside of a load.
+ */
+export function createReplayLog() {
+  let entries: (() => void)[] | null = null;
+  return {
+    start: () => {
+      entries = [];
+    },
+    record: (apply: () => void) => {
+      entries?.push(apply);
+    },
+    /** Stops recording and gives back what arrived, in order. */
+    stop: (): (() => void)[] => {
+      const recorded = entries ?? [];
+      entries = null;
+      return recorded;
+    },
+  };
+}

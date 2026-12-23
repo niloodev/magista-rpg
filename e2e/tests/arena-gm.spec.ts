@@ -4,6 +4,11 @@ import { expect, type APIRequestContext } from "@playwright/test";
 
 import { apiAs, payloadOf } from "../support/api";
 import { createArenaScene, openArena, readArena, setLiveScene } from "../support/arena";
+import {
+  controlConnection,
+  RECONNECT_TEST_TIMEOUT_MS,
+  RECONNECT_TIMEOUT_MS,
+} from "../support/connection";
 import { GM, PLAYER } from "../support/env";
 import { e2eState } from "../support/fixtures";
 import { dropImageFile, imageField } from "../support/images";
@@ -12,6 +17,7 @@ import { test } from "../support/test";
 
 const SCENE = "Cripta de teste";
 const FOLDER = "Arco de teste";
+const OFFLINE_FOLDER = "Pasta criada na queda";
 const BOARD_SCENE = "Tabuleiro de teste";
 const MAP_FILE = fileURLToPath(new URL("../fixtures/map.png", import.meta.url));
 
@@ -34,7 +40,9 @@ test.describe("arena: ferramentas do Mestre", () => {
     const library = await payloadOf<Library>(await gm.get("/arena/library"));
     for (const scene of library.scenes.filter((entry) => [SCENE, BOARD_SCENE].includes(entry.name)))
       await gm.delete(`/arena/scenes/${scene.id}`);
-    for (const folder of library.folders.filter((entry) => entry.name === FOLDER))
+    for (const folder of library.folders.filter((entry) =>
+      [FOLDER, OFFLINE_FOLDER].includes(entry.name),
+    ))
       await gm.delete(`/arena/folders/${folder.id}`);
     await gm.dispose();
   });
@@ -128,6 +136,21 @@ test.describe("arena: ferramentas do Mestre", () => {
         return library.scenes.find((scene) => scene.name === SCENE)?.folderId;
       })
       .toBeNull();
+  });
+
+  test("ao reconectar, a aba Mapas busca o que mudou na queda", async ({ page }) => {
+    test.setTimeout(RECONNECT_TEST_TIMEOUT_MS);
+    const connection = await controlConnection(page);
+    await loginAs(page, GM);
+    await openArena(page);
+    await page.getByRole("tab", { name: "Mapas" }).click();
+    await expect(page.getByRole("button", { name: "Nova pasta" })).toBeVisible();
+    await connection.drop();
+    await expect(page.getByText("Mesa conectada")).toBeHidden();
+    await payloadOf(await gm.post("/arena/folders", { data: { name: OFFLINE_FOLDER } }));
+    await expect(page.getByText(OFFLINE_FOLDER)).toHaveCount(0);
+    await connection.restore();
+    await expect(page.getByText(OFFLINE_FOLDER)).toBeVisible({ timeout: RECONNECT_TIMEOUT_MS });
   });
 
   test("o jogador vê só as próprias fichas na barra e não a aba Mapas", async ({ page }) => {

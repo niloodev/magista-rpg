@@ -188,9 +188,22 @@ async function joinCharacterRooms(socket: RealtimeSocket): Promise<void> {
     const allowed = isErrorResult(current) ? [] : current.payload;
     for (const id of first.payload.filter((characterId) => !allowed.includes(characterId)))
       await socket.leave(characterRoom(id));
-    if (!isErrorResult(current)) return;
+    if (isErrorResult(current)) continue;
+    if (delay > 0) await resendCharacters(socket, allowed);
+    return;
   }
   socket.conn.close();
+}
+
+/**
+ * Sends the current sheets to a socket that entered their rooms late, for what changed before it was there.
+ */
+async function resendCharacters(socket: RealtimeSocket, characterIds: string[]): Promise<void> {
+  for (const id of characterIds) {
+    const result = await characterController.getCharacter(socket.data.member, id);
+    if (!isErrorResult(result))
+      socket.emit("character:updated", { character: result.payload, origin: null });
+  }
 }
 
 /**

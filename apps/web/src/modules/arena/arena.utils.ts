@@ -608,3 +608,47 @@ export function pickAttacker(
   if (chosen === null) return isGm ? "" : (options[0]?.id ?? "");
   return options.some((option) => option.id === chosen) ? chosen : "";
 }
+
+/**
+ * Tokens with an answer still to come from the server, counted per request: a token moved again before the first
+ * answer stays held until the last one.
+ */
+export function createTokenHolds() {
+  const counts = new Map<string, number>();
+  return {
+    has: (id: string) => counts.has(id),
+    hold: (ids: string[]) => {
+      for (const id of ids) counts.set(id, (counts.get(id) ?? 0) + 1);
+    },
+    release: (ids: string[]) => {
+      for (const id of ids) {
+        const left = (counts.get(id) ?? 0) - 1;
+        if (left > 0) counts.set(id, left);
+        else counts.delete(id);
+      }
+    },
+  };
+}
+
+/**
+ * Tokens sent by the server with the spot and the size this tab is still changing: the echo of an older move must
+ * not pull the token back while a newer one is on its way.
+ */
+export function keepLocalEdits(
+  incoming: IArenaToken[],
+  current: IArenaToken[],
+  edits: { moving: (id: string) => boolean; sizing: (id: string) => boolean },
+): IArenaToken[] {
+  return incoming.map((token) => {
+    const moving = edits.moving(token.id);
+    const sizing = edits.sizing(token.id);
+    if (!moving && !sizing) return token;
+    const local = current.find((entry) => entry.id === token.id);
+    if (!local) return token;
+    return {
+      ...token,
+      ...(moving ? { x: local.x, y: local.y } : {}),
+      ...(sizing ? { size: local.size } : {}),
+    };
+  });
+}

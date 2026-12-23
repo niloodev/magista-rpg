@@ -10,6 +10,7 @@ import {
   ARENA_TOKEN_SIZE_MIN,
   type IArenaPoint,
   type IArenaSceneEvent,
+  type IArenaToken,
   type IArenaTokenPatch,
   type IMoveArenaTokenInput,
   WORLD_MAP_BOARD,
@@ -62,6 +63,8 @@ import {
   tokenDisplayName,
   lacksOwnTokenName,
   ownTokenName,
+  createTokenHolds,
+  keepLocalEdits,
 } from "@/modules/arena/arena.utils";
 import {
   deleteArenaTokens,
@@ -88,7 +91,8 @@ import { useIsDesktopViewport, useStableCallback, useViewportWidth } from "@/sha
 /**
  * Drives the Arena: loads what this account may see, follows the live events (tokens created, changed, removed,
  * dragged by others, scene switched) and turns board gestures and keys into moves. Moves show at once and are
- * confirmed by the server; a refused move reloads the scene and shows why.
+ * confirmed by the server; a refused move reloads the scene and shows why. While a move or a resize is on its way,
+ * what the server sends does not touch that spot or size, so quick key presses never lose a step.
  */
 export function useArenaPage() {
   const socket = useTableSocket();
@@ -129,12 +133,29 @@ export function useArenaPage() {
   const [confirmRemove, setConfirmRemove] = useState(false);
   const sizeTimer = useRef(0);
   const pendingSize = useRef<IArenaTokenPatch[] | null>(null);
+  const [movesInFlight] = useState(createTokenHolds);
+  const [sizesInFlight] = useState(createTokenHolds);
   const { setHint } = useSkeletonHintActions();
   const reportPreviewGone = useRef(() => {});
 
   useEffect(() => {
     reportPreviewGone.current = () => setActionError(ARENA_PREVIEW_TEXTS.gone);
   }, []);
+
+  const isMoving = useCallback(
+    (id: string) => pendingNudge.current.has(id) || movesInFlight.has(id),
+    [movesInFlight],
+  );
+
+  const withLocalEdits = useCallback(
+    (incoming: IArenaToken[], current: IArenaToken[]) =>
+      keepLocalEdits(incoming, current, {
+        moving: isMoving,
+        sizing: (id) =>
+          sizesInFlight.has(id) || (pendingSize.current?.some((patch) => patch.id === id) ?? false),
+      }),
+    [isMoving, sizesInFlight],
+  );
 
   const load = useCallback(async () => {
     const seq = ++loadSeq.current;
@@ -149,8 +170,14 @@ export function useArenaPage() {
         return;
       }
       store.getState().failArenaLoad(result.error);
-    } else store.getState().finishArenaLoad(result.payload);
-  }, [store]);
+      return;
+    }
+    const before = store.getState().arena.view?.tokens ?? [];
+    store.getState().finishArenaLoad(result.payload);
+    const loaded = store.getState().arena.view?.tokens ?? [];
+    const kept = withLocalEdits(loaded, before).filter((token, index) => token !== loaded[index]);
+    if (kept.length > 0) store.getState().applyArenaTokens(kept);
+  }, [store, withLocalEdits]);
 
   const { assetScreen } = useArenaAssets(desktop, controlsRef);
   const reload = useStableCallback(() => void load());
@@ -210,22 +237,27 @@ export function useArenaPage() {
     if (!socket) return;
     const { applyArenaToken, removeArenaToken, applyArenaTokens, removeArenaTokens } =
       store.getState();
+    const current = () => store.getState().arena.view?.tokens ?? [];
+    const onTokens = (tokens: IArenaToken[]) => applyArenaTokens(withLocalEdits(tokens, current()));
+    const onToken = (token: IArenaToken) => {
+      for (const kept of withLocalEdits([token], current())) applyArenaToken(kept);
+    };
     const onScene = (event: IArenaSceneEvent) => {
       if (!event.libraryOnly) void load();
     };
     socket.on("arena:scene", onScene);
-    socket.on("arena:token", applyArenaToken);
+    socket.on("arena:token", onToken);
     socket.on("arena:token-removed", removeArenaToken);
-    socket.on("arena:tokens", applyArenaTokens);
+    socket.on("arena:tokens", onTokens);
     socket.on("arena:tokens-removed", removeArenaTokens);
     return () => {
       socket.off("arena:scene", onScene);
-      socket.off("arena:token", applyArenaToken);
+      socket.off("arena:token", onToken);
       socket.off("arena:token-removed", removeArenaToken);
-      socket.off("arena:tokens", applyArenaTokens);
+      socket.off("arena:tokens", onTokens);
       socket.off("arena:tokens-removed", removeArenaTokens);
     };
-  }, [socket, store, load]);
+  }, [socket, store, load, withLocalEdits]);
 
   const renderTokens = useMemo(
     () => (view ? toRenderTokens(view, isGm, toMediaUrl) : []),
@@ -280,19 +312,29 @@ export function useArenaPage() {
       const rounded = all.filter((move) => move.tokenId !== WORLD_PARTY_ID);
       if (rounded.length === 0) return;
       store.getState().placeArenaTokens(rounded);
+      const movedIds = rounded.map((move) => move.tokenId);
+      movesInFlight.hold(movedIds);
       const result = await moveArenaTokens(socket, { moves: rounded });
+      movesInFlight.release(movedIds);
       if (!result.ok) {
         setActionError(result.error);
         void load();
         return;
       }
+      store
+        .getState()
+        .placeArenaTokens(
+          result.tokens
+            .filter((token) => !isMoving(token.id))
+            .map(({ id, x, y }) => ({ tokenId: id, x, y })),
+        );
       setActionError(null);
       if (result.refused.length > 0) void load();
       const [first] = result.tokens;
       if (first)
         setAnnouncement(ARENA_MOVED_LABEL(tokenDisplayName(first, isGm), result.tokens.length));
     },
-    [socket, store, load, isGm, moveParty],
+    [socket, store, load, isGm, moveParty, isMoving, movesInFlight],
   );
 
   const onSelect = useCallback(
@@ -324,13 +366,16 @@ export function useArenaPage() {
       for (const patch of patches) byId.set(patch.id, { ...byId.get(patch.id), ...patch });
       const merged = [...byId.values()];
       store.getState().patchArenaTokens(merged);
+      const sizedIds = merged.flatMap((patch) => (patch.size === undefined ? [] : [patch.id]));
+      sizesInFlight.hold(sizedIds);
       const result = await updateArenaTokens(merged);
+      sizesInFlight.release(sizedIds);
       if (isErrorResult(result)) {
         setActionError(result.error);
         void load();
       }
     },
-    [store, load, flushSize],
+    [store, load, flushSize, sizesInFlight],
   );
 
   const onResize = useCallback(
@@ -384,13 +429,16 @@ export function useArenaPage() {
     const movable = renderTokens.filter((token) => selected.has(token.id) && token.controllable);
     if (movable.length === 0) return false;
     const step = large ? ARENA_NUDGE_STEP_LARGE : ARENA_NUDGE_STEP;
-    const moves = movable.map((token) => ({
-      tokenId: token.id,
-      ...clampToMap(
-        { x: token.x + delta.x * step, y: token.y + delta.y * step },
-        boundsRef.current,
-      ),
-    }));
+    const moves = movable.map((token) => {
+      const from = pendingNudge.current.get(token.id) ?? token;
+      return {
+        tokenId: token.id,
+        ...clampToMap(
+          { x: from.x + delta.x * step, y: from.y + delta.y * step },
+          boundsRef.current,
+        ),
+      };
+    });
     const party = moves.find((move) => move.tokenId === WORLD_PARTY_ID);
     if (party) store.getState().applyWorldParty({ x: party.x, y: party.y });
     store.getState().placeArenaTokens(moves.filter((move) => move.tokenId !== WORLD_PARTY_ID));

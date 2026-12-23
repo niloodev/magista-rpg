@@ -3,13 +3,14 @@
 import { memo, useId } from "react";
 
 import {
+  ARENA_BOARD_FAILED_TEXTS,
   ARENA_MAP_LOADING_LABEL,
   ARENA_PLACEMENT_TEXTS,
   ARENA_STAGE_HINT,
   ARENA_UNSUPPORTED_TEXTS,
 } from "@/modules/arena/arena.constants";
 import { useArenaFileDrop } from "@/modules/arena/hooks";
-import { Icon } from "@/shared/components/atoms";
+import { Button, Icon } from "@/shared/components/atoms";
 import { SkeletonRegion } from "@/shared/components/molecules";
 
 import { ArenaMapPlaceholder, ArenaNotice } from "../../molecules";
@@ -24,7 +25,7 @@ export const ArenaStage = memo(function ArenaStage({
   className,
   ...hookProps
 }: ArenaStageProps) {
-  const { hostRef, status } = useArenaStage(hookProps);
+  const { hostRef, status, onReloadPage } = useArenaStage(hookProps);
   const { dragging, dropHandlers } = useArenaFileDrop({ onDropFiles, onDropCharacterId });
   const hintId = useId();
   return (
@@ -72,6 +73,19 @@ export const ArenaStage = memo(function ArenaStage({
           title={ARENA_UNSUPPORTED_TEXTS.title}
           body={ARENA_UNSUPPORTED_TEXTS.body}
           className="absolute inset-0 bg-void-900 pt-14"
+        />
+      )}
+      {status === "failed" && (
+        <ArenaNotice
+          icon="circle-x"
+          title={ARENA_BOARD_FAILED_TEXTS.title}
+          body={ARENA_BOARD_FAILED_TEXTS.body}
+          className="absolute inset-0 bg-void-900 pt-14"
+          action={
+            <Button variant="secondary" size="sm" onClick={onReloadPage}>
+              {ARENA_BOARD_FAILED_TEXTS.action}
+            </Button>
+          }
         />
       )}
     </div>

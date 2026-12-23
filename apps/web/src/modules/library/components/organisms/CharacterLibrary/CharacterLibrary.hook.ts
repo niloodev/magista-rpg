@@ -63,14 +63,10 @@ export function useCharacterLibrary({
   const [dialog, setDialog] = useState<LibraryDialog | null>(null);
   const [notice, setNotice] = useState("");
   const searchRef = useRef<HTMLInputElement | null>(null);
-  const latestRequest = useRef(0);
   const isGm = role === "GM";
 
   const reload = useCallback(async () => {
-    if (!role) return;
-    latestRequest.current += 1;
-    const request = latestRequest.current;
-    await loadLibrary(store, () => request !== latestRequest.current);
+    if (role) await loadLibrary(store);
   }, [role, store]);
 
   useEffect(() => {

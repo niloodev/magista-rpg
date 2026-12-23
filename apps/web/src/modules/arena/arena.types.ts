@@ -22,7 +22,7 @@ export interface IArenaSelectionSummary {
   sheetTarget: string | null;
 }
 
-export type ArenaStageStatus = "loading" | "ready" | "unsupported";
+export type ArenaStageStatus = "loading" | "ready" | "unsupported" | "failed";
 
 export interface IArenaStageControls {
   zoomIn: () => void;
