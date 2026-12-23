@@ -5,6 +5,11 @@ export interface IApiRequestOptions {
   body?: unknown;
   /** Multipart body (file uploads); sent as is, without a JSON content type. */
   formData?: FormData;
+  /**
+   * Lets the request finish after the page is closed. Only honored while the JSON bodies in flight fit the browser
+   * limit; a larger one is sent as a normal request.
+   */
+  keepalive?: boolean;
 }
 
 export interface IApiUploadOptions {

@@ -9,6 +9,7 @@ import { proposeMarkedShare } from "@/modules/marked/services";
 import { useApp } from "@/modules/shell/store";
 import { useTableSocket } from "@/modules/table/providers";
 
+import { UNSAVED_SHEET_ERROR } from "./MarkedSoulPanel.constants";
 import type { MarkedSoulPanelProps } from "./MarkedSoulPanel.types";
 
 /**
@@ -40,7 +41,11 @@ export function useMarkedSoulPanel({ characterId, traits, onBeforeShare }: Marke
 
   const submit = async (traitId: string) => {
     setSending(true);
-    await onBeforeShare();
+    if (!(await onBeforeShare())) {
+      setSending(false);
+      setShareError(UNSAVED_SHEET_ERROR);
+      return;
+    }
     const result = await proposeMarkedShare(socket, { characterId, traitId });
     setSending(false);
     if (!result.ok) {

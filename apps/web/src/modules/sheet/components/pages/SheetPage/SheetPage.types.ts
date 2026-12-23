@@ -7,7 +7,7 @@ export interface SheetPageProps {
   variant?: SheetVariant;
 }
 
-export type SaveAttemptOutcome = "done" | "conflict";
+export type SaveAttemptOutcome = "saved" | "failed" | "conflict";
 
 export interface SheetSaveSnapshot {
   character: ICharacter | null;

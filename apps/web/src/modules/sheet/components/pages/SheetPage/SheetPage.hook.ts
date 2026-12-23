@@ -19,13 +19,13 @@ import {
   SHEET_TABS,
 } from "@/modules/sheet/sheet.constants";
 import type { SheetMutator, SheetTab } from "@/modules/sheet/sheet.types";
-import { EMPTY_SHEET_ENTRY } from "@/modules/sheet/store";
+import { EMPTY_SHEET_ENTRY, hasUnsavedWork } from "@/modules/sheet/store";
 import { useSkeletonHintActions } from "@/modules/shell/providers";
 import { useApp, useAppStoreApi } from "@/modules/shell/store";
 import { useTableSocket } from "@/modules/table/providers";
 import { pingEntry, requestRoll } from "@/modules/table/services";
 
-import { NO_SHEET_ROLLS, SHEET_TABS_ID } from "./SheetPage.constants";
+import { NO_SHEET_ROLLS, SHEET_TABS_ID, UNSAVED_ACTION_ERROR } from "./SheetPage.constants";
 import type { SheetPageProps } from "./SheetPage.types";
 import { saveExclusively, saveWithReconcile } from "./SheetPage.utils";
 
@@ -74,7 +74,7 @@ export function useSheetPage({ characterId, variant = "page" }: SheetPageProps) 
   useEffect(() => load(), [load]);
 
   const flush = useCallback(
-    (): Promise<void> =>
+    (): Promise<boolean> =>
       saveExclusively(characterId, () =>
         saveWithReconcile({
           read: () => store.getState().sheets[characterId] ?? EMPTY_SHEET_ENTRY,
@@ -98,6 +98,25 @@ export function useSheetPage({ characterId, variant = "page" }: SheetPageProps) 
 
   useEffect(() => () => void flush(), [flush]);
 
+  const unsaved = hasUnsavedWork(sheetState);
+
+  useEffect(() => {
+    if (!unsaved) return;
+    const onHide = () => {
+      if (document.visibilityState === "hidden") void flush();
+    };
+    const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      void flush();
+    };
+    document.addEventListener("visibilitychange", onHide);
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => {
+      document.removeEventListener("visibilitychange", onHide);
+      window.removeEventListener("beforeunload", onBeforeUnload);
+    };
+  }, [unsaved, flush]);
+
   useEffect(() => {
     if (!socket) return;
     const onUpdated = ({ character, origin }: ICharacterUpdatedEvent) => {
@@ -108,6 +127,7 @@ export function useSheetPage({ characterId, variant = "page" }: SheetPageProps) 
       if (connectedBefore)
         void fetchCharacter(characterId).then((result) => {
           if (!isErrorResult(result)) store.getState().applyRemoteCharacter(result.payload);
+          return flush();
         });
       connectedBefore = true;
     };
@@ -117,7 +137,7 @@ export function useSheetPage({ characterId, variant = "page" }: SheetPageProps) 
       socket.off("character:updated", onUpdated);
       socket.off("connect", onReconnect);
     };
-  }, [socket, store, characterId]);
+  }, [socket, store, characterId, flush]);
 
   const character = sheetState.character?.id === characterId ? sheetState.character : null;
   const hasArt = character ? Boolean(character.artUrl) : null;
@@ -137,7 +157,10 @@ export function useSheetPage({ characterId, variant = "page" }: SheetPageProps) 
 
   const onRoll = useCallback(
     async (roll: IRollKind) => {
-      await flush();
+      if (!(await flush())) {
+        setRollError(UNSAVED_ACTION_ERROR);
+        return;
+      }
       const result = await requestRoll({ socket, request: { characterId, roll } });
       if (result.ok) {
         setRollError(null);
@@ -151,7 +174,10 @@ export function useSheetPage({ characterId, variant = "page" }: SheetPageProps) 
 
   const onPing = useCallback(
     async (entry: IPingEntry) => {
-      await flush();
+      if (!(await flush())) {
+        setRollError(UNSAVED_ACTION_ERROR);
+        return;
+      }
       const result = await pingEntry({ socket, request: { characterId, entry } });
       if (!result.ok) {
         setRollError(result.error);
@@ -173,7 +199,11 @@ export function useSheetPage({ characterId, variant = "page" }: SheetPageProps) 
     async (addToCurrent: boolean) => {
       setLevelUpLoading(true);
       setLevelUpError(null);
-      await flush();
+      if (!(await flush())) {
+        setLevelUpLoading(false);
+        setLevelUpError(UNSAVED_ACTION_ERROR);
+        return;
+      }
       const result = await levelUp(characterId, addToCurrent);
       setLevelUpLoading(false);
       if (isErrorResult(result)) {

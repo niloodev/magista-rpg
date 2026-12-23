@@ -101,6 +101,22 @@ describe("sheet slice", () => {
     expect(entry(store)?.saveStatus).toBe("pending");
   });
 
+  it("keeps the newer remote version when the answer of an older save arrives late", () => {
+    const store = loaded();
+    store.getState().editSheet("c1", (sheet) => void (sheet.identity.alignmentNote = "a"));
+    store.getState().markSheetSaving("c1");
+    const remoteSheet = createEmptySheet();
+    remoteSheet.resources.health = { current: 7, max: 20 };
+    store.getState().applyRemoteCharacter({ ...character, sheet: remoteSheet, updatedAt: "v3" });
+    store.getState().markSheetSaved("c1", 1, "v2");
+    expect(entry(store)).toMatchObject({
+      saveStatus: "saved",
+      savedRevision: 1,
+      character: { updatedAt: "v3" },
+      baseResources: { health: { current: 7, max: 20 } },
+    });
+  });
+
   it("ignores save results that belong to another character", () => {
     const store = loaded();
     store.getState().editSheet("c1", (sheet) => void (sheet.identity.alignmentNote = "a"));

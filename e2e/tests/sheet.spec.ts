@@ -34,6 +34,48 @@ test.describe("ficha", () => {
     ).toHaveValue("16");
   });
 
+  test("fechar a página logo depois de editar não perde a alteração", async ({ page, context }) => {
+    const { playerCharacterId } = e2eState();
+    await loginAs(page, PLAYER);
+    await openSheet(page, playerCharacterId);
+    const constitution = (target: typeof page) =>
+      target.getByRole("textbox", { name: "Valor de Constituição" });
+    await constitution(page).fill("17");
+    await page.close({ runBeforeUnload: true });
+    const reopened = await context.newPage();
+    await expect(async () => {
+      await openSheet(reopened, playerCharacterId);
+      await expect(constitution(reopened)).toHaveValue("17", { timeout: 2000 });
+    }).toPass({ timeout: 30_000 });
+  });
+
+  test("o que foi editado durante uma queda é salvo sozinho quando a conexão volta", async ({
+    page,
+    context,
+  }) => {
+    const { playerCharacterId } = e2eState();
+    await loginAs(page, PLAYER);
+    let socketOpen: { close: () => Promise<void> } | null = null;
+    let blocked = false;
+    await page.routeWebSocket(/socket\.io/, (ws) => {
+      if (blocked) return void ws.close();
+      ws.connectToServer();
+      socketOpen = ws;
+    });
+    await openSheet(page, playerCharacterId);
+    blocked = true;
+    await context.route(/\/characters\/[^/]+(\/sheet)?$/, (route) => route.abort());
+    await socketOpen!.close();
+    await page.getByRole("textbox", { name: "Valor de Destreza" }).fill("15");
+    await expect(page.getByRole("button", { name: "Tentar de novo" })).toBeVisible();
+    await context.unroute(/\/characters\/[^/]+(\/sheet)?$/);
+    blocked = false;
+    await expect(page.getByText("Mesa conectada")).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText("Salvo", { exact: true })).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole("textbox", { name: "Valor de Destreza" })).toHaveValue("15");
+  });
+
   test("com a mesa conectada, a ficha mostra o ping até o servidor", async ({ page }) => {
     await loginAs(page, PLAYER);
     await openSheet(page, e2eState().playerCharacterId);

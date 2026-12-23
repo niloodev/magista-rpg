@@ -2,16 +2,28 @@ import { CLIENT_ID_HEADER, type ControllerResult } from "@magista/shared";
 
 import { versionedUrl } from "@/core/services/version";
 
-import { API_URL, CLIENT_ID, NETWORK_ERROR, UPLOAD_ABORTED_ERROR } from "./http.constants";
+import {
+  API_URL,
+  CLIENT_ID,
+  KEEPALIVE_MAX_BYTES,
+  NETWORK_ERROR,
+  UPLOAD_ABORTED_ERROR,
+} from "./http.constants";
 import type { IApiRequestOptions, IApiUploadOptions } from "./http.types";
+
+let keepaliveBytesInFlight = 0;
 
 /**
  * Calls the Magista API with the session cookie and returns its response envelope.
  */
 export async function apiRequest<T>(
   path: string,
-  { method = "GET", body, formData }: IApiRequestOptions = {},
+  { method = "GET", body, formData, keepalive = false }: IApiRequestOptions = {},
 ): Promise<ControllerResult<T>> {
+  const json = body === undefined ? undefined : JSON.stringify(body);
+  const bytes = keepalive && json !== undefined ? new TextEncoder().encode(json).length : 0;
+  const kept = keepalive && keepaliveBytesInFlight + bytes <= KEEPALIVE_MAX_BYTES;
+  if (kept) keepaliveBytesInFlight += bytes;
   try {
     const headers: Record<string, string> = { [CLIENT_ID_HEADER]: CLIENT_ID };
     if (body !== undefined) headers["Content-Type"] = "application/json";
@@ -19,11 +31,14 @@ export async function apiRequest<T>(
       method,
       credentials: "include",
       headers,
-      body: formData ?? (body === undefined ? undefined : JSON.stringify(body)),
+      body: formData ?? json,
+      ...(kept ? { keepalive: true } : {}),
     });
     return (await response.json()) as ControllerResult<T>;
   } catch {
     return { error: NETWORK_ERROR };
+  } finally {
+    if (kept) keepaliveBytesInFlight -= bytes;
   }
 }
 

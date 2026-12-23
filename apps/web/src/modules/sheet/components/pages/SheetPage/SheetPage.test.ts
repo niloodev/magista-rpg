@@ -54,6 +54,25 @@ describe("saveWithReconcile", () => {
     expect(deps.markSaved).toHaveBeenCalledWith("c1", 1, "v2");
   });
 
+  it("tells whether the pending draft reached the server", async () => {
+    await expect(saveWithReconcile(buildDeps().deps)).resolves.toBe(true);
+    const { deps: broken } = buildDeps({ save: vi.fn().mockResolvedValue({ error: "erro" }) });
+    await expect(saveWithReconcile(broken)).resolves.toBe(false);
+  });
+
+  it("loads the sheet again when a newer version arrived before the answer of the save", async () => {
+    const latest = { ...base, name: "Remoto", updatedAt: "v3" };
+    const { deps, snapshot } = buildDeps({
+      fetchLatest: vi.fn().mockResolvedValue({ message: "ok", payload: latest }),
+    });
+    deps.save = vi.fn(async () => {
+      snapshot.character = { ...base, updatedAt: "v3" };
+      return { message: "ok", payload: { ...base, updatedAt: "v2" } };
+    });
+    await expect(saveWithReconcile(deps)).resolves.toBe(true);
+    expect(deps.applyRemote).toHaveBeenCalledExactlyOnceWith(latest);
+  });
+
   it("reconciles a newer server version and retries once against it", async () => {
     const save = vi
       .fn()

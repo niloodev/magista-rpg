@@ -8,7 +8,8 @@ export interface FeatureSlotProps {
   characterId: string;
   traits: ISheetTrait[];
   /** Saves pending sheet edits before the feature talks to the server. */
-  onBeforeShare: () => Promise<void>;
+  /** Saves the sheet first; false when it could not be saved, so nothing is shared. */
+  onBeforeShare: () => Promise<boolean>;
 }
 
 export type FeatureSlotName = "backdrop" | "traitsAddon" | "traitsSection";

@@ -67,19 +67,21 @@ export const createSheetSlice: StateCreator<AppStore, [], [], SheetSlice> = (set
     ),
   markSheetSaved: (characterId, revision, updatedAt) =>
     set((state) =>
-      updateEntry(state, characterId, (entry) =>
-        entry.character
-          ? {
-              ...entry,
-              character: { ...entry.character, updatedAt },
-              savedRevision: revision,
-              saveStatus: revision === entry.revision ? "saved" : "pending",
-              saveError: null,
-              baseResources: entry.savingResources ?? entry.baseResources,
-              savingResources: null,
-            }
-          : null,
-      ),
+      updateEntry(state, characterId, (entry) => {
+        if (!entry.character) return null;
+        const overtaken = entry.character.updatedAt > updatedAt;
+        return {
+          ...entry,
+          character: overtaken ? entry.character : { ...entry.character, updatedAt },
+          savedRevision: revision,
+          saveStatus: revision === entry.revision ? "saved" : "pending",
+          saveError: null,
+          baseResources: overtaken
+            ? entry.baseResources
+            : (entry.savingResources ?? entry.baseResources),
+          savingResources: null,
+        };
+      }),
     ),
   markSheetSaveFailed: (characterId, error) =>
     set((state) =>
