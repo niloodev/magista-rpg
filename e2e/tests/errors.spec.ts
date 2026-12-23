@@ -26,7 +26,7 @@ test.describe("telas de erro", () => {
     await openArena(page);
     await breakSheet(page, playerCharacterId);
     const sidebar = page.getByRole("complementary", { name: "Barra lateral da Arena" });
-    await sidebar.getByRole("listitem").getByRole("button").first().click();
+    await sidebar.getByRole("button", { name: new RegExp(`^${PLAYER.login}$`, "i") }).click();
     const window = page.getByRole("dialog", { name: /^Ficha/ });
     await expect(window.getByRole("alert")).toContainText("Esta parte não abriu");
     await expect(sidebar).toBeVisible();
