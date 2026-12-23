@@ -24,7 +24,7 @@ export function QuickResource(props: QuickResourceProps) {
         type="button"
         onClick={openChange}
         aria-label={`${label} ${resourceText(resource)}. ${RESOURCE_CHANGE_TEXTS.title(label)}`}
-        className="flex min-h-9 cursor-pointer items-center justify-between gap-2 @min-[45rem]:hidden"
+        className="flex min-h-11 cursor-pointer items-center justify-between gap-2 border border-gold-400/40 bg-black/40 px-2 transition-colors hover:border-gold-400 @min-[45rem]:hidden"
       >
         <span
           className={`flex min-w-0 items-center gap-1.5 font-sans text-xs font-bold uppercase ${styles.label}`}
@@ -32,8 +32,9 @@ export function QuickResource(props: QuickResourceProps) {
           <Icon name={styles.icon} size={14} />
           <span className="truncate">{label}</span>
         </span>
-        <span className="font-serif text-lg whitespace-nowrap text-foreground tabular-nums">
+        <span className="flex items-center gap-1.5 font-serif text-lg whitespace-nowrap text-foreground tabular-nums">
           {resourceText(resource)}
+          <Icon name="swords" size={14} aria-hidden="true" className="text-gold-300" />
         </span>
       </button>
       <div className="hidden items-center justify-between gap-2 @min-[45rem]:flex">

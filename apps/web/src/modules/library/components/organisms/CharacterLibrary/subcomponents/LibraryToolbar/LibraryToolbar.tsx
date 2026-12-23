@@ -1,4 +1,8 @@
-import { SEARCH_PLACEHOLDER } from "@/modules/library/library.constants";
+import {
+  SEARCH_KEY_CLASSES,
+  SEARCH_PLACEHOLDER,
+  SEARCH_SHORTCUT,
+} from "@/modules/library/library.constants";
 import { Button, Icon, Input } from "@/shared/components/atoms";
 
 import type { LibraryToolbarProps } from "./LibraryToolbar.types";
@@ -33,6 +37,11 @@ export function LibraryToolbar({
           onChange={(event) => onQueryChange(event.target.value)}
           className="pl-10"
         />
+        {!query && (
+          <kbd aria-hidden="true" className={SEARCH_KEY_CLASSES}>
+            {SEARCH_SHORTCUT}
+          </kbd>
+        )}
       </div>
       <p aria-live="polite" className="sr-only">
         {resultLabel}

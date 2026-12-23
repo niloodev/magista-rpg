@@ -1,7 +1,12 @@
 "use client";
 
 import { LibraryRowsSkeleton } from "@/modules/library/components/molecules";
-import { LIBRARY_SIDEBAR_FRAME, SEARCH_PLACEHOLDER } from "@/modules/library/library.constants";
+import {
+  LIBRARY_SIDEBAR_FRAME,
+  SEARCH_KEY_CLASSES,
+  SEARCH_PLACEHOLDER,
+  SEARCH_SHORTCUT,
+} from "@/modules/library/library.constants";
 import { Icon, Input, Skeleton, Text } from "@/shared/components/atoms";
 import { ButtonSkeleton, Panel } from "@/shared/components/molecules";
 
@@ -60,6 +65,9 @@ export function CharacterLibrarySkeleton(props: CharacterLibrarySkeletonProps) {
               placeholder={SEARCH_PLACEHOLDER}
               className="pl-10"
             />
+            <kbd aria-hidden="true" className={SEARCH_KEY_CLASSES}>
+              {SEARCH_SHORTCUT}
+            </kbd>
           </div>
           {gm && (
             <div className="flex flex-wrap gap-2">

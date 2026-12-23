@@ -7,6 +7,7 @@
     background: var(--magista-void-900);
     color: var(--magista-foreground);
     font-family: var(--font-sans);
+    font-feature-settings: "lnum";
     -webkit-font-smoothing: antialiased;
   }
 

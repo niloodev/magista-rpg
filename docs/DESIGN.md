@@ -11,6 +11,7 @@ Estilo "Dark Fantasy Glassmorphism". Fontes da verdade:
 - Paleta: Ruby 900 `#5c0b25`, 600 `#c41652`, base `#e42a63`, 400 `#f07a9b` · Teal 900 `#134e4a`, 700 `#0f766e`, 600 `#0d9488`, base `#14b8a6`, 400 `#2dd4bf`, 300 `#5eead4`, 200 `#99f6e4` · Void 1000 `#000`, base `#060203`, 800 `#12040a`, 700 `#1a0610`.
 - Semânticos: primary `#da2054`, destructive `#d4183d`, muted-foreground `#b08898`, border `rgba(222,34,90,0.22)`.
 - Fontes: Cinzel (`font-serif`) para títulos, labels, valores e botões; Raleway (`font-sans`) para corpo e UI. Carregadas por `next/font` em `app/layout.tsx` como fontes variáveis (um arquivo, todos os pesos).
+- Algarismos alinhados (`lnum` no `body`): os da Raleway são de estilo antigo e desalinham em "12/20".
 - Raio quase sempre 0; cantos são cortes diagonais via `clip-path`.
 
 ## Receitas
@@ -40,7 +41,7 @@ Validado com axe-core (WCAG 2.1 AA + best practices): 0 violações no login e e
 - **Abas só com ícone** (`Tabs iconOnly`, usadas nos painéis da Arena): cada aba mostra só o ícone (ou o retrato redondo, `TabItem.portrait`, nas fichas encaixadas) em alvos de 44px; a barra é uma grade de colunas iguais (`auto-fit`, mínimo 44px): poucas abas preenchem a largura, e quando não cabem numa linha (muitas fichas encaixadas) quebram para outra mantendo a mesma largura, nunca rolam de lado; o rótulo fica em `sr-only` (é o nome acessível) e aparece num `Tooltip` no hover do mouse e no foco pelo teclado (Esc esconde). O `Tooltip` (`shared/components/molecules`) é `aria-hidden`, vai por portal ao `body` como `popover` manual, na camada superior do navegador (aparece também sobre um `Modal` aberto, e nada corta: nem o `overflow` da tablist nem o `backdrop-filter` do painel), fica abaixo do alvo (ou acima, sem espaço) dentro da tela, glass escuro com borda rubi e texto de 12px, e só faz fade.
 - **Botão só com ícone** (`IconButton`): o nome acessível é obrigatório e aparece num `Tooltip` no hover do mouse e no foco pelo teclado (some ao clicar ou com Esc). Não use `title` do navegador nesses botões.
 - **Avisos na tela** (`Notice`): resposta a uma ação, acima da lista a que se refere; tom `error` (rubi, `role="alert"`) ou `success` (teal; use o `NoticeRegion`, que mantém o `role="status"` sempre montado para o leitor de tela perceber a mudança), com "Fechar aviso" de 32px e, quando dá para repetir, `action` ("Tentar de novo"). O ícone muda junto com a cor.
-- **Sigla que se explica** (`HintTrigger`): CA, BP, Desl. e CD abrem o significado no hover, no foco e no toque (o `title` não existe no toque).
+- **Sigla que se explica** (`HintTrigger`): CA, BP, Desl. e CD abrem o significado no hover, no foco e no toque (o `title` não existe no toque). O texto começa pela sigla e o valor visíveis ("CA 15: Classe de Armadura"), que são o nome acessível.
 - **Lista vazia** (`EmptyHint`): o que falta e, em uma frase, para que serve.
 - **Confirmações**: a lixeira é só do que exclui; o `ConfirmDialog` recebe `icon` e `tone` (`primary` quando nada se perde, como revelar o mapa).
 - **Dica e erro do campo**: o `FormField` liga os dois ao campo por `aria-describedby` (filho direto com o mesmo `id`); campo fora dele faz a ligação à mão.

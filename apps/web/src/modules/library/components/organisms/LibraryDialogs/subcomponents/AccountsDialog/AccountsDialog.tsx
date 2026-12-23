@@ -8,10 +8,11 @@ import {
   FormField,
   IconButton,
   Modal,
+  Notice,
   PasswordField,
 } from "@/shared/components/molecules";
 
-import { RESET_TEXTS } from "./AccountsDialog.constants";
+import { CREDENTIAL_TEXTS, RESET_TEXTS } from "./AccountsDialog.constants";
 import { useAccountsDialog } from "./AccountsDialog.hook";
 import type { AccountsDialogProps } from "./AccountsDialog.types";
 
@@ -34,6 +35,7 @@ export function AccountsDialog({ rows, onCreate, onReset, onClose }: AccountsDia
     hasDraft,
     copyId,
     copied,
+    copyFailed,
     onLoginChange,
     onEmailChange,
     onPasswordChange,
@@ -77,6 +79,7 @@ export function AccountsDialog({ rows, onCreate, onReset, onClose }: AccountsDia
                 {shown.password}
               </dd>
             </dl>
+            {copyFailed && <Notice>{CREDENTIAL_TEXTS.copyFailed}</Notice>}
             <div className="flex flex-wrap gap-2">
               <Button
                 id={copyId}

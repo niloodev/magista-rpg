@@ -19,17 +19,17 @@ export function SheetSummaryBar({ character, derived, onEdit }: SheetSummaryBarP
       <SummaryStat
         label="CA"
         value={derived.armorClass}
-        title={`Classe de Armadura: ${derived.armorClass}`}
+        title={`CA ${derived.armorClass}: Classe de Armadura`}
       />
       <SummaryStat
         label="BP"
         value={formatSigned(derived.proficiency)}
-        title={`Bônus de Proficiência: ${formatSigned(derived.proficiency)}`}
+        title={`BP ${formatSigned(derived.proficiency)}: Bônus de Proficiência`}
       />
       <SummaryStat
         label="Desl."
         value={`${derived.movementMeters}m`}
-        title={`Deslocamento: ${derived.movementMeters} metros`}
+        title={`Desl. ${derived.movementMeters}m: Deslocamento em metros`}
       />
     </>
   );

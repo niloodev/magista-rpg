@@ -8,11 +8,12 @@ import {
   WORLD_MAP_BOARD,
   WORLD_PARTY_ID,
 } from "@magista/shared";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 
 import { toMediaUrl } from "@/core/services/http";
 import {
+  ARENA_CONFIRMATION_MS,
   ARENA_EMPTY_BOUNDS,
   ARENA_EMPTY_TEXTS,
   ARENA_STAGE_LABEL,
@@ -68,9 +69,19 @@ export function useArenaPage() {
   const [helpOpen, setHelpOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [announcement, setAnnouncement] = useState("");
+  const [confirmation, setConfirmation] = useState<{ text: string } | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [mapFailed, setMapFailed] = useState(false);
   const [confirmRemove, setConfirmRemove] = useState(false);
+  const onConfirm = useCallback((text: string) => {
+    setAnnouncement(text);
+    setConfirmation({ text });
+  }, []);
+  useEffect(() => {
+    if (!confirmation) return;
+    const timer = window.setTimeout(() => setConfirmation(null), ARENA_CONFIRMATION_MS);
+    return () => window.clearTimeout(timer);
+  }, [confirmation]);
   const { sidebar, openSheet, panels } = useArenaLayout(isGm);
   const { windowPanels } = panels;
   const { load, edits } = useArenaSession({ desktop, onError: setActionError });
@@ -139,7 +150,7 @@ export function useArenaPage() {
   });
   const { saveTokens } = tokenEdits;
 
-  const tokenStatus = useArenaTokenStatus({ isGm, controlsRef, onAnnounce: setAnnouncement });
+  const tokenStatus = useArenaTokenStatus({ isGm, controlsRef, onAnnounce: onConfirm });
   const { openChangeMenu } = tokenStatus;
   const summary = selectionSummary(selectedTokens, isGm, view?.controllableCharacterIds ?? []);
   const { allHidden, sheetTarget } = summary;
@@ -291,7 +302,7 @@ export function useArenaPage() {
     onOpenSheet: onOpenSelectedSheet,
     onRemove: onRequestRemove,
     turnActions: turns.menuActions,
-    onAnnounce: setAnnouncement,
+    onAnnounce: onConfirm,
     onError: setActionError,
   });
   const onTokenMenu = useStableCallback((tokenId: string | null, client: IArenaPoint) => {
@@ -357,6 +368,7 @@ export function useArenaPage() {
     memberCount,
     controlsRef,
     announcement,
+    confirmation: confirmation?.text ?? null,
     helpOpen,
     onOpenHelp,
     onCloseHelp: () => setHelpOpen(false),

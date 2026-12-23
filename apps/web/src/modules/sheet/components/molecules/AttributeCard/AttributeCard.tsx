@@ -47,7 +47,7 @@ export function AttributeCard({
       />
       <div className="flex w-full items-center justify-between gap-2 border-t border-white/10 pt-2">
         <HintTrigger
-          text={`Classe de Dificuldade do atributo: ${derived.dc}`}
+          text={`CD ${derived.dc}: Classe de Dificuldade do atributo`}
           className="min-h-8 font-sans text-sm text-muted-strong"
         >
           CD <span className="font-serif text-lg text-foreground">{derived.dc}</span>

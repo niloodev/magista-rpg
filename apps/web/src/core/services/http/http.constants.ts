@@ -1,6 +1,7 @@
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3333";
 
-export const NETWORK_ERROR = "Não foi possível conectar ao servidor.";
+export const NETWORK_ERROR =
+  "Não foi possível conectar ao servidor. Confira a internet e tente de novo.";
 
 /** Browsers refuse keepalive requests whose bodies add up to more than 64 KiB; this leaves some room. */
 export const KEEPALIVE_MAX_BYTES = 60_000;

@@ -18,7 +18,7 @@ export const SkillsPanel = memo(function SkillsPanel({
     <Panel variant="inner" className="p-5">
       <SectionHeader title="Perícias" icon="search" />
       <p className="mb-2 font-sans text-sm text-muted-strong">
-        Marque a proficiência e clique na perícia para rolar.
+        Marque a proficiência e toque na perícia para rolar.
         {bonusNote(derived.d20BonusTerms)}
       </p>
       <ul>

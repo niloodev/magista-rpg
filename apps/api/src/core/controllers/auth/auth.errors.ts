@@ -7,7 +7,7 @@ export const authErrors = {
   invalidPasswordChange:
     "A nova senha precisa ter pelo menos 10 caracteres e ser diferente da atual.",
   wrongPassword: "Senha atual incorreta.",
-  unexpected: "Não foi possível acessar a ficha agora. Tente novamente.",
+  unexpected: "Não foi possível concluir agora. Tente novamente.",
 } as const;
 
 type AuthErrorKey = keyof typeof authErrors;

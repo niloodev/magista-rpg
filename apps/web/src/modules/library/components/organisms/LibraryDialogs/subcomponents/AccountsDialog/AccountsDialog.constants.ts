@@ -9,6 +9,7 @@ export const ACCOUNT_FIELD_ERRORS = {
 export const COPY_FEEDBACK_MS = 2000;
 
 export const CREDENTIAL_TEXTS = {
+  copyFailed: "Não deu para copiar neste navegador. Anote o login e a senha antes de sair.",
   created: "Conta criada",
   confirmationSent: "O link para confirmar o e-mail já foi enviado ao jogador.",
   confirmationFailed:

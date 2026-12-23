@@ -96,6 +96,7 @@ export function ArenaPage() {
     memberCount,
     controlsRef,
     announcement,
+    confirmation,
     empty,
     notice,
     mapFailed,
@@ -296,6 +297,15 @@ export function ArenaPage() {
                   </Button>
                 )}
               </div>
+            )}
+            {confirmation && (
+              <p
+                aria-hidden="true"
+                className="pointer-events-none flex max-w-full items-center gap-2 border border-teal-500/50 bg-black/80 px-4 py-2 font-sans text-sm text-teal-200"
+              >
+                <Icon name="check" size={14} />
+                {confirmation}
+              </p>
             )}
             {turnBand && <ArenaYourTurn {...turnBand} />}
           </div>

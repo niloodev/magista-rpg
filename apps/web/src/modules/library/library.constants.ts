@@ -44,7 +44,11 @@ export const DEFAULT_LIBRARY_SHAPE: ILibraryShape = {
 
 export const LIBRARY_TITLES = { gm: "Fichas da mesa", player: "Suas fichas" } as const;
 
-export const SEARCH_PLACEHOLDER = "Buscar ficha pelo nome...  ( / )";
+export const SEARCH_PLACEHOLDER = "Buscar ficha pelo nome...";
+
+/** The key that jumps to the search, drawn inside the field only where there is a mouse (and so a keyboard). */
+export const SEARCH_KEY_CLASSES =
+  "pointer-events-none absolute top-1/2 right-3 hidden -translate-y-1/2 border border-white/15 px-1.5 font-sans text-xs text-muted-strong pointer-fine:block";
 
 /**
  * AVATAR (face token for small portraits and the Arena), ART (full artwork) and FIGURE (isometric Arena token)

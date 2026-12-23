@@ -13,7 +13,7 @@ export function SkillsSkeleton() {
     <Panel variant="inner" className="p-5">
       <SectionHeader title="Perícias" icon="search" as="p" />
       <p className="mb-2 font-sans text-sm text-muted-strong">
-        Marque a proficiência e clique na perícia para rolar.
+        Marque a proficiência e toque na perícia para rolar.
       </p>
       <ul>
         {SKILLS.map((skill) => (

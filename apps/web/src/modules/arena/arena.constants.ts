@@ -167,6 +167,9 @@ export const ARENA_TOKEN_MENU_TEXTS = {
   pasted: (count: number) => (count === 1 ? "1 token colado." : `${count} tokens colados.`),
 } as const;
 
+/** How long a confirmation (copied, pasted, damage applied) stays over the map. */
+export const ARENA_CONFIRMATION_MS = 2500;
+
 export const ARENA_BOTTOM_INSET = 72;
 
 export const ARENA_SIDEBAR_WIDTH = { default: 360, min: 300, max: 560 } as const;
@@ -465,7 +468,7 @@ export const ARENA_CHANGE_TEXTS = {
   action: "Ação",
   damage: "Causar dano",
   heal: "Aplicar cura",
-  resource: "Atributo",
+  resource: "Recurso",
   health: "Vida",
   sanity: "Sanidade",
   amount: "Valor",

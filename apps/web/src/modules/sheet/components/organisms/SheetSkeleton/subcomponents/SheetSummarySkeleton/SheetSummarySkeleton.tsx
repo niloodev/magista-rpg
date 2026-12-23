@@ -43,15 +43,16 @@ export function SheetSummarySkeleton() {
                 key={label}
                 className="flex min-w-0 flex-1 flex-col justify-center gap-1 @min-[45rem]:min-w-[19rem]"
               >
-                <div className="flex min-h-9 items-center justify-between gap-2 @min-[45rem]:hidden">
+                <div className="flex min-h-11 items-center justify-between gap-2 border border-gold-400/40 bg-black/40 px-2 @min-[45rem]:hidden">
                   <span
                     className={`flex items-center gap-1.5 font-sans text-xs font-bold uppercase ${styles.label}`}
                   >
                     <Icon name={styles.icon} size={14} />
                     {label}
                   </span>
-                  <span className="font-serif text-lg">
+                  <span className="flex items-center gap-1.5 font-serif text-lg">
                     <Skeleton shape="text" className="w-12" />
+                    <Icon name="swords" size={14} aria-hidden="true" className="text-gold-300" />
                   </span>
                 </div>
                 <div className="hidden items-center justify-between gap-2 @min-[45rem]:flex">

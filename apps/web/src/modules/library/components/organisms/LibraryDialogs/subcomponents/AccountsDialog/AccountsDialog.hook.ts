@@ -30,6 +30,7 @@ export function useAccountsDialog({
   const [resetting, setResetting] = useState<IAccount | null>(null);
   const [resetError, setResetError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
   const copyId = `${formId}-copy`;
 
   useEffect(() => {
@@ -101,8 +102,10 @@ export function useAccountsDialog({
     try {
       await navigator.clipboard.writeText(`Login: ${shown.login}\nSenha: ${shown.password}`);
       setCopied(true);
+      setCopyFailed(false);
     } catch {
       setCopied(false);
+      setCopyFailed(true);
     }
   };
 
@@ -124,6 +127,7 @@ export function useAccountsDialog({
     hasDraft: Boolean(login || email || password),
     copyId,
     copied,
+    copyFailed,
     onLoginChange: (value: string) => {
       setLogin(value);
       setError(null);
@@ -141,6 +145,9 @@ export function useAccountsDialog({
     },
     submit,
     copyCredentials,
-    dismissShown: () => setShown(null),
+    dismissShown: () => {
+      setShown(null);
+      setCopyFailed(false);
+    },
   };
 }
