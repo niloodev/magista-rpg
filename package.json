@@ -29,6 +29,7 @@
     "account:password": "npm run account:password -w @magista/api --",
     "account:emails": "npm run account:emails -w @magista/api --",
     "account:create-gm": "npm run account:create-gm -w @magista/api --",
+    "test:db": "npm run test:db -w @magista/api",
     "test:e2e": "npm run e2e -w @magista/e2e",
     "storage:dump": "npm run storage:dump -w @magista/api --",
     "storage:restore": "npm run storage:restore -w @magista/api --",

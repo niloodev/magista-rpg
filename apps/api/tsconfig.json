@@ -6,5 +6,12 @@
       "@/*": ["./src/*"]
     }
   },
-  "include": ["src", "prisma", "prisma.config.ts", "tsup.config.ts", "vitest.config.ts"]
+  "include": [
+    "src",
+    "prisma",
+    "prisma.config.ts",
+    "tsup.config.ts",
+    "vitest.config.ts",
+    "vitest.db.config.ts"
+  ]
 }
