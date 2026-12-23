@@ -25,7 +25,7 @@ import { barAnchor, keepFocusInside } from "./ArenaChangeMenu.utils";
 import type { ArenaChangeMenuProps } from "./ArenaChangeMenu.types";
 
 /**
- * State of "Aplicar mudança": the amount (starting from the last one used), where the menu sits, closing on Esc
+ * State of "Dano ou cura": the amount (starting from the last one used), where the menu sits, closing on Esc
  * or a click outside (not while the effect picker is open; focus goes back where it was) and applying with the
  * button or Enter. Shift keeps the menu open after applying.
  */

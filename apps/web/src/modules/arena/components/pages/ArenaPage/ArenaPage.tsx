@@ -25,6 +25,7 @@ import {
   ArenaSelectionBar,
   ArenaTokenTray,
   ArenaWorldFogTools,
+  ArenaYourTurn,
   ArenaZoomControls,
 } from "../../molecules";
 import {
@@ -41,6 +42,7 @@ import {
   ArenaTokenSettingsDialog,
   ArenaEffectPickerDialog,
   NpcTokenDialog,
+  ArenaHelpDialog,
   ArenaImageTokenDialog,
   SceneLibrary,
 } from "../../organisms";
@@ -172,6 +174,12 @@ export function ArenaPage() {
     turnWindow,
     turnsButton,
     turnTokenId,
+    helpOpen,
+    onOpenHelp,
+    onCloseHelp,
+    onMoreActions,
+    onApplyToSelection,
+    turnBand,
     confirmClearTurns,
     onConfirmClearTurns,
     onCancelClearTurns,
@@ -275,19 +283,22 @@ export function ArenaPage() {
               {ARENA_NO_MAP_LABEL}
             </p>
           )}
-          {(notice || mapFailed) && (
-            <div
-              role="alert"
-              className="pointer-events-auto absolute top-[4.25rem] left-1/2 z-30 flex max-w-[calc(100%-2rem)] -translate-x-1/2 items-center gap-3 border border-destructive/50 bg-black/80 px-4 py-2 font-sans text-sm text-error"
-            >
-              <span>{notice ?? ARENA_MAP_ERROR}</span>
-              {!notice && mapFailed && (
-                <Button variant="ghost" size="sm" onClick={onRetryMap}>
-                  {ARENA_LOAD_RETRY_LABEL}
-                </Button>
-              )}
-            </div>
-          )}
+          <div className="absolute top-[4.25rem] left-1/2 z-30 grid max-w-[calc(100%-2rem)] -translate-x-1/2 justify-items-center gap-2">
+            {(notice || mapFailed) && (
+              <div
+                role="alert"
+                className="pointer-events-auto flex max-w-full items-center gap-3 border border-destructive/50 bg-black/80 px-4 py-2 font-sans text-sm text-error"
+              >
+                <span>{notice ?? ARENA_MAP_ERROR}</span>
+                {!notice && mapFailed && (
+                  <Button variant="ghost" size="sm" onClick={onRetryMap}>
+                    {ARENA_LOAD_RETRY_LABEL}
+                  </Button>
+                )}
+              </div>
+            )}
+            {turnBand && <ArenaYourTurn {...turnBand} />}
+          </div>
           {scene && trayTokens.length > 0 && (
             <ArenaTokenTray
               className="pointer-events-auto absolute bottom-4 left-4 z-10"
@@ -306,6 +317,8 @@ export function ArenaPage() {
                 isGm={isGm}
                 size={selection.size}
                 status={selection.status}
+                onApplyChange={onApplyToSelection}
+                onMore={onMoreActions}
                 onSizeChange={onSizeChange}
               />
             </div>
@@ -321,6 +334,7 @@ export function ArenaPage() {
               onZoomIn={onZoomIn}
               onZoomOut={onZoomOut}
               onFit={onFit}
+              onHelp={onOpenHelp}
             />
           )}
         </div>
@@ -399,6 +413,7 @@ export function ArenaPage() {
         {turnWindow && <ArenaTurnWindow {...turnWindow} />}
         <ArenaSheetWindows panels={windowPanels} onDock={onDock} />
         <JournalWindows panels={windowPanels} />
+        {helpOpen && <ArenaHelpDialog isGm={isGm} onClose={onCloseHelp} />}
         <ProfileDialog open={profileOpen} onClose={onCloseProfile} />
         {isGm && npcDialogOpen && <NpcTokenDialog onSubmit={onSubmitNpc} onClose={onCloseNpc} />}
         {isGm && imageDrop && <ArenaImageTokenDialog {...imageDrop} />}

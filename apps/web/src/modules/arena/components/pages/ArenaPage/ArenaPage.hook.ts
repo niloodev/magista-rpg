@@ -58,6 +58,7 @@ import {
   toRenderTokens,
   dockSideOf,
   fitPanels,
+  onePanelOnNarrow,
   dockedTabsOf,
   sheetNameOf,
   tokenDisplayName,
@@ -113,9 +114,13 @@ export function useArenaPage() {
   );
   const namesById = useApp(useShallow((state) => sheetNames(state.sheets)));
   const libraryCharacters = useApp((state) => state.library.characters);
-  const [sidebar, setSidebar] = useState<IArenaSidebarState>(readSidebarState);
+  const [savedSidebar, setSidebar] = useState<IArenaSidebarState>(readSidebarState);
   const desktop = useIsDesktopViewport();
   const viewportWidth = useViewportWidth();
+  const sidebar = useMemo(
+    () => onePanelOnNarrow(savedSidebar, viewportWidth),
+    [savedSidebar, viewportWidth],
+  );
   const controlsRef = useRef<IArenaStageControls | null>(null);
   const boundsRef = useRef<IArenaBounds>(ARENA_EMPTY_BOUNDS);
   const nudgeTimer = useRef(0);
@@ -123,6 +128,7 @@ export function useArenaPage() {
   const lostConnection = useRef(false);
   const loadSeq = useRef(0);
   const mounted = useRef(false);
+  const [helpOpen, setHelpOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [announcement, setAnnouncement] = useState("");
   const [actionError, setActionError] = useState<string | null>(null);
@@ -192,7 +198,7 @@ export function useArenaPage() {
   const moveParty = world.moveParty;
 
   const updateSidebar = (patch: Partial<IArenaSidebarState>, persist = true) => {
-    const next = { ...sidebar, ...patch };
+    const next = onePanelOnNarrow({ ...sidebar, ...patch }, viewportWidth, patch);
     setSidebar(next);
     if (persist) saveSidebarState(next);
   };
@@ -667,6 +673,12 @@ export function useArenaPage() {
     if (!showsWorld) tokenActions.openMenu(tokenId, client);
   });
 
+  const onMoreActions = useStableCallback((button: DOMRect) =>
+    tokenActions.openMenu(selectedTokens[0]?.id ?? null, { x: button.left, y: button.top }),
+  );
+  const onApplyToSelection = useStableCallback(() => openChangeMenu(null, null));
+  const onOpenHelp = useStableCallback(() => setHelpOpen(true));
+
   const onStageKeyDown = useStableCallback((event: KeyboardEvent<HTMLDivElement>) => {
     const delta = arrowDelta(event.key);
     if (delta) {
@@ -790,6 +802,12 @@ export function useArenaPage() {
     memberCount,
     controlsRef,
     announcement,
+    helpOpen,
+    onOpenHelp,
+    onCloseHelp: () => setHelpOpen(false),
+    onMoreActions,
+    onApplyToSelection,
+    turnBand: turns.band,
     profileOpen,
     onOpenProfile,
     onCloseProfile: () => setProfileOpen(false),

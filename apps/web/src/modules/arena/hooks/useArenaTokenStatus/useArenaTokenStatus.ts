@@ -49,7 +49,7 @@ const CLOSED_ACCESS = { public: false, accountIds: [] };
 
 /**
  * Health and sanity of the tokens: follows the statuses sent to this tab (token permissions, sheet saves) and
- * plays the damage and healing animations; drives "Aplicar mudança" (anyone, any visible token) and the token
+ * plays the damage and healing animations; drives "Dano ou cura" (anyone, any visible token) and the token
  * settings dialog of the GM (own status of an NPC and who may see it).
  */
 export function useArenaTokenStatus({

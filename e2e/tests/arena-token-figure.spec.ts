@@ -121,7 +121,8 @@ test.describe("arena: token isométrico, menu do token, copiar e colar", () => {
     await selectAll(page);
     const menu = await openTokenMenu(page);
     await expect(menu).toHaveAccessibleName("Ações de Token");
-    await expect(menu.getByRole("menuitem")).toHaveText(["Aplicar mudança"]);
+    await expect(menu.getByRole("menuitem")).toHaveCount(1);
+    await expect(menu.getByRole("menuitem", { name: "Dano ou cura" })).toBeVisible();
     const player = await apiAs(PLAYER);
     const { tokens } = await readArena(player);
     await player.dispose();

@@ -16,7 +16,7 @@ const ArenaEffectPickerDialog = dynamic(() =>
 );
 
 /**
- * "Animações" of a sheet: the effect it plays in "Aplicar mudança" for each action and attribute when it
+ * "Animações" of a sheet: the effect it plays in "Dano ou cura" for each action and attribute when it
  * attacks with the effect on "Automático", each picked in the effect picker with its live example.
  */
 export function SheetEffectsDialog(props: SheetEffectsDialogProps) {

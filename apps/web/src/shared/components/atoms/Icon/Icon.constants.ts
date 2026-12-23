@@ -1,4 +1,5 @@
 import {
+  CircleQuestionMark,
   BookOpenText,
   ExternalLink,
   Images,
@@ -85,6 +86,7 @@ import {
 } from "lucide-react";
 
 export const ICONS = {
+  "circle-question-mark": CircleQuestionMark,
   "external-link": ExternalLink,
   images: Images,
   presentation: Presentation,

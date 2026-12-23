@@ -94,6 +94,8 @@ export function useArenaTokenActions({
     if (tokens.length > 0) {
       items.push({
         id: "apply",
+        group: ARENA_TOKEN_MENU_TEXTS.groups.combat,
+        shortcut: "M",
         label: ARENA_TOKEN_MENU_TEXTS.apply,
         icon: "swords",
         onSelect: () => onApplyChange(anchor),
@@ -101,6 +103,7 @@ export function useArenaTokenActions({
       if (turnActions?.canRoll)
         items.push({
           id: "roll-initiative",
+          group: ARENA_TOKEN_MENU_TEXTS.groups.combat,
           label: ARENA_TOKEN_MENU_TEXTS.rollInitiative,
           icon: "dices",
           onSelect: turnActions.onRoll,
@@ -108,6 +111,7 @@ export function useArenaTokenActions({
       if (turnActions?.canAdd)
         items.push({
           id: "add-turn",
+          group: ARENA_TOKEN_MENU_TEXTS.groups.combat,
           label: ARENA_TOKEN_MENU_TEXTS.addToTurns,
           icon: "list-plus",
           onSelect: turnActions.onAdd,
@@ -115,6 +119,7 @@ export function useArenaTokenActions({
       if (turnActions?.canRemove)
         items.push({
           id: "remove-turn",
+          group: ARENA_TOKEN_MENU_TEXTS.groups.combat,
           label: ARENA_TOKEN_MENU_TEXTS.removeFromTurns,
           icon: "list-x",
           onSelect: turnActions.onRemove,
@@ -122,6 +127,7 @@ export function useArenaTokenActions({
       if (isGm && tokens.length === 1)
         items.push({
           id: "configure",
+          group: ARENA_TOKEN_MENU_TEXTS.groups.token,
           label: ARENA_TOKEN_MENU_TEXTS.configure,
           icon: "settings",
           onSelect: onConfigure,
@@ -129,6 +135,7 @@ export function useArenaTokenActions({
       if (canOpenSheet)
         items.push({
           id: "sheet",
+          group: ARENA_TOKEN_MENU_TEXTS.groups.token,
           label: ARENA_TOKEN_MENU_TEXTS.openSheet,
           icon: "scroll-text",
           onSelect: onOpenSheet,
@@ -137,15 +144,17 @@ export function useArenaTokenActions({
         items.push(
           {
             id: "hidden",
+            group: ARENA_TOKEN_MENU_TEXTS.groups.token,
             label: allHidden ? ARENA_TOKEN_MENU_TEXTS.show : ARENA_TOKEN_MENU_TEXTS.hide,
             icon: allHidden ? "eye" : "eye-off",
             onSelect: onToggleHidden,
           },
           {
             id: "copy",
+            group: ARENA_TOKEN_MENU_TEXTS.groups.edit,
+            shortcut: "Control+C",
             label: ARENA_TOKEN_MENU_TEXTS.copy,
             icon: "copy",
-            separated: true,
             onSelect: () => void copySelection(),
           },
         );
@@ -154,18 +163,20 @@ export function useArenaTokenActions({
     if (isGm && clipboardSize > 0)
       items.push({
         id: "paste",
+        group: ARENA_TOKEN_MENU_TEXTS.groups.edit,
+        shortcut: "Control+V",
         label: ARENA_TOKEN_MENU_TEXTS.paste,
         icon: "clipboard-paste",
-        separated: items.length > 0 && items.at(-1)?.id !== "copy",
         onSelect: () => void paste(world),
       });
     if (canRemove && tokens.length > 0)
       items.push({
         id: "remove",
+        group: ARENA_TOKEN_MENU_TEXTS.groups.edit,
+        shortcut: "Delete",
         label: ARENA_TOKEN_MENU_TEXTS.remove,
         icon: "trash-2",
         destructive: true,
-        separated: true,
         onSelect: onRemove,
       });
     if (items.length === 0) return null;

@@ -10,7 +10,7 @@ export const SHEET_EFFECT_SLOTS: ISheetEffectSlot[] = [
 export const SHEET_EFFECTS_TEXTS = {
   button: "Animações",
   title: "Animações",
-  description: (name: string) => `Efeitos de ${name} no Aplicar mudança.`,
+  description: (name: string) => `Efeitos de ${name} no Dano ou cura.`,
   help: "Usadas quando esta ficha ataca ou cura com o efeito em Automático. Sem escolha, o Automático usa o padrão de cada ação.",
   standard: (name: string) => `Automático (${name})`,
   change: (label: string) => `Trocar efeito: ${label}`,

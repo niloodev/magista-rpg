@@ -109,3 +109,9 @@ export const ARENA_WARM_STEPS_MS = [0, 250, 600, 1100, 1800, 2700, 3800] as cons
 
 /** Size of the stand-in token the warm-up plays the animations on (map pixels). */
 export const ARENA_WARM_TOKEN_SIZE = 140;
+
+/** How long a finger rests on a token to open its menu (a touch has no right button). */
+export const ARENA_LONG_PRESS_MS = 500;
+
+/** A resting finger trembles: up to this many pixels is still the same press. */
+export const ARENA_LONG_PRESS_SLOP = 10;

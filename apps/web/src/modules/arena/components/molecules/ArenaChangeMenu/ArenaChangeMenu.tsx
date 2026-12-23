@@ -20,7 +20,7 @@ import { useArenaChangeMenu } from "./ArenaChangeMenu.hook";
 import type { ArenaChangeMenuProps } from "./ArenaChangeMenu.types";
 
 /**
- * "Aplicar mudança": opened by the right click on a token (or the M key on the selection). First the action
+ * "Dano ou cura": opened by the right click on a token (or the M key on the selection). First the action
  * (deal damage or heal), then the attribute (health or sanity), who attacks (by portrait), the amount and the
  * animation (automatic or picked in a list with examples); one button applies it, and Enter does too.
  */

@@ -1,6 +1,11 @@
 import { ARENA_UNIT_PX, type ArenaEffectStyle, type IArenaBounds } from "@magista/shared";
 
-import type { ArenaSidebarTab, IArenaEffectCatalogEntry, IArenaSidebarState } from "./arena.types";
+import type {
+  ArenaSidebarTab,
+  IArenaEffectCatalogEntry,
+  IArenaSidebarState,
+  IArenaHelpGroup,
+} from "./arena.types";
 
 export const ARENA_TITLE = "Arena";
 
@@ -53,7 +58,44 @@ export const ARENA_BOARD_FAILED_TEXTS = {
 export const ARENA_LOAD_RETRY_LABEL = "Tentar de novo";
 
 export const ARENA_STAGE_HINT =
-  "Clique num token para selecionar; Shift+clique ou Ctrl+clique soma à seleção e arrastar no vazio seleciona em grupo. Arraste os tokens selecionados para mover. Botão direito num token (ou Shift+F10 na seleção) abre o menu do token: Aplicar mudança, Configurar, Ocultar, Abrir ficha, Copiar e Remover; arrastar com o botão direito, do meio ou Espaço move a câmera. Setas movem a seleção (Shift move mais), M aplica dano ou cura na seleção, Ctrl+A seleciona todos, Ctrl+C copia e Ctrl+V cola os tokens, + e - aproximam e afastam, 0 ajusta o mapa e Esc limpa a seleção. O Mestre pode soltar imagens do computador no mapa para criar tokens.";
+  "Clique num token para selecionar; Shift+clique ou Ctrl+clique soma à seleção e arrastar no vazio seleciona em grupo. Arraste os tokens selecionados para mover. Botão direito num token (ou Shift+F10 na seleção) abre o menu do token: Dano ou cura, Configurar, Ocultar, Abrir ficha, Copiar e Remover; arrastar com o botão direito, do meio ou Espaço move a câmera. Setas movem a seleção (Shift move mais), M aplica dano ou cura na seleção, Ctrl+A seleciona todos, Ctrl+C copia e Ctrl+V cola os tokens, + e - aproximam e afastam, 0 ajusta o mapa e Esc limpa a seleção. O Mestre pode soltar imagens do computador no mapa para criar tokens.";
+
+export const ARENA_HELP_TEXTS = {
+  open: "Atalhos do mapa",
+  description: "Funcionam com o mapa em foco (clique nele antes).",
+  close: "Fechar",
+} as const;
+
+/** The map controls, in the order people need them; `gmOnly` ones do nothing for a player. */
+export const ARENA_HELP_GROUPS: IArenaHelpGroup[] = [
+  {
+    title: "Tokens",
+    entries: [
+      { keys: ["Clique"], text: "Seleciona um token" },
+      { keys: ["Shift + clique"], text: "Soma à seleção" },
+      { keys: ["Arrastar no vazio"], text: "Seleciona em grupo" },
+      { keys: ["Botão direito", "Toque longo", "Shift + F10"], text: "Abre o menu do token" },
+      { keys: ["Setas"], text: "Movem a seleção (com Shift, mais longe)" },
+      { keys: ["M"], text: "Dano ou cura na seleção" },
+      { keys: ["Ctrl + A"], text: "Seleciona todos" },
+      { keys: ["Ctrl + C", "Ctrl + V"], text: "Copia e cola tokens", gmOnly: true },
+      { keys: ["Del"], text: "Remove a seleção (com confirmação)" },
+      { keys: ["Esc"], text: "Limpa a seleção" },
+    ],
+  },
+  {
+    title: "Mapa",
+    entries: [
+      { keys: ["Roda do mouse", "+", "-"], text: "Aproxima e afasta" },
+      { keys: ["0"], text: "Ajusta o mapa à tela" },
+      { keys: ["Arrastar com o botão direito", "Espaço + arrastar"], text: "Move a câmera" },
+      { keys: ["Soltar imagem"], text: "Cria um token com ela", gmOnly: true },
+    ],
+  },
+];
+
+/** Below this width only one side panel stays open at a time, so the map keeps room to play. */
+export const ARENA_TWO_PANELS_MIN_WIDTH = 1280;
 
 export const ARENA_MY_TRAY_LABEL = "Meus tokens";
 
@@ -102,6 +144,8 @@ export const ARENA_SELECTION_TEXTS = {
   configure: "Configurar",
   remove: "Remover",
   count: (count: number) => (count === 1 ? "1 token selecionado" : `${count} tokens selecionados`),
+  change: "Dano ou cura",
+  more: "Mais ações",
   confirmTitle: (count: number) => (count === 1 ? "Remover token?" : `Remover ${count} tokens?`),
   confirmMessage: (count: number) =>
     count === 1
@@ -114,7 +158,8 @@ export const ARENA_TOKEN_MENU_TEXTS = {
   label: (target: string) => `Ações de ${target}`,
   selectionCount: (count: number) => `${count} tokens`,
   mapLabel: "Ações do mapa",
-  apply: "Aplicar mudança",
+  groups: { combat: "Combate", token: "Token", edit: "Edição" },
+  apply: "Dano ou cura",
   configure: "Configurar",
   hide: "Ocultar",
   show: "Mostrar",
@@ -154,6 +199,8 @@ export const ARENA_TURN_TEXTS = {
   next: "Próximo turno",
   previous: "Turno anterior",
   endTurn: "Encerrar meu turno",
+  yourTurnTitle: "Sua vez",
+  dismissYourTurn: "Dispensar aviso da vez",
   sort: "Ordenar por iniciativa",
   clear: "Limpar ordem",
   clearTitle: "Limpar a ordem de turnos?",
@@ -410,9 +457,9 @@ export const ARENA_MAP_MIN_WIDTH = 360;
 /** Screen diameter limits of the token drag preview, in CSS pixels. */
 export const ARENA_TOKEN_PREVIEW_LIMITS = { min: 40, max: 200 } as const;
 
-/** Texts of "Aplicar mudança" (damage and healing from the token). */
+/** Texts of "Dano ou cura" (damage and healing from the token). */
 export const ARENA_CHANGE_TEXTS = {
-  title: "Aplicar mudança",
+  title: "Dano ou cura",
   close: "Fechar",
   action: "Ação",
   damage: "Causar dano",

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { menuPosition } from "./ArenaTokenMenu.utils";
+import { menuGroups, menuPosition, shortcutLabel } from "./ArenaTokenMenu.utils";
 
 const viewport = { width: 1000, height: 800 };
 const size = { width: 200, height: 300 };
@@ -19,5 +19,29 @@ describe("menuPosition", () => {
       x: 50,
       y: 8,
     });
+  });
+});
+
+describe("menuGroups", () => {
+  it("keeps the order of the groups and of the items inside them", () => {
+    const item = (id: string, group: string) => ({
+      id,
+      group,
+      label: id,
+      icon: "x" as const,
+      onSelect: () => undefined,
+    });
+    const groups = menuGroups([item("a", "Combate"), item("b", "Token"), item("c", "Combate")]);
+    expect(groups.map((group) => [group.title, group.items.map((entry) => entry.id)])).toEqual([
+      ["Combate", ["a", "c"]],
+      ["Token", ["b"]],
+    ]);
+  });
+});
+
+describe("shortcutLabel", () => {
+  it("shortens the key names", () => {
+    expect(shortcutLabel("Control+C")).toBe("Ctrl+C");
+    expect(shortcutLabel("M")).toBe("M");
   });
 });

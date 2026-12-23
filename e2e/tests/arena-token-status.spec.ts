@@ -28,7 +28,7 @@ async function selectAll(page: Page): Promise<void> {
   await page.keyboard.press("Control+a");
 }
 
-test.describe("arena: vida, sanidade e Aplicar mudança", () => {
+test.describe("arena: vida, sanidade e Dano ou cura", () => {
   let gm: APIRequestContext;
   let player: APIRequestContext;
   let previousLive: string | null = null;
@@ -50,6 +50,28 @@ test.describe("arena: vida, sanidade e Aplicar mudança", () => {
     await gm.delete(`/arena/scenes/${npcScene}`);
     await gm.dispose();
     await player.dispose();
+  });
+
+  test("a barra de seleção e a ajuda mostram as ações do mapa sem botão direito", async ({
+    page,
+  }) => {
+    await loginAs(page, GM);
+    await openArena(page);
+    await selectAll(page);
+    const bar = page.getByRole("region", { name: "Tokens selecionados" });
+    await bar.getByRole("button", { name: "Mais ações" }).click();
+    const menu = page.getByRole("menu", { name: /^Ações de/ });
+    await expect(menu.getByRole("group")).toHaveCount(3);
+    await page.keyboard.press("Escape");
+    await expect(menu).toHaveCount(0);
+    await bar.getByRole("button", { name: "Dano ou cura" }).click();
+    await expect(page.getByRole("dialog", { name: "Dano ou cura" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: "Atalhos do mapa" }).click();
+    const help = page.getByRole("dialog", { name: "Atalhos do mapa" });
+    await expect(help.getByText("Dano ou cura na seleção")).toBeVisible();
+    await help.getByRole("button", { name: "Fechar" }).last().click();
+    await expect(help).toHaveCount(0);
   });
 
   test("o Mestre dá vida ao token avulso e libera o status para o jogador", async ({ page }) => {
@@ -84,7 +106,7 @@ test.describe("arena: vida, sanidade e Aplicar mudança", () => {
     await expect(readout).toBeVisible();
 
     await page.keyboard.press("m");
-    const menu = page.getByRole("dialog", { name: "Aplicar mudança" });
+    const menu = page.getByRole("dialog", { name: "Dano ou cura" });
     await expect(menu).toBeVisible();
     await menu.getByText("Causar dano", { exact: true }).click();
     await menu.getByText("Vida", { exact: true }).click();
@@ -121,8 +143,8 @@ test.describe("arena: vida, sanidade e Aplicar mudança", () => {
       await openArena(page);
       await page.getByRole("navigation", { name: "Meus tokens" }).getByRole("button").click();
       const tokenMenu = await openTokenMenu(page);
-      await tokenMenu.getByRole("menuitem", { name: "Aplicar mudança" }).click();
-      const menu = page.getByRole("dialog", { name: "Aplicar mudança" });
+      await tokenMenu.getByRole("menuitem", { name: "Dano ou cura" }).click();
+      const menu = page.getByRole("dialog", { name: "Dano ou cura" });
       await expect(menu).toBeVisible();
       await menu.getByText("Causar dano", { exact: true }).click();
       await menu.getByLabel("Valor", { exact: true }).fill("4");
@@ -139,7 +161,7 @@ test.describe("arena: vida, sanidade e Aplicar mudança", () => {
     await openArena(page);
     await selectAll(page);
     await page.keyboard.press("m");
-    const menu = page.getByRole("dialog", { name: "Aplicar mudança" });
+    const menu = page.getByRole("dialog", { name: "Dano ou cura" });
     await menu.getByRole("button", { name: /Trocar efeito/ }).click();
     const picker = page.getByRole("dialog", { name: "Escolher efeito" });
     await picker.getByRole("searchbox", { name: "Buscar efeito" }).fill("brasa viva");

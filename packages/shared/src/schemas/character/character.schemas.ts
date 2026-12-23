@@ -107,7 +107,7 @@ export const characterSheetSchema = z.object({
     items: z.array(inventoryItemSchema).max(500),
   }),
   traits: z.array(traitSchema).max(200),
-  /** Animations this sheet uses on "Aplicar mudança" when it attacks with the effect on "Automático". */
+  /** Animations this sheet uses on "Dano ou cura" when it attacks with the effect on "Automático". */
   effects: sheetEffectsSchema.default({}),
 });
 
@@ -142,7 +142,7 @@ export const characterSummarySchema = z.object({
   position: z.number().int(),
   accountIds: z.array(z.string()),
   features: characterFeaturesSchema,
-  /** Animations the sheet prefers on "Aplicar mudança" (shown as the resolved "Automático"). */
+  /** Animations the sheet prefers on "Dano ou cura" (shown as the resolved "Automático"). */
   effects: sheetEffectsSchema,
 });
 

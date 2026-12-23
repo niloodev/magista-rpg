@@ -45,7 +45,7 @@ export interface IArenaStageControls {
   warmEffects: (onProgress: (ratio: number) => void) => Promise<void>;
 }
 
-/** One action of "Aplicar mudança". */
+/** One action of "Dano ou cura". */
 export interface IArenaChangeAction {
   kind: ArenaChangeKind;
   resource: ArenaResourceKey;
@@ -73,13 +73,13 @@ export interface IArenaEffectCatalogEntry {
 /** Animation picked for a change: one by name, or "auto" (the one of the action and attribute). */
 export type ArenaEffectChoice = ArenaEffectStyle | "auto";
 
-/** What "Aplicar mudança" is set to (action, attribute, animation), plus the last amount; kept on this device. */
+/** What "Dano ou cura" is set to (action, attribute, animation), plus the last amount; kept on this device. */
 export interface IArenaChangePreference extends IArenaChangeAction {
   amount: number;
   effect: ArenaEffectChoice;
 }
 
-/** The open "Aplicar mudança" menu: which tokens, how it is called and where it opens (null: by the selection bar). */
+/** The open "Dano ou cura" menu: which tokens, how it is called and where it opens (null: by the selection bar). */
 export interface IArenaChangeMenuState {
   tokenIds: string[];
   target: string;
@@ -194,4 +194,16 @@ export interface IWorldFogTools {
   onRadius: (radius: number | null) => void;
   onPlayerView: (playerView: boolean) => void;
   onFill: (mode: "hide" | "reveal") => void;
+}
+
+export interface IArenaHelpEntry {
+  /** Ways to do it, each drawn as its own key. */
+  keys: string[];
+  text: string;
+  gmOnly?: boolean;
+}
+
+export interface IArenaHelpGroup {
+  title: string;
+  entries: IArenaHelpEntry[];
 }

@@ -39,7 +39,9 @@ import {
   ARENA_HINT_TABS,
   ARENA_MAP_MIN_WIDTH,
   ARENA_ROLLS_WIDTH,
+  ARENA_HELP_GROUPS,
   ARENA_SIDEBAR_STORAGE_KEY,
+  ARENA_TWO_PANELS_MIN_WIDTH,
   ARENA_SIDEBAR_WIDTH,
   DEFAULT_SIDEBAR,
   WORLD_TEXTS,
@@ -54,6 +56,7 @@ import type {
   IArenaDockedTabs,
   IArenaHint,
   IArenaSelectionSummary,
+  IArenaHelpGroup,
   IArenaSidebarState,
 } from "@/modules/arena/arena.types";
 
@@ -385,7 +388,7 @@ const DEFAULT_CHANGE: IArenaChangePreference = {
 };
 
 /**
- * The last action and amount of "Aplicar mudança" saved on this device (damage to health, 5, without one).
+ * The last action and amount of "Dano ou cura" saved on this device (damage to health, 5, without one).
  */
 export function readChangePreference(): IArenaChangePreference {
   try {
@@ -410,7 +413,7 @@ export function readChangePreference(): IArenaChangePreference {
 }
 
 /**
- * Remembers the last action and amount of "Aplicar mudança" on this device.
+ * Remembers the last action and amount of "Dano ou cura" on this device.
  */
 export function saveChangePreference(preference: IArenaChangePreference): void {
   try {
@@ -421,7 +424,7 @@ export function saveChangePreference(preference: IArenaChangePreference): void {
 }
 
 /**
- * Tokens hit by "Aplicar mudança" from a token: the whole selection when it belongs to it, else only it.
+ * Tokens hit by "Dano ou cura" from a token: the whole selection when it belongs to it, else only it.
  */
 export function changeTargets(selected: readonly string[], tokenId: string): string[] {
   return selected.includes(tokenId) ? [...selected] : [tokenId];
@@ -597,7 +600,7 @@ export function lacksOwnTokenName(
 }
 
 /**
- * Attacker of "Aplicar mudança": the one chosen while the menu is open ("" is nobody), else, for a player, their
+ * Attacker of "Dano ou cura": the one chosen while the menu is open ("" is nobody), else, for a player, their
  * first token on the scene (the GM starts with nobody); a choice no longer on the list falls back to nobody.
  */
 export function pickAttacker(
@@ -651,4 +654,25 @@ export function keepLocalEdits(
       ...(sizing ? { size: local.size } : {}),
     };
   });
+}
+
+/** The map controls the viewer can use (the GM has more). */
+export function helpGroups(isGm: boolean): IArenaHelpGroup[] {
+  return ARENA_HELP_GROUPS.map((group) => ({
+    ...group,
+    entries: group.entries.filter((entry) => isGm || !entry.gmOnly),
+  }));
+}
+
+/**
+ * The side panels on a screen too narrow for both: only one stays open, the one just opened (`opened`) or, when
+ * both come open from storage, the right one. Wider screens keep them as they are.
+ */
+export function onePanelOnNarrow(
+  state: IArenaSidebarState,
+  viewportWidth: number,
+  opened?: Partial<IArenaSidebarState>,
+): IArenaSidebarState {
+  if (viewportWidth >= ARENA_TWO_PANELS_MIN_WIDTH || !state.open || !state.rollsOpen) return state;
+  return opened?.rollsOpen ? { ...state, open: false } : { ...state, rollsOpen: false };
 }

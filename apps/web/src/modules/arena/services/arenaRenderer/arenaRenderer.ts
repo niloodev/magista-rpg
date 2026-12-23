@@ -62,6 +62,8 @@ import {
   ARENA_CAMERA_SAVE_DELAY_MS,
   ARENA_CAMERA_STORAGE_PREFIX,
   ARENA_CLICK_SLOP,
+  ARENA_LONG_PRESS_MS,
+  ARENA_LONG_PRESS_SLOP,
   ARENA_FRAME_PADDING,
   ARENA_HANDLE_SIZE,
   RESIZE_CORNERS,
@@ -380,6 +382,7 @@ export class ArenaRenderer implements IArenaRenderer {
   private resize: IResizeState | null = null;
   private selection = new Set<string>();
   private drag: IDragState | null = null;
+  private longPress: { pointerId: number; start: IArenaPoint; timer: number } | null = null;
   private marquee: IMarqueeState | null = null;
   private spaceHeld = false;
   private pan: IPanState | null = null;
@@ -1338,6 +1341,7 @@ export class ArenaRenderer implements IArenaRenderer {
     this.observer.disconnect();
     this.app.canvas.removeEventListener("pointerleave", this.onCanvasLeave);
     this.app.canvas.removeEventListener("wheel", this.onWheel);
+    this.stopLongPress();
     this.app.canvas.removeEventListener("contextmenu", this.preventMenu);
     window.removeEventListener("keydown", this.onKeyDown);
     window.removeEventListener("keyup", this.onKeyUp);
@@ -1997,6 +2001,7 @@ export class ArenaRenderer implements IArenaRenderer {
       this.applySelection(new Set(group));
       this.options.callbacks.onSelect(group, "replace");
     }
+    if (event.pointerType === "touch") this.startLongPress(tokenId, event);
     const point = this.worldPoint(event);
     const offsets = new Map<string, IArenaPoint>();
     for (const id of group) {
@@ -2015,6 +2020,28 @@ export class ArenaRenderer implements IArenaRenderer {
       moved: false,
     };
     this.app.canvas.style.cursor = "grabbing";
+  }
+
+  /** A finger resting on a token opens its menu, as the right click does; moving or lifting it gives up. */
+  private startLongPress(tokenId: string, event: FederatedPointerEvent): void {
+    this.stopLongPress();
+    const client = { x: event.clientX, y: event.clientY };
+    this.longPress = {
+      pointerId: event.pointerId,
+      start: { x: event.global.x, y: event.global.y },
+      timer: window.setTimeout(() => {
+        this.longPress = null;
+        if (!this.tokens.has(tokenId)) return;
+        this.cancelGesture();
+        this.swallowNextMenu();
+        this.options.callbacks.onTokenMenu(tokenId, client);
+      }, ARENA_LONG_PRESS_MS),
+    };
+  }
+
+  private stopLongPress(): void {
+    if (this.longPress) window.clearTimeout(this.longPress.timer);
+    this.longPress = null;
   }
 
   private onStageDown = (event: FederatedPointerEvent): void => {
@@ -2066,6 +2093,11 @@ export class ArenaRenderer implements IArenaRenderer {
       return;
     }
     const screen = { x: event.global.x, y: event.global.y };
+    const press = this.longPress;
+    if (press?.pointerId === event.pointerId) {
+      if (distance(screen, press.start) < ARENA_LONG_PRESS_SLOP) return;
+      this.stopLongPress();
+    }
     const resize = this.resize;
     if (resize && resize.pointerId === event.pointerId) {
       this.applyResize(resize, screen);
@@ -2109,6 +2141,7 @@ export class ArenaRenderer implements IArenaRenderer {
   };
 
   private onPointerUp = (event: FederatedPointerEvent): void => {
+    this.stopLongPress();
     this.pointers.delete(event.pointerId);
     if (this.paint && this.paint.pointerId === event.pointerId) {
       this.paint = null;
@@ -2261,6 +2294,7 @@ export class ArenaRenderer implements IArenaRenderer {
   }
 
   private cancelGesture(): void {
+    this.stopLongPress();
     if (this.resize) {
       for (const [id, size] of this.resize.sizes) {
         const view = this.tokens.get(id);
@@ -2338,7 +2372,7 @@ export class ArenaRenderer implements IArenaRenderer {
 
   /**
    * Blocks the browser menu of this right click wherever it lands: on Windows it fires after the button comes
-   * up, when "Aplicar mudança" is already open under the pointer.
+   * up, when "Dano ou cura" is already open under the pointer.
    */
   private swallowNextMenu(): void {
     const swallow = (event: Event) => {

@@ -10,7 +10,7 @@ import type { IArenaHandlerCallbacks } from "./arena.types";
 /**
  * Token movement in the Arena: only the final position is stored, acknowledged and sent to the others (who
  * see the token glide there, or snap to it in performance mode), after the controller's access check.
- * Damage and healing ("Aplicar mudança") come from anyone who sees the tokens, with their own rate limit.
+ * Damage and healing ("Dano ou cura") come from anyone who sees the tokens, with their own rate limit.
  */
 export function registerArenaHandlers(
   socket: RealtimeSocket,

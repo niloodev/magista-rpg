@@ -1,6 +1,10 @@
 import { memo } from "react";
 
-import { ARENA_ZOOM_GROUP_LABEL, ARENA_ZOOM_LABELS } from "@/modules/arena/arena.constants";
+import {
+  ARENA_HELP_TEXTS,
+  ARENA_ZOOM_GROUP_LABEL,
+  ARENA_ZOOM_LABELS,
+} from "@/modules/arena/arena.constants";
 import { IconButton } from "@/shared/components/molecules";
 
 import { ARENA_TOOL_BUTTON_CLASSES, ARENA_TOOL_GROUP_CLASSES } from "./ArenaZoomControls.constants";
@@ -10,6 +14,7 @@ export const ArenaZoomControls = memo(function ArenaZoomControls({
   onZoomIn,
   onZoomOut,
   onFit,
+  onHelp,
   className,
 }: ArenaZoomControlsProps) {
   return (
@@ -37,6 +42,13 @@ export const ArenaZoomControls = memo(function ArenaZoomControls({
         iconSize={18}
         label={ARENA_ZOOM_LABELS.fit}
         onClick={onFit}
+        className={ARENA_TOOL_BUTTON_CLASSES}
+      />
+      <IconButton
+        icon="circle-question-mark"
+        iconSize={18}
+        label={ARENA_HELP_TEXTS.open}
+        onClick={onHelp}
         className={ARENA_TOOL_BUTTON_CLASSES}
       />
     </div>

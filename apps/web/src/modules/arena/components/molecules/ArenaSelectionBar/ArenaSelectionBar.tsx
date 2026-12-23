@@ -2,22 +2,29 @@ import { memo } from "react";
 
 import { ARENA_TOKEN_SIZE_MAX, ARENA_TOKEN_SIZE_MIN } from "@magista/shared";
 
-import { ARENA_SELECTION_TEXTS, ARENA_SIZE_STEP } from "@/modules/arena/arena.constants";
-import { Stepper } from "@/shared/components/molecules";
+import {
+  ARENA_SELECTION_TEXTS,
+  ARENA_SIZE_STEP,
+  ARENA_WINDOW_ICON_BUTTON,
+} from "@/modules/arena/arena.constants";
+import { Button, Icon } from "@/shared/components/atoms";
+import { IconButton, Stepper } from "@/shared/components/molecules";
 
 import { ArenaStatusReadout } from "../ArenaStatusReadout";
 import type { ArenaSelectionBarProps } from "./ArenaSelectionBar.types";
 
 /**
  * The selection at a glance: how many tokens, the status readout of a single token and, for the GM, the size
- * (applied to all of them, the keyboard way to resize). The token actions live in the right-click menu (or
- * Shift+F10), and "Aplicar mudança" also opens with the M key.
+ * (applied to all of them, the keyboard way to resize). "Dano ou cura" also opens with the M key, and "Mais ações"
+ * is the token menu of the right click, for whoever has no right button at hand.
  */
 export const ArenaSelectionBar = memo(function ArenaSelectionBar({
   label,
   isGm,
   size,
   status,
+  onApplyChange,
+  onMore,
   onSizeChange,
   className,
 }: ArenaSelectionBarProps) {
@@ -30,6 +37,23 @@ export const ArenaSelectionBar = memo(function ArenaSelectionBar({
         {label}
       </span>
       {status && <ArenaStatusReadout status={status.status} label={status.label} />}
+      <span aria-hidden="true" className="h-6 w-px bg-border" />
+      <Button
+        variant="secondary"
+        size="sm"
+        onClick={onApplyChange}
+        aria-keyshortcuts="M"
+        icon={<Icon name="swords" size={14} />}
+      >
+        {ARENA_SELECTION_TEXTS.change}
+      </Button>
+      <IconButton
+        icon="ellipsis-vertical"
+        label={ARENA_SELECTION_TEXTS.more}
+        aria-haspopup="menu"
+        onClick={(event) => onMore(event.currentTarget.getBoundingClientRect())}
+        className={ARENA_WINDOW_ICON_BUTTON}
+      />
       {isGm && (
         <>
           <span aria-hidden="true" className="h-6 w-px bg-border" />

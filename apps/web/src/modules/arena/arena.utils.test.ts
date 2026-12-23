@@ -21,6 +21,8 @@ import {
   panelWidth,
   placementPoint,
   parseArenaHint,
+  helpGroups,
+  onePanelOnNarrow,
   parseSidebarState,
   roundPoint,
   selectionSummary,
@@ -503,5 +505,31 @@ describe("local edits", () => {
       [0, 200, "novo"],
       [0, 200, "novo"],
     ]);
+  });
+});
+
+describe("onePanelOnNarrow", () => {
+  const both = { ...parseSidebarState(null), open: true, rollsOpen: true };
+
+  it("keeps both panels on a wide screen", () => {
+    expect(onePanelOnNarrow(both, 1280)).toBe(both);
+  });
+
+  it("keeps the one just opened on a narrow screen, the right one by default", () => {
+    expect(onePanelOnNarrow(both, 1024)).toMatchObject({ open: true, rollsOpen: false });
+    expect(onePanelOnNarrow(both, 1024, { rollsOpen: true })).toMatchObject({
+      open: false,
+      rollsOpen: true,
+    });
+  });
+});
+
+describe("helpGroups", () => {
+  it("hides from the player what only the GM can do", () => {
+    const texts = (isGm: boolean) =>
+      helpGroups(isGm).flatMap((group) => group.entries.map((entry) => entry.text));
+    expect(texts(true)).toContain("Copia e cola tokens");
+    expect(texts(false)).not.toContain("Copia e cola tokens");
+    expect(texts(false)).toContain("Dano ou cura na seleção");
   });
 });

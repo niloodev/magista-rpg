@@ -175,7 +175,7 @@ export interface IArenaController {
   /** Pastes copies of tokens (from any scene) into a scene (GM only). */
   copyTokens: (viewer: IViewer, sceneId: string, input: unknown) => Result<IArenaTokenChange[]>;
   deleteTokens: (viewer: IViewer, input: unknown) => Result<IArenaTokenRemoval[]>;
-  /** Damage or healing from anyone who sees the tokens ("Aplicar mudança"). */
+  /** Damage or healing from anyone who sees the tokens ("Dano ou cura"). */
   applyChange: (viewer: IViewer, input: unknown) => Result<IArenaChangeOutcome>;
   /**
    * Who sees each character status only through token permissions on the live scene, in one query; characters

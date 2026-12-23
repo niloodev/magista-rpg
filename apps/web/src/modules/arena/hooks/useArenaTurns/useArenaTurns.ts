@@ -44,6 +44,7 @@ export function useArenaTurns({
   const view = useApp((state) => state.arena.view);
   const [open, setOpen] = useState(readTurnsOpen);
   const [confirmClear, setConfirmClear] = useState(false);
+  const [dismissedTurn, setDismissedTurn] = useState<string | null>(null);
   const announced = useRef<string | null>(null);
 
   useEffect(() => {
@@ -95,8 +96,12 @@ export function useArenaTurns({
     order !== null &&
     canEndTurn({ role: "PLAYER" }, order, current, view?.controllableCharacterIds ?? []);
 
+  const turnKey = currentTokenId && sceneId ? `${sceneId}:${round}:${currentTokenId}` : null;
+  const onDismissTurn = useStableCallback(() => setDismissedTurn(turnKey));
+  const showsBand = yourTurn && !open && turnKey !== dismissedTurn;
+
   useEffect(() => {
-    const key = currentTokenId && sceneId ? `${sceneId}:${round}:${currentTokenId}` : null;
+    const key = turnKey;
     const previous = announced.current;
     announced.current = key;
     if (!key || previous === null || previous === key || !currentName) return;
@@ -105,7 +110,7 @@ export function useArenaTurns({
         ? ARENA_TURN_TEXTS.yourTurn(currentName)
         : ARENA_TURN_TEXTS.turnOf(currentName, round),
     );
-  }, [sceneId, round, currentTokenId, currentName, yourTurn, onAnnounce]);
+  }, [turnKey, round, currentName, yourTurn, onAnnounce]);
 
   const run = useStableCallback(async (command: IArenaTurnCommand) => {
     const result = await sendArenaTurnCommand(socket, command);
@@ -226,6 +231,8 @@ export function useArenaTurns({
     currentTokenId,
     currentName,
     yourTurn,
+    band:
+      showsBand && currentName ? { name: currentName, onEndTurn, onDismiss: onDismissTurn } : null,
     menuActions,
     handlers,
     confirmClear,

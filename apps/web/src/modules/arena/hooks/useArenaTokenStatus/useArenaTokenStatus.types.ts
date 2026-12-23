@@ -49,7 +49,7 @@ export interface IArenaTokenStatusControls {
   closeEffectPicker: () => void;
   changeError: string | null;
   changePending: boolean;
-  /** Opens "Aplicar mudança" for a token (right click) or for the selection (keyboard, selection bar). */
+  /** Opens "Dano ou cura" for a token (right click) or for the selection (keyboard, selection bar). */
   openChangeMenu: (tokenId: string | null, anchor: IArenaPoint | null) => void;
   closeChangeMenu: () => void;
   /** Applies the change set in the menu with this amount; resolves true when the menu may close. */

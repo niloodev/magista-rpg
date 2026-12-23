@@ -71,8 +71,8 @@ test.describe("ficha: animações preferidas", () => {
     await openArena(page);
     await page.getByRole("navigation", { name: "Meus tokens" }).getByRole("button").first().click();
     const tokenMenu = await openTokenMenu(page);
-    await tokenMenu.getByRole("menuitem", { name: "Aplicar mudança" }).click();
-    const menu = page.getByRole("dialog", { name: "Aplicar mudança" });
+    await tokenMenu.getByRole("menuitem", { name: "Dano ou cura" }).click();
+    const menu = page.getByRole("dialog", { name: "Dano ou cura" });
     await menu.getByText("Causar dano", { exact: true }).click();
     await expect(
       menu.getByRole("button", { name: "Efeito: Automático (Fissura). Trocar efeito" }),

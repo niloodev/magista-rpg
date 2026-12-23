@@ -121,6 +121,10 @@ test.describe("arena: ordem de turnos", () => {
     await loginAs(page, PLAYER);
     await openArena(page);
     await expect(page.getByRole("button", { name: "Turnos (sua vez)" })).toBeVisible();
+    const band = page.getByRole("region", { name: "Sua vez" });
+    await expect(band.getByRole("button", { name: "Encerrar meu turno" })).toBeVisible();
+    await band.getByRole("button", { name: "Dispensar aviso da vez" }).click();
+    await expect(band).toHaveCount(0);
     const turns = await openTurns(page);
     await expect(turns.getByRole("button", { name: "Próximo turno" })).toHaveCount(0);
     await turns.getByRole("button", { name: "Encerrar meu turno" }).click();

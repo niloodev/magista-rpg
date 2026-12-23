@@ -43,7 +43,7 @@ Cada feature tem **um** doc com regra, implementação e design juntos. O frontm
 - `docs/concepts/LIBRARY.md`: acesso por papel, contas, e-mail e recuperação de senha, biblioteca de fichas, pastas e `FolderTree` (`modules/library`, `controllers/{library,account,accountEmail}`).
 - `docs/concepts/IMAGES.md`: biblioteca de imagens, assets, `LibraryImageField`, showcase (`modules/{images,showcase}`, `controllers/{imageLibrary,mediaAsset,showcase}`, `services/media`).
 - `docs/concepts/JOURNAL.md`: Jornal (documentos da sessão), pastas, quem vê e revelar (`modules/journal`, `controllers/journal`, `models/journal*`).
-- `docs/concepts/ARENA.md`: Arena base: cenas, tabuleiro, tokens, seleção, menu, painéis, janelas de ficha, vida e sanidade, Aplicar mudança, renderer, assets e versão (`modules/arena`, `controllers/arena`).
+- `docs/concepts/ARENA.md`: Arena base: cenas, tabuleiro, tokens, seleção, menu, painéis, janelas de ficha, vida e sanidade, Dano ou cura, renderer, assets e versão (`modules/arena`, `controllers/arena`).
 - `docs/concepts/ARENA-TURNS.md`: ordem de turnos e iniciativa (`controllers/arenaTurn`, `useArenaTurns`, `ArenaTurnWindow`).
 - `docs/concepts/ARENA-WORLD.md`: Mapa Mundi, névoa, token do grupo, transição pelas nuvens (`controllers/arenaWorld`, `shared/game/worldMap`, `useArenaWorld`).
 - `docs/concepts/VFX.md`: criar ou ajustar efeitos e animações da Arena (registro, kit de energia e fluido, boas práticas, receitas); `docs/concepts/VFX-CATALOG.md`: descrição visual de cada efeito e Ultimate (só ao mexer naquele efeito).

@@ -50,7 +50,7 @@ export const ARENA_EDIT_BATCH_MAX = 100;
 /** Most player accounts one token can list as allowed to see its status. */
 export const ARENA_STATUS_VIEWERS_MAX = 100;
 
-/** Largest damage or healing applied at once through "Aplicar mudança". */
+/** Largest damage or healing applied at once through "Dano ou cura". */
 export const ARENA_CHANGE_AMOUNT_MAX = 999;
 
 export const arenaIdSchema = z.uuid();
@@ -260,7 +260,7 @@ export const moveArenaTokensInputSchema = z.object({
     .refine((moves) => new Set(moves.map((move) => move.tokenId)).size === moves.length),
 });
 
-/** Damage or healing applied to one or more tokens ("Aplicar mudança"); anyone who sees the tokens may apply it. */
+/** Damage or healing applied to one or more tokens ("Dano ou cura"); anyone who sees the tokens may apply it. */
 export const applyArenaChangeInputSchema = z
   .object({
     tokenIds: z

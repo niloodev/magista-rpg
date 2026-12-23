@@ -8,8 +8,10 @@ export interface IArenaTokenMenuItem {
   icon: IconName;
   onSelect: () => void;
   destructive?: boolean;
-  /** Draws a thin line above the item (separates groups). */
-  separated?: boolean;
+  /** Items of the same group come together, under its title. */
+  group: string;
+  /** Key that does the same, shown at the right (`aria-keyshortcuts` syntax). */
+  shortcut?: string;
 }
 
 export interface ArenaTokenMenuProps {
