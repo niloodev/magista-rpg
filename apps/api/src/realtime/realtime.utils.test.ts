@@ -283,4 +283,20 @@ describe("latest throttle", () => {
     push(4);
     expect(sent).toEqual([1, 3, 4]);
   });
+
+  it("does not let an older value that arrives late replace the newest one", () => {
+    vi.useFakeTimers();
+    const sent: number[] = [];
+    const push = createLatestThrottle<number>(
+      (value) => sent.push(value),
+      300,
+      (value, than) => value < than,
+    );
+    push(4);
+    push(6);
+    push(5);
+    vi.advanceTimersByTime(300);
+    expect(sent).toEqual([4, 6]);
+    vi.useRealTimers();
+  });
 });

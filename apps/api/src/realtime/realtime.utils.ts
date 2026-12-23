@@ -268,9 +268,14 @@ export function restrictJournalHistory<
 }
 
 /**
- * Runs `send` at once and then at most every `intervalMs`, always ending with the newest value.
+ * Runs `send` at once and then at most every `intervalMs`, always ending with the newest value. Writes may answer out
+ * of order: a value that is `older` than the one waiting does not take its place.
  */
-export function createLatestThrottle<T>(send: (value: T) => void, intervalMs: number) {
+export function createLatestThrottle<T>(
+  send: (value: T) => void,
+  intervalMs: number,
+  older: (value: T, than: T) => boolean = () => false,
+) {
   let waiting: { value: T } | null = null;
   let open = true;
   const next = () => {
@@ -282,6 +287,7 @@ export function createLatestThrottle<T>(send: (value: T) => void, intervalMs: nu
     setTimeout(next, intervalMs);
   };
   return (value: T): void => {
+    if (waiting && older(value, waiting.value)) return;
     waiting = { value };
     if (open) next();
   };

@@ -107,3 +107,5 @@ Auditoria feita em 2026-11-14 (branch `feat/character-sheet`). Ler ao mexer em a
 3. Evento de socket novo: tipado em `contracts/socket.events.ts`, autorização no handler, pensar em limite de frequência.
 4. Env nova: schema em `core/services/env` + `.env.example` + tabela do README.
 5. Teste unitário do controller (inclusive o caminho negado) e, se for fluxo de usuário, spec e2e.
+
+- **Respostas da API comprimidas** (`deploy/Caddyfile`, `encode` em `/api/*`): comprimir uma resposta que junta um segredo com um texto escolhido por outra pessoa pode vazar o segredo pelo tamanho (BREACH). Aceito: a sessão vai só no cookie httpOnly, a senha gerada sai uma única vez, na resposta de um POST, e o cookie `SameSite=Lax` com CORS só para `WEB_ORIGIN` impede outro site de repetir a leitura. Regra: nunca devolver um segredo que continua valendo junto de um texto que veio de fora.

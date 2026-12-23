@@ -163,12 +163,12 @@ export interface IArenaController {
     id: string,
     input: unknown,
   ) => Result<IArenaTokenChange>;
-  /** Takes the own image off an NPC token (it shows its initial again, as a round token). */
   /**
    * The tokens of a character as its name, images or token settings left them, to send to who sees each one; null
    * when they could not be read.
    */
   characterTokenChanges: (characterId: string) => Promise<IArenaTokenChange[] | null>;
+  /** Takes the own image off an NPC token (it shows its initial again, as a round token). */
   removeTokenImage: (viewer: IViewer, id: string) => Result<IArenaTokenChange>;
   move: (viewer: IViewer, input: unknown) => Result<IArenaMoveChanges>;
   updateTokens: (viewer: IViewer, input: unknown) => Result<IArenaTokenChange[]>;
@@ -177,7 +177,6 @@ export interface IArenaController {
   deleteTokens: (viewer: IViewer, input: unknown) => Result<IArenaTokenRemoval[]>;
   /** Damage or healing from anyone who sees the tokens ("Aplicar mudança"). */
   applyChange: (viewer: IViewer, input: unknown) => Result<IArenaChangeOutcome>;
-  /** Who sees a character status only through token permissions on the live scene (null: nobody extra). */
   /**
    * Who sees each character status only through token permissions on the live scene, in one query; characters
    * nobody extra sees are left out. Null when the lookup failed, so the caller can try again later.

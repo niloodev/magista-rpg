@@ -549,6 +549,7 @@ const arenaRoom = (audience: ArenaAudience) => (audience === "table" ? TABLE_ROO
 const broadcastFog = createLatestThrottle<IArenaWorldChange<IArenaWorldFogEvent>>(
   ({ value, audience }) => io?.to(arenaRoom(audience)).emit("arena:world-fog", value),
   FOG_BROADCAST_MS,
+  (change, than) => change.value.fogVersion < than.value.fogVersion,
 );
 
 /**
