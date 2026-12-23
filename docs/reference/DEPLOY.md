@@ -59,11 +59,15 @@ Se algum link não sair, resolva o envio e rode a mesma lista de novo: quem já 
 | `npm run prod:down`                          | Desliga a mesa. Os dados ficam nos volumes                                                                                                                                  |
 | `npm run prod:status` · `npm run prod:logs`  | Estado dos containers · logs ao vivo (`npm run prod:logs -- api` só da API)                                                                                                 |
 | `npm run prod:backup`                        | Banco (`db.dump`) e imagens (`storage/`) numa pasta datada em `BACKUP_DIR` (padrão `backups/`), guardando as `BACKUP_KEEP` mais novas                                       |
-| `npm run prod:restore -- <pasta>`            | Substitui tudo pelo backup, pedindo confirmação                                                                                                                             |
+| `npm run prod:restore -- <pasta>`            | Substitui tudo pelo backup, pedindo confirmação e guardando antes os dados atuais                                                                                           |
 | `npm run prod:update`                        | Sobe a versão do app (os aparelhos baixam os assets de novo), faz backup se a mesa estiver ligada, recompila e reinicia                                                     |
 | `npm run prod:cli -- <comando> [argumentos]` | Roda um comando da API contra a produção: `account:create-gm`, `account:password`, `account:emails`, `import:roll20`, `import:roll20-pages`, `media:assets`, `storage:dump` |
 
 Os containers usam `restart: unless-stopped`: desligados pelo `prod:down`, ficam desligados. Se o Docker ou o PC reiniciarem com a mesa ligada, ela volta sozinha. Para que ela volte depois de reiniciar o PC, o Docker precisa iniciar com o sistema.
+
+O `prod:restore` desliga a mesa, guarda os dados atuais em `<data>_antes-do-restore` e carrega o backup num banco à parte. A troca só acontece se tudo entrou; se algo falhar antes, o banco da produção não muda e a mesa volta como estava. Backups anteriores a uma migração servem: as que faltam são aplicadas ao religar. As imagens são só acrescentadas, nunca apagadas.
+
+As pastas de backup só podem ser lidas pelo usuário que rodou o comando (elas têm e-mails e hashes de senha). Um backup interrompido não deixa pasta pela metade.
 
 Para o `BACKUP_DIR` ficar fora do WSL (outro disco, uma pasta sincronizada), use um caminho como `/mnt/d/Magista/backups`.
 

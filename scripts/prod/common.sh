@@ -37,6 +37,17 @@ wait_healthy() {
   return 1
 }
 
+wait_storage() {
+  for _ in $(seq 1 30); do
+    if curl -s -o /dev/null "http://127.0.0.1:${PROD_STORAGE_PORT}"; then
+      return 0
+    fi
+    sleep 1
+  done
+  echo "O storage de imagens não respondeu." >&2
+  return 1
+}
+
 use_node() {
   if [[ "$(node -v 2>/dev/null)" == v24.* ]]; then
     return 0
