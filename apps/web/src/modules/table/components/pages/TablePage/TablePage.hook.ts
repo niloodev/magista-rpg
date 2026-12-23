@@ -24,6 +24,7 @@ export function useTablePage() {
   const rolls = useApp((state) => state.table.rolls);
   const rollsLoaded = useApp((state) => state.table.rollsLoaded);
   const [leaving, setLeaving] = useState(false);
+  const [logoutError, setLogoutError] = useState<string | null>(null);
   const [profileOpen, setProfileOpen] = useState(false);
   const presenceHint = useSkeletonHint(PRESENCE_HINT_KEY);
   const { setHint, clearHints } = useSkeletonHintActions();
@@ -40,8 +41,14 @@ export function useTablePage() {
 
   const onLogout = async () => {
     setLeaving(true);
+    setLogoutError(null);
+    const result = await logout({ setSession });
+    if (!result.ok) {
+      setLeaving(false);
+      setLogoutError(result.error);
+      return;
+    }
     clearHints();
-    await logout({ setSession });
     router.replace(TABLE_LOGOUT_REDIRECT_PATH);
   };
 
@@ -56,6 +63,7 @@ export function useTablePage() {
     rolls,
     rollsLoading: !rollsLoaded && connection !== "disconnected",
     leaving,
+    logoutError,
     onLogout,
     profileOpen,
     onOpenProfile: () => setProfileOpen(true),

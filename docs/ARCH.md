@@ -81,7 +81,7 @@ Nomes: componentes/pages/providers em `PascalCase/`; hooks, services e slices em
 
 ## Estado (web)
 
-Zustand 5 com slices: cada feature tem `store/<x>Slice/` (`XState`, `XActions`, `defaultXState`, `createXSlice`). `modules/shell/store/appSlice` combina todos em `createAppStore()` e expõe `useApp(selector)` via context (store criado uma vez por montagem, nada de singleton global). Dados assíncronos ficam como `{ status: LoadStatus, data }`.
+Zustand 5 com slices: cada feature tem `store/<x>Slice/` (`XState`, `XActions`, `defaultXState`, `createXSlice`). `modules/shell/store/appSlice` combina todos em `createAppStore()` e expõe `useApp(selector)` via context (store criado uma vez por montagem, nada de singleton global). Dados assíncronos ficam como `{ status: LoadStatus, data }`. Ao trocar de conta ou sair, `setSession` volta todos os slices ao padrão (`appSlice.utils`): slice novo entra lá também; só sobra o rascunho de ficha ainda não salvo, que só a conta que o escreveu recebe de volta. Só um 401 encerra a sessão na web (`ApiResult.status`); API fora do ar mostra "Tentar de novo" (`SessionGate`) e a mesa tenta reconectar sozinha.
 
 Na web existe um único socket por aba, criado por `modules/table/providers/TableSocketProvider` (layout `(table)`) e lido com `useTableSocket()`.
 

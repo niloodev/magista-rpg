@@ -1,4 +1,4 @@
-import { createEmptySheet, type ICharacter } from "@magista/shared";
+import { createEmptySheet, type ICharacter, type ISession } from "@magista/shared";
 import { describe, expect, it } from "vitest";
 
 import { createAppStore } from "@/modules/shell/store/appSlice/appSlice";
@@ -22,8 +22,11 @@ const character: ICharacter = {
   updatedAt: "v1",
 };
 
-function loaded() {
+const GM_SESSION: ISession = { account: { id: "gm", login: "mestre", role: "GM" } };
+
+function loaded(session: ISession | null = null) {
   const store = createAppStore();
+  store.getState().setSession(session);
   store.getState().startSheetLoad(character.id);
   store.getState().finishSheetLoad(character);
   return store;
@@ -159,10 +162,7 @@ describe("sheet slice", () => {
   });
 
   it("keeps the whole pending draft when the GM is the one viewing", () => {
-    const store = loaded();
-    store.getState().setSession({
-      account: { id: "gm", login: "mestre", role: "GM" },
-    });
+    const store = loaded(GM_SESSION);
     store.getState().editSheet("c1", (sheet) => {
       sheet.identity.level = 7;
       sheet.resources.health = { current: 40, max: 40 };
@@ -194,8 +194,7 @@ describe("sheet slice", () => {
   });
 
   it("takes Arena damage into the GM draft too, after a save moved the base", () => {
-    const store = loaded();
-    store.getState().setSession({ account: { id: "gm", login: "mestre", role: "GM" } });
+    const store = loaded(GM_SESSION);
     store.getState().editSheet("c1", (sheet) => {
       sheet.resources.health = { current: 20, max: 20 };
     });

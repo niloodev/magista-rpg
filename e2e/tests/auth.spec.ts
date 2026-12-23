@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { GM, PLAYER } from "../support/env";
+import { holdApi } from "../support/hold";
 import { loginAs } from "../support/session";
 
 const HINTS_COOKIE = "magista-hints";
@@ -37,6 +38,59 @@ test.describe("autenticação", () => {
     await page.waitForURL("**/login");
     await page.goto("/mesa");
     await page.waitForURL("**/login");
+  });
+
+  test("servidor fora do ar não desloga: oferece tentar de novo e volta para a mesa", async ({
+    page,
+  }) => {
+    await loginAs(page, PLAYER);
+    await page.route("**/auth/me", (route) =>
+      route.fulfill({
+        status: 503,
+        headers: {
+          "access-control-allow-origin": new URL(page.url()).origin,
+          "access-control-allow-credentials": "true",
+        },
+        json: { error: "Banco fora do ar." },
+      }),
+    );
+    await page.reload();
+    await expect(page.getByRole("alert").getByRole("heading")).toHaveText(
+      "Não foi possível falar com o servidor",
+    );
+    await expect(page).toHaveURL(/\/mesa$/);
+    await page.unroute("**/auth/me");
+    await page.getByRole("button", { name: "Tentar de novo" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(PLAYER.login);
+  });
+
+  test("se o servidor não encerra a sessão, a pessoa é avisada e continua na mesa", async ({
+    page,
+  }) => {
+    await loginAs(page, PLAYER);
+    await page.route("**/auth/logout", (route) => route.abort());
+    await page.getByRole("button", { name: "Sair" }).click();
+    await expect(page.getByText(/Não foi possível sair agora/)).toBeVisible();
+    await expect(page).toHaveURL(/\/mesa$/);
+    await page.unroute("**/auth/logout");
+    await page.getByRole("button", { name: "Sair" }).click();
+    await page.waitForURL("**/login");
+  });
+
+  test("quem entra depois na mesma aba não vê as fichas da conta anterior", async ({ page }) => {
+    await loginAs(page, GM);
+    await expect(page.locator("a[href^='/ficha/']").first()).toBeVisible();
+    await page.getByRole("button", { name: "Sair" }).click();
+    await page.waitForURL("**/login");
+    const release = await holdApi(page, /^\/(characters|library)/);
+    await page.fill("#login-character", PLAYER.login);
+    await page.fill("#login-password", PLAYER.password);
+    await page.click("button[type=submit]");
+    await page.waitForURL("**/mesa");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(PLAYER.login);
+    await expect(page.locator("a[href^='/ficha/']")).toHaveCount(0);
+    await release();
+    await expect(page.locator("a[href^='/ficha/']").first()).toBeVisible();
   });
 
   test("acesso rápido de teste entra como Mestre ou personagem (quando ligado)", async ({

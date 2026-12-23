@@ -24,6 +24,7 @@ export function TablePage() {
     rolls,
     rollsLoading,
     leaving,
+    logoutError,
     onLogout,
     profileOpen,
     onOpenProfile,
@@ -73,6 +74,11 @@ export function TablePage() {
             </Button>
           </div>
         </header>
+        {logoutError && (
+          <p role="alert" className="font-sans text-sm text-error">
+            {logoutError}
+          </p>
+        )}
         <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
           <div className="flex flex-col gap-6">
             <CharacterLibrary className="relative z-10" />

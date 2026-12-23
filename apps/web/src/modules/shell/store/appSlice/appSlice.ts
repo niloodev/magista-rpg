@@ -11,9 +11,10 @@ import { createShowcaseSlice } from "@/modules/showcase/store";
 import { createTableSlice } from "@/modules/table/store";
 
 import type { AppStore } from "./appSlice.types";
+import { withSession } from "./appSlice.utils";
 
 /**
- * Creates the app-wide store by combining every feature slice.
+ * Creates the app-wide store by combining every feature slice. Changing the account clears what the others loaded.
  */
 export function createAppStore() {
   return createStore<AppStore>()((...args) => ({
@@ -26,5 +27,6 @@ export function createAppStore() {
     ...createImagesSlice(...args),
     ...createShowcaseSlice(...args),
     ...createJournalSlice(...args),
+    setSession: (data) => args[0]((state) => withSession(state, data)),
   }));
 }
