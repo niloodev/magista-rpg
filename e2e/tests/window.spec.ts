@@ -31,7 +31,8 @@ test.describe("ficha em janela", () => {
     await expect(popup.getByText("Mesa conectada")).toBeVisible();
 
     const note = `janela ${Date.now().toString(36)}`;
-    await popup.getByRole("button", { name: "Editar identidade" }).click();
+    await popup.getByRole("button", { name: /^Ações de/ }).click();
+    await popup.getByRole("menuitem", { name: "Editar identidade" }).click();
     await popup.getByLabel("Variação").fill(note);
     await popup.getByRole("button", { name: "Salvar" }).click();
     await expect(popup.getByText("Salvo", { exact: true })).toBeVisible();
