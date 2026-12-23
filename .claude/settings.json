@@ -15,8 +15,7 @@
       "Bash(docker compose logs:*)",
       "Bash(.claude/hooks/review-gate.sh --mark)",
       "Bash(npm run test:e2e:*)",
-      "Bash(./.claude/hooks/review-gate.sh --mark)",
-      "Bash(/home/ezeq/froggie-projects/magista-rpg/.claude/hooks/review-gate.sh --mark)"
+      "Bash(./.claude/hooks/review-gate.sh --mark)"
     ]
   },
   "hooks": {
