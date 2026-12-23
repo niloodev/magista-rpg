@@ -53,6 +53,7 @@ import { passTurnsOf } from "../controllers.utils";
 import { arenaErrors } from "./arena.errors";
 import type { IArenaController, IArenaControllerDeps, IArenaTokenChange } from "./arena.types";
 import {
+  hasOwnImage,
   sceneAudience,
   statusDelivery,
   tokenAudience,
@@ -380,7 +381,7 @@ export function createArenaController({
       const removed = await scenes.remove(id);
       if (!removed) return { error: arenaErrors.sceneNotFound };
       await cleanup(images.removeScene(id));
-      for (const tokenId of removed.tokenIds) await cleanup(images.removeToken(tokenId));
+      for (const tokenId of removed.legacyTokenIds) await cleanup(images.removeToken(tokenId));
       for (const key of new Set(removed.imageKeys)) await cleanup(assets.release(key));
       return { message: "Cena excluída", payload: { sceneId: id, audience } };
     } catch (error) {
@@ -619,7 +620,8 @@ export function createArenaController({
       await passTurnsOf(turns, await tokens.findManyByIds(parsed.data.ids));
       const removed = await tokens.removeMany(parsed.data.ids);
       if (removed.length === 0) return { error: arenaErrors.tokenNotFound };
-      for (const { id } of removed) await cleanup(images.removeToken(id));
+      for (const { id, imageKey } of removed)
+        if (hasOwnImage(imageKey)) await cleanup(images.removeToken(id));
       const imageKeys = new Set(removed.flatMap((token) => token.imageKey ?? []));
       for (const key of imageKeys) await cleanup(assets.release(key));
       const activeSceneId = await scenes.findActiveSceneId();
@@ -644,7 +646,7 @@ export function createArenaController({
       await passTurnsOf(turns, await tokens.findManyByIds([id]));
       const removed = await tokens.remove(id);
       if (!removed) return { error: arenaErrors.tokenNotFound };
-      await cleanup(images.removeToken(id));
+      if (hasOwnImage(removed.imageKey)) await cleanup(images.removeToken(id));
       await cleanup(assets.release(removed.imageKey));
       const audience = tokenAudience(removed, await scenes.findActiveSceneId());
       return {
@@ -816,8 +818,7 @@ export function createArenaController({
       ];
       const changed = await resources.change({ npcIds, characterIds }, resource, change);
       const changedNpcIds = new Set(changed.npcIds);
-      const changedCharacters = changed.characters;
-      const changedCharacterIds = new Set(changedCharacters.map((character) => character.id));
+      const changedCharacterIds = new Set(changed.sheets.map(({ character }) => character.id));
       const applied = visible.filter((token) =>
         token.characterId
           ? changedCharacterIds.has(token.characterId)
@@ -856,7 +857,7 @@ export function createArenaController({
             };
           }),
           statuses,
-          characters: changedCharacters,
+          sheets: changed.sheets,
         },
       };
     } catch (error) {
@@ -887,8 +888,25 @@ export function createArenaController({
     }
   };
 
+  const characterTokenChanges: IArenaController["characterTokenChanges"] = async (characterId) => {
+    try {
+      const [found, activeSceneId] = await Promise.all([
+        tokens.findManyByCharacter(characterId),
+        scenes.findActiveSceneId(),
+      ]);
+      return found.map((token) => {
+        const audience = tokenAudience(token, activeSceneId);
+        return { token, audience, previousAudience: audience };
+      });
+    } catch (error) {
+      console.error("characterTokenChanges failed:", error);
+      return null;
+    }
+  };
+
   return {
     copyTokens,
+    characterTokenChanges,
     removeTokenImage,
     applyChange,
     characterStatusDeliveries,

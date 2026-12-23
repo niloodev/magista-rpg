@@ -10,6 +10,12 @@ export interface IArenaResourceTargets {
   characterIds: string[];
 }
 
+/** A sheet after the change, and the version it had before. */
+export interface IChangedSheet {
+  character: ICharacter;
+  previousUpdatedAt: string;
+}
+
 export interface IArenaResourceModels {
   /**
    * Changes one resource of NPC tokens and sheets in a single transaction, under row locks: either every
@@ -20,5 +26,5 @@ export interface IArenaResourceModels {
     targets: IArenaResourceTargets,
     resource: ArenaResourceKey,
     change: ResourceChange,
-  ) => Promise<{ npcIds: string[]; characters: ICharacter[] }>;
+  ) => Promise<{ npcIds: string[]; sheets: IChangedSheet[] }>;
 }

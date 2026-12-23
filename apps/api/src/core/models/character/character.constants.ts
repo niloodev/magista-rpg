@@ -1,3 +1,6 @@
+/** The raw Roll20 export stays in the database: it is large and no screen reads it. */
+export const WITHOUT_LEGACY = { legacy: true } as const;
+
 export const SUMMARY_SELECT = {
   id: true,
   name: true,

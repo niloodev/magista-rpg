@@ -9,6 +9,7 @@ import {
   forgetCharacterStatus,
   broadcastCharacterFeatures,
   broadcastCharacterImages,
+  broadcastCharacterTokens,
   broadcastCharacterUpdate,
   broadcastLibraryChanged,
   broadcastRollResult,
@@ -49,7 +50,7 @@ characterRoutes.patch("/:id", async (req, res: AuthedResponse) => {
   const renamed = sendResult(res, result, CHARACTER_ERROR_STATUS);
   if (!renamed) return;
   broadcastLibraryChanged(renamed.accountIds);
-  broadcastArenaRefresh();
+  await broadcastCharacterTokens(renamed.id);
 });
 
 characterRoutes.delete("/:id", async (req, res: AuthedResponse) => {
@@ -124,7 +125,7 @@ characterRoutes.put("/:id/images/:kind", async (req, res: AuthedResponse) => {
   const changed = sendResult(res, result, CHARACTER_ERROR_STATUS);
   if (!changed) return;
   broadcastCharacterImages(changed.images);
-  broadcastArenaRefresh();
+  await broadcastCharacterTokens(changed.images.id);
   broadcastImagesChanged();
 });
 
@@ -138,7 +139,7 @@ characterRoutes.put("/:id/images/:kind/asset", async (req, res: AuthedResponse) 
   const changed = sendResult(res, result, CHARACTER_ERROR_STATUS);
   if (!changed) return;
   broadcastCharacterImages(changed.images);
-  broadcastArenaRefresh();
+  await broadcastCharacterTokens(changed.images.id);
   broadcastImagesChanged();
 });
 
@@ -151,7 +152,7 @@ characterRoutes.delete("/:id/images/:kind", async (req, res: AuthedResponse) => 
   const changed = sendResult(res, result, CHARACTER_ERROR_STATUS);
   if (!changed) return;
   broadcastCharacterImages(changed.images);
-  broadcastArenaRefresh();
+  await broadcastCharacterTokens(changed.images.id);
   broadcastImagesChanged();
 });
 
@@ -164,5 +165,5 @@ characterRoutes.put("/:id/token", async (req, res: AuthedResponse) => {
   const changed = sendResult(res, result, CHARACTER_ERROR_STATUS);
   if (!changed) return;
   broadcastCharacterImages(changed.images);
-  broadcastArenaRefresh();
+  await broadcastCharacterTokens(changed.images.id);
 });

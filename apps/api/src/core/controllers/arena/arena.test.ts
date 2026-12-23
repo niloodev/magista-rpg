@@ -34,6 +34,7 @@ const ANA = "8b3e2d40-ac65-4e60-9daf-4b5c3e7f9012";
 const BRUNO = "9c4f3e51-bd76-4f71-8eb0-5c6d4f8a0123";
 const T_ANA = "1f2e3d4c-5b6a-4978-8a9b-0c1d2e3f4a5b";
 const T_BRUNO = "2a3b4c5d-6e7f-4809-9a1b-2c3d4e5f6a7b";
+const OWN_IMAGE = "arena/tokens/wolf/full.webp";
 const T_WOLF = "3b4c5d6e-7f80-4910-8b2c-3d4e5f6a7b8c";
 const T_HIDDEN = "4c5d6e7f-8091-4a21-9c3d-4e5f6a7b8c9d";
 const T_PREP = "5d6e7f80-91a2-4b32-8d4e-5f6a7b8c9dae";
@@ -206,9 +207,11 @@ function build(
     }),
     remove: vi.fn(async (id) => {
       if (!sceneList.some((scene) => scene.id === id)) return null;
-      const tokenIds = tokenList.filter((entry) => entry.sceneId === id).map((entry) => entry.id);
       tokenList = tokenList.filter((entry) => entry.sceneId !== id);
-      return { tokenIds, imageKeys: ["media/map/full.webp", "media/map/full.webp"] };
+      return {
+        legacyTokenIds: [T_WOLF],
+        imageKeys: ["media/map/full.webp", "media/map/full.webp"],
+      };
     }),
     setMapKey: vi.fn(async (id, key, size) => {
       const scene = sceneList.find((entry) => entry.id === id);
@@ -294,9 +297,17 @@ function build(
     removeMany: vi.fn(async (ids: string[]) =>
       tokenList
         .filter((entry) => ids.includes(entry.id))
-        .map(({ id, sceneId, hidden }) => ({ id, sceneId, hidden, imageKey: null })),
+        .map(({ id, sceneId, hidden }) => ({
+          id,
+          sceneId,
+          hidden,
+          imageKey: id === T_WOLF ? OWN_IMAGE : null,
+        })),
     ),
     listByCharacter: vi.fn(async () => []),
+    findManyByCharacter: vi.fn(async (characterId: string) =>
+      tokenList.filter((entry) => entry.characterId === characterId),
+    ),
     copyMany: vi.fn(async (sceneId: string, copies: { sourceId: string; x: number; y: number }[]) =>
       copies.flatMap(({ sourceId, x, y }, index) => {
         const source = tokenList.find((entry) => entry.id === sourceId);
@@ -369,7 +380,10 @@ function build(
           });
         return {
           npcIds: applyTo(npcStatus, npcIds),
-          characters: applyTo(sheets, characterIds).map((id) => ({ id }) as ICharacter),
+          sheets: applyTo(sheets, characterIds).map((id) => ({
+            character: { id } as ICharacter,
+            previousUpdatedAt: "v1",
+          })),
         };
       },
     ),
@@ -687,7 +701,7 @@ describe("arena controller: GM tools", () => {
       payload: { sceneId: LIVE, audience: "table" },
     });
     expect(images.removeScene).toHaveBeenCalledWith(LIVE);
-    expect(images.removeToken).toHaveBeenCalledTimes(4);
+    expect(images.removeToken).toHaveBeenCalledTimes(1);
     expect(assets.release).toHaveBeenCalledTimes(1);
     expect(assets.release).toHaveBeenCalledWith("media/map/full.webp");
   });
@@ -996,7 +1010,7 @@ describe("arena controller: batch edits", () => {
         { event: { id: T_HIDDEN, sceneId: LIVE }, audience: "gm" },
       ],
     });
-    expect(images.removeToken).toHaveBeenCalledTimes(2);
+    expect(vi.mocked(images.removeToken).mock.calls).toEqual([[T_WOLF]]);
     expect(await controller.deleteTokens(gm, { ids: [MISSING] })).toEqual({
       error: arenaErrors.tokenNotFound,
     });
@@ -1449,6 +1463,21 @@ describe("arena controller: apply change", () => {
       payload: { result: { applied: [T_WOLF] }, statuses: null },
     });
     expect(resources.change).toHaveBeenCalledTimes(1);
+  });
+
+  it("gives the tokens of a character in every scene, each with who sees it", async () => {
+    const { controller, tokens } = build();
+    const changes = await controller.characterTokenChanges(ANA);
+    expect(changes?.length).toBeGreaterThan(0);
+    for (const change of changes ?? []) {
+      expect(change.token.characterId).toBe(ANA);
+      expect(change.audience).toBe(
+        change.token.sceneId === LIVE && !change.token.hidden ? "table" : "gm",
+      );
+      expect(change.previousAudience).toBe(change.audience);
+    }
+    vi.mocked(tokens.findManyByCharacter).mockRejectedValueOnce(new Error("down"));
+    expect(await controller.characterTokenChanges(ANA)).toBeNull();
   });
 
   it("tells a failed status lookup apart from nobody to tell", async () => {

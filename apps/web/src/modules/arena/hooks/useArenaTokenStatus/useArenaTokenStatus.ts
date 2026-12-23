@@ -7,6 +7,7 @@ import {
   type IAccount,
   type IArenaCharacterStatusEvent,
   type IArenaEffectEvent,
+  type ICharacterResourcesEvent,
   type ICharacterUpdatedEvent,
 } from "@magista/shared";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -85,6 +86,8 @@ export function useArenaTokenStatus({
       applyCharacterStatus(character.id, { health, sanity });
       applyLibraryEffects(character.id, character.sheet.effects);
     };
+    const onCharacterResources = ({ id, resources }: ICharacterResourcesEvent) =>
+      applyCharacterStatus(id, { health: resources.health, sanity: resources.sanity });
     const onEffect = ({ sceneId, effects }: IArenaEffectEvent) => {
       if (store.getState().arena.view?.scene?.id === sceneId)
         controlsRef.current?.playEffects(effects);
@@ -92,11 +95,13 @@ export function useArenaTokenStatus({
     socket.on("arena:status", applyArenaStatus);
     socket.on("arena:character-status", onCharacterStatus);
     socket.on("character:updated", onCharacterUpdated);
+    socket.on("character:resources", onCharacterResources);
     socket.on("arena:effect", onEffect);
     return () => {
       socket.off("arena:status", applyArenaStatus);
       socket.off("arena:character-status", onCharacterStatus);
       socket.off("character:updated", onCharacterUpdated);
+      socket.off("character:resources", onCharacterResources);
       socket.off("arena:effect", onEffect);
     };
   }, [socket, store, controlsRef]);

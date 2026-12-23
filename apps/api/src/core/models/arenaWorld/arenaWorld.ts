@@ -36,10 +36,17 @@ const moveParty: IArenaWorldModels["moveParty"] = async (party) => {
 
 const changeFog: IArenaWorldModels["changeFog"] = async (apply) =>
   getDatabase().$transaction(async (tx) => {
-    await tx.arenaState.upsert({ where: SINGLETON, create: {}, update: {} });
-    const [locked] = await tx.$queryRaw<ArenaWorldRow[]>`
-      SELECT "worldMapLive", "activeSceneId", "partyX", "partyY", "fogMask", "fogVersion"
-      FROM "arena_state" WHERE "singleton" = true FOR UPDATE`;
+    const lock = async () => {
+      const [row] = await tx.$queryRaw<ArenaWorldRow[]>`
+        SELECT "worldMapLive", "activeSceneId", "partyX", "partyY", "fogMask", "fogVersion"
+        FROM "arena_state" WHERE "singleton" = true FOR UPDATE`;
+      return row;
+    };
+    let locked = await lock();
+    if (!locked) {
+      await tx.arenaState.upsert({ where: SINGLETON, create: {}, update: {} });
+      locked = await lock();
+    }
     const current = toArenaWorldState(locked ?? null);
     const fog = apply(current.fog);
     const row = await tx.arenaState.update({

@@ -266,3 +266,23 @@ export function restrictJournalHistory<
     return accountIds.length > 0 ? [{ ...stored, accountIds }] : [];
   });
 }
+
+/**
+ * Runs `send` at once and then at most every `intervalMs`, always ending with the newest value.
+ */
+export function createLatestThrottle<T>(send: (value: T) => void, intervalMs: number) {
+  let waiting: { value: T } | null = null;
+  let open = true;
+  const next = () => {
+    const queued = waiting;
+    waiting = null;
+    open = queued === null;
+    if (!queued) return;
+    send(queued.value);
+    setTimeout(next, intervalMs);
+  };
+  return (value: T): void => {
+    waiting = { value };
+    if (open) next();
+  };
+}

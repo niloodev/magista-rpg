@@ -12,7 +12,7 @@ import type { Character } from "@/generated/prisma/client";
 /**
  * Maps a database character row to the character DTO, upgrading old sheet versions.
  */
-export function toCharacter(row: Character): ICharacter {
+export function toCharacter(row: Omit<Character, "legacy">): ICharacter {
   return {
     id: row.id,
     name: row.name,

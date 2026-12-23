@@ -11,6 +11,7 @@ import {
   type ICharacterFeaturesEvent,
   type ICharacterImages,
   type IArenaTurnEntry,
+  type IArenaWorldFogEvent,
   type IMarkedShare,
   type IRollResult,
   tokenForPlayers,
@@ -24,6 +25,7 @@ import {
   type IArenaStatusDelivery,
   type IArenaTokenChange,
   type IArenaTokenRemoval,
+  type IChangedSheet,
 } from "@/core/controllers/arena";
 import {
   arenaTurnController,
@@ -31,6 +33,7 @@ import {
   type IArenaTurnPendingDelivery,
   type IArenaTurnRolls,
 } from "@/core/controllers/arenaTurn";
+import type { IArenaWorldChange } from "@/core/controllers/arenaWorld";
 import { characterController } from "@/core/controllers/character";
 import {
   buildMarkedController,
@@ -57,11 +60,12 @@ import {
   registerShowcaseHandlers,
 } from "./handlers";
 import { authenticateSocket } from "./realtime.auth";
-import { ACCESS_RETRY_DELAYS_MS } from "./realtime.constants";
+import { ACCESS_RETRY_DELAYS_MS, FOG_BROADCAST_MS } from "./realtime.constants";
 import type { RealtimeServer, RealtimeSocket } from "./realtime.types";
 import {
   accountRoom,
   characterRoom,
+  createLatestThrottle,
   effectEmits,
   groupTokenChanges,
   statusEmits,
@@ -144,12 +148,12 @@ export function createRealtime(httpServer: HttpServer): RealtimeServer {
     });
     registerArenaHandlers(socket, {
       onMoved: broadcastArenaTokens,
-      onChanged: ({ effects, statuses, characters }) => {
+      onChanged: ({ effects, statuses, sheets }) => {
         broadcastArenaEffects(effects);
         if (statuses) broadcastArenaStatuses(statuses);
         else broadcastArenaRefresh();
-        for (const character of characters) emitCharacterUpdated(character, null);
-        void broadcastCharacterStatuses(characters);
+        for (const sheet of sheets) emitCharacterResources(sheet);
+        void broadcastCharacterStatuses(sheets.map(({ character }) => character));
       },
     });
     registerArenaTurnHandlers(socket, {
@@ -162,9 +166,7 @@ export function createRealtime(httpServer: HttpServer): RealtimeServer {
       onPartyMoved: ({ value, audience }) => {
         io?.to(arenaRoom(audience)).emit("arena:world-party", value);
       },
-      onFogChanged: ({ value, audience }) => {
-        io?.to(arenaRoom(audience)).emit("arena:world-fog", value);
-      },
+      onFogChanged: broadcastFog,
     });
   });
   io = server;
@@ -327,6 +329,16 @@ export function broadcastCharacterUpdate(character: ICharacter, origin: string |
 
 function emitCharacterUpdated(character: ICharacter, origin: string | null): void {
   io?.to([characterRoom(character.id), GM_ROOM]).emit("character:updated", { character, origin });
+}
+
+function emitCharacterResources({ character, previousUpdatedAt }: IChangedSheet): void {
+  const { id, sheet, updatedAt } = character;
+  io?.to([characterRoom(id), GM_ROOM]).emit("character:resources", {
+    id,
+    resources: sheet.resources,
+    previousUpdatedAt,
+    updatedAt,
+  });
 }
 
 const sentCharacterResources = new Map<string, string>();
@@ -531,6 +543,25 @@ export async function syncMarkedCharacter(characterId: string): Promise<void> {
 const arenaRoom = (audience: ArenaAudience) => (audience === "table" ? TABLE_ROOM : GM_ROOM);
 
 /**
+ * Sends the fog while the GM paints at most once per `FOG_BROADCAST_MS`, always ending with the newest one: each
+ * event carries the whole mask, so the ones in between add nothing.
+ */
+const broadcastFog = createLatestThrottle<IArenaWorldChange<IArenaWorldFogEvent>>(
+  ({ value, audience }) => io?.to(arenaRoom(audience)).emit("arena:world-fog", value),
+  FOG_BROADCAST_MS,
+);
+
+/**
+ * Sends the tokens of a character again after its name, images or token settings changed, in every scene, each to
+ * who sees it. If they cannot be read, the Arena tabs fetch everything again.
+ */
+export async function broadcastCharacterTokens(characterId: string): Promise<void> {
+  const changes = await arenaController.characterTokenChanges(characterId);
+  if (changes) broadcastArenaTokens(changes);
+  else broadcastArenaRefresh();
+}
+
+/**
  * Pushes a created or changed token to who may see it (players never get a name the GM hid). A token that left the players' view (hidden) is removed
  * from their tabs; GM sockets are also in the table room, so they are excluded from that removal.
  */
@@ -628,7 +659,7 @@ export function broadcastArenaScene(
 }
 
 /**
- * Asks tabs to refetch the Arena after a change outside it (character renamed, new images, access or deletion):
+ * Asks tabs to refetch the Arena after a change outside it (access to a character or its deletion):
  * the given accounts and the GM, or the whole table when no account is given.
  */
 export function broadcastArenaRefresh(accountIds?: string[]): void {

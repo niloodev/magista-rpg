@@ -104,6 +104,24 @@ describe("sheet slice", () => {
     expect(entry(store)?.saveStatus).toBe("pending");
   });
 
+  it("takes damage from the Arena on top of the version it changed, and asks for the sheet otherwise", () => {
+    const store = loaded();
+    const { resources } = createEmptySheet();
+    const damaged = { ...resources, health: { current: 7, max: 20 } };
+    const event = { id: "c1", resources: damaged, updatedAt: "v8" };
+    const apply = store.getState().applyRemoteResources;
+    expect(apply({ ...event, previousUpdatedAt: "v7" })).toBe(false);
+    expect(entry(store)?.character?.updatedAt).toBe(character.updatedAt);
+    expect(apply({ ...event, previousUpdatedAt: character.updatedAt })).toBe(true);
+    expect(entry(store)?.character).toMatchObject({
+      name: character.name,
+      updatedAt: "v8",
+      sheet: { resources: { health: { current: 7, max: 20 } } },
+    });
+    expect(apply({ ...event, previousUpdatedAt: "v6", updatedAt: "v7" })).toBe(true);
+    expect(apply({ ...event, id: "closed", previousUpdatedAt: "v1" })).toBe(true);
+  });
+
   it("keeps the newer remote version when the answer of an older save arrives late", () => {
     const store = loaded();
     store.getState().editSheet("c1", (sheet) => void (sheet.identity.alignmentNote = "a"));

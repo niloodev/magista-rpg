@@ -28,3 +28,6 @@ export const ARENA_WORLD_PAINT_LIMIT = 24;
 export const ARENA_WORLD_PAINT_WINDOW_MS = 1000;
 
 export const ARENA_WORLD_PAINT_THROTTLED_ERROR = "Calma! Pincel rápido demais.";
+
+/** Shortest time between two broadcasts of the world map fog while the GM paints. */
+export const FOG_BROADCAST_MS = 300;

@@ -1,5 +1,6 @@
 import type { IArenaToken, IArenaTokenStatusAccess, IUpdateArenaTokenInput } from "@magista/shared";
 
+import { assetIdOf } from "@/core/services/media";
 import type { IArenaTokenStatusRow, IUpdateArenaTokenRow } from "@/core/models/arenaToken";
 
 import type { ArenaAudience, IArenaStatusDelivery } from "./arena.types";
@@ -13,6 +14,11 @@ export function tokenAudience(
   activeSceneId: string | null,
 ): ArenaAudience {
   return token.sceneId === activeSceneId && !token.hidden ? "table" : "gm";
+}
+
+/** Whether a token has an image file of its own, from before the image library (then it goes away with the token). */
+export function hasOwnImage(imageKey: string | null): boolean {
+  return imageKey !== null && !assetIdOf(imageKey);
 }
 
 /**

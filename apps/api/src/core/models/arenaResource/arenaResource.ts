@@ -1,6 +1,6 @@
 import { sheetResourceOf, type ArenaResourceKey } from "@magista/shared";
 
-import { toCharacter } from "@/core/models/character";
+import { toCharacter, WITHOUT_LEGACY } from "@/core/models/character";
 import { getDatabase } from "@/core/services/database";
 import { Prisma } from "@/generated/prisma/client";
 
@@ -46,8 +46,8 @@ async function changeSheets(
   change: ResourceChange,
 ) {
   if (ids.length === 0) return [];
-  const rows = await tx.$queryRaw<{ id: string; resources: unknown }[]>`
-    SELECT "id", "sheet" -> 'resources' AS "resources" FROM "characters"
+  const rows = await tx.$queryRaw<{ id: string; resources: unknown; updatedAt: Date }[]>`
+    SELECT "id", "sheet" -> 'resources' AS "resources", "updatedAt" FROM "characters"
     WHERE "id" IN (${uuidList(ids)})
     ORDER BY "id" FOR UPDATE`;
   const updates = rows.flatMap((row) => {
@@ -62,15 +62,26 @@ async function changeSheets(
       "updatedAt" = ${new Date()}
     FROM (VALUES ${currentValues(updates)}) AS v("id", "current")
     WHERE c."id" = v."id"`;
-  return tx.character.findMany({ where: { id: { in: updates.map((update) => update.id) } } });
+  const previous = new Map(rows.map((row) => [row.id, row.updatedAt]));
+  const changed = await tx.character.findMany({
+    where: { id: { in: updates.map((update) => update.id) } },
+    omit: WITHOUT_LEGACY,
+  });
+  return changed.map((row) => ({ row, previousUpdatedAt: previous.get(row.id) ?? row.updatedAt }));
 }
 
 const change: IArenaResourceModels["change"] = async (targets, resource, apply) => {
-  const { npcIds, rows } = await getDatabase().$transaction(async (tx) => ({
+  const { npcIds, sheets } = await getDatabase().$transaction(async (tx) => ({
     npcIds: await changeNpcs(tx, targets.npcIds, resource, apply),
-    rows: await changeSheets(tx, targets.characterIds, resource, apply),
+    sheets: await changeSheets(tx, targets.characterIds, resource, apply),
   }));
-  return { npcIds, characters: rows.map(toCharacter) };
+  return {
+    npcIds,
+    sheets: sheets.map(({ row, previousUpdatedAt }) => ({
+      character: toCharacter(row),
+      previousUpdatedAt: previousUpdatedAt.toISOString(),
+    })),
+  };
 };
 
 export const arenaResourceModels: IArenaResourceModels = { change };

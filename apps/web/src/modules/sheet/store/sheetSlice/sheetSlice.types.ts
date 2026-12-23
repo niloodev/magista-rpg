@@ -3,6 +3,7 @@ import type {
   ICharacter,
   ICharacterFeaturesEvent,
   ICharacterImages,
+  ICharacterResourcesEvent,
 } from "@magista/shared";
 
 import type { SaveStatus, SheetMutator } from "@/modules/sheet/sheet.types";
@@ -41,6 +42,11 @@ export interface SheetActions {
   /** Forgets the sheet and its draft, leaving only the reason (the account no longer has it). */
   dropSheet: (characterId: string, error: string) => void;
   applyRemoteCharacter: (character: ICharacter) => void;
+  /**
+   * Damage or healing from the Arena on an open sheet. False when the version here is not the one it changed (an
+   * event was missed): the sheet has to be fetched.
+   */
+  applyRemoteResources: (event: ICharacterResourcesEvent) => boolean;
   replaceCharacter: (character: ICharacter) => void;
   applySheetImages: (images: ICharacterImages) => void;
   applySheetFeatures: (event: ICharacterFeaturesEvent) => void;

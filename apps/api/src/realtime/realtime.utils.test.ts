@@ -1,7 +1,8 @@
 import { GM_ROOM, TABLE_ROOM } from "@magista/shared";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
+  createLatestThrottle,
   groupByCharacter,
   withinGate,
   effectEmits,
@@ -262,5 +263,24 @@ describe("turn roll helpers", () => {
     expect(restrictJournalHistory(history, "d1", null)).toEqual([
       { entry: card("d2"), accountIds: null },
     ]);
+  });
+});
+
+describe("latest throttle", () => {
+  beforeEach(() => void vi.useFakeTimers());
+  afterEach(() => void vi.useRealTimers());
+
+  it("sends the first at once, then only the newest of each interval", () => {
+    const sent: number[] = [];
+    const push = createLatestThrottle<number>((value) => sent.push(value), 300);
+    push(1);
+    push(2);
+    push(3);
+    expect(sent).toEqual([1]);
+    vi.advanceTimersByTime(300);
+    expect(sent).toEqual([1, 3]);
+    vi.advanceTimersByTime(300);
+    push(4);
+    expect(sent).toEqual([1, 3, 4]);
   });
 });

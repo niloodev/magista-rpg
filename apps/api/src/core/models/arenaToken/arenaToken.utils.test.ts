@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { tokenImageUrls, tokenStatusOf } from "./arenaToken.utils";
+import { groupPatches, tokenImageUrls, tokenStatusOf } from "./arenaToken.utils";
 
 const ASSET = "media/6f1c0b2e-8a43-4c4e-9b8d-2f3a1c5d7e90/full.webp";
 const THUMB = "/media/media/6f1c0b2e-8a43-4c4e-9b8d-2f3a1c5d7e90/thumb.webp";
@@ -95,5 +95,20 @@ describe("tokenStatusOf", () => {
       health: { current: 4, max: 10 },
       sanity: { current: null, max: null },
     });
+  });
+});
+
+describe("batch patches", () => {
+  it("joins the tokens that get the same change", () => {
+    expect(
+      groupPatches([
+        { id: "a", patch: { hidden: true } },
+        { id: "b", patch: { size: 140 } },
+        { id: "c", patch: { hidden: true } },
+      ]),
+    ).toEqual([
+      { ids: ["a", "c"], patch: { hidden: true } },
+      { ids: ["b"], patch: { size: 140 } },
+    ]);
   });
 });

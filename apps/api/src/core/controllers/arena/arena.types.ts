@@ -6,7 +6,6 @@ import type {
   IArenaChangeResult,
   IArenaTokenStatus,
   IArenaTokenStatusAccess,
-  ICharacter,
   IArenaFolder,
   IArenaLibrary,
   IArenaScene,
@@ -15,7 +14,7 @@ import type {
   IArenaView,
 } from "@magista/shared";
 
-import type { IArenaResourceModels } from "@/core/models/arenaResource";
+import type { IArenaResourceModels, IChangedSheet } from "@/core/models/arenaResource";
 import type { IArenaSceneModels } from "@/core/models/arenaScene";
 import type { IArenaSceneFolderModels } from "@/core/models/arenaSceneFolder";
 import type { IArenaTokenModels } from "@/core/models/arenaToken";
@@ -106,13 +105,15 @@ export interface IArenaEffectDelivery {
   effect?: ArenaEffectStyle;
 }
 
+export type { IChangedSheet };
+
 export interface IArenaChangeOutcome {
   result: IArenaChangeResult;
   effects: IArenaEffectDelivery[];
   /** New status of the NPC tokens; null when the change was stored but they could not be read back. */
   statuses: IArenaStatusDelivery[] | null;
   /** Sheets that changed (their tokens follow them). */
-  characters: ICharacter[];
+  sheets: IChangedSheet[];
 }
 
 export interface IArenaTokenRemoval {
@@ -163,6 +164,11 @@ export interface IArenaController {
     input: unknown,
   ) => Result<IArenaTokenChange>;
   /** Takes the own image off an NPC token (it shows its initial again, as a round token). */
+  /**
+   * The tokens of a character as its name, images or token settings left them, to send to who sees each one; null
+   * when they could not be read.
+   */
+  characterTokenChanges: (characterId: string) => Promise<IArenaTokenChange[] | null>;
   removeTokenImage: (viewer: IViewer, id: string) => Result<IArenaTokenChange>;
   move: (viewer: IViewer, input: unknown) => Result<IArenaMoveChanges>;
   updateTokens: (viewer: IViewer, input: unknown) => Result<IArenaTokenChange[]>;

@@ -107,4 +107,6 @@ export interface IArenaTokenModels {
   listStatuses: (query: ArenaStatusQuery) => Promise<IArenaTokenStatusRow[]>;
   /** Tokens of a character in every scene (the ones that go away with the sheet). */
   listByCharacter: (characterId: string) => Promise<Pick<IArenaToken, "id" | "sceneId">[]>;
+  /** The same tokens, whole. */
+  findManyByCharacter: (characterId: string) => Promise<IArenaToken[]>;
 }

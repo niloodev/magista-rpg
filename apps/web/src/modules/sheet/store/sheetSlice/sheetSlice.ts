@@ -11,7 +11,7 @@ import {
   withSavedRevision,
 } from "./sheetSlice.utils";
 
-export const createSheetSlice: StateCreator<AppStore, [], [], SheetSlice> = (set) => ({
+export const createSheetSlice: StateCreator<AppStore, [], [], SheetSlice> = (set, get) => ({
   ...defaultSheetState,
   startSheetLoad: (characterId) =>
     set((state) => {
@@ -121,4 +121,15 @@ export const createSheetSlice: StateCreator<AppStore, [], [], SheetSlice> = (set
         entry.character ? withRemoteCharacter(entry, character, viewerIsGm) : null,
       );
     }),
+  applyRemoteResources: ({ id, resources, previousUpdatedAt, updatedAt }) => {
+    const current = get().sheets[id]?.character;
+    if (!current || current.updatedAt >= updatedAt) return true;
+    if (current.updatedAt !== previousUpdatedAt) return false;
+    get().applyRemoteCharacter({
+      ...current,
+      sheet: { ...current.sheet, resources },
+      updatedAt,
+    });
+    return true;
+  },
 });

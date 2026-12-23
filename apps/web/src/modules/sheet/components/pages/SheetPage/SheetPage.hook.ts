@@ -3,6 +3,7 @@
 import {
   deriveSheet,
   isErrorResult,
+  type ICharacterResourcesEvent,
   type ICharacterUpdatedEvent,
   type IPingEntry,
   type IRollKind,
@@ -87,18 +88,24 @@ export function useSheetPage({ characterId, variant = "page" }: SheetPageProps) 
     const onUpdated = ({ character, origin }: ICharacterUpdatedEvent) => {
       if (origin !== CLIENT_ID) store.getState().applyRemoteCharacter(character);
     };
+    const refetch = () =>
+      void fetchCharacter(characterId).then((result) => {
+        if (!isErrorResult(result)) store.getState().applyRemoteCharacter(result.payload);
+      });
+    const onResources = (event: ICharacterResourcesEvent) => {
+      if (event.id === characterId && !store.getState().applyRemoteResources(event)) refetch();
+    };
     let connectedBefore = socket.connected;
     const onReconnect = () => {
-      if (connectedBefore)
-        void fetchCharacter(characterId).then((result) => {
-          if (!isErrorResult(result)) store.getState().applyRemoteCharacter(result.payload);
-        });
+      if (connectedBefore) refetch();
       connectedBefore = true;
     };
     socket.on("character:updated", onUpdated);
+    socket.on("character:resources", onResources);
     socket.on("connect", onReconnect);
     return () => {
       socket.off("character:updated", onUpdated);
+      socket.off("character:resources", onResources);
       socket.off("connect", onReconnect);
     };
   }, [socket, store, characterId]);

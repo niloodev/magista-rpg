@@ -10,12 +10,12 @@ import { getDatabase } from "@/core/services/database";
 import { characterTokenFields, characterImageUrls } from "@/core/services/media";
 import type { Prisma } from "@/generated/prisma/client";
 
-import { SUMMARY_SELECT } from "./character.constants";
+import { SUMMARY_SELECT, WITHOUT_LEGACY } from "./character.constants";
 import type { ICharacterModels } from "./character.types";
 import { toCharacter, toCharacterSummary } from "./character.utils";
 
 const findById: ICharacterModels["findById"] = async (id) => {
-  const row = await getDatabase().character.findUnique({ where: { id } });
+  const row = await getDatabase().character.findUnique({ where: { id }, omit: WITHOUT_LEGACY });
   return row ? toCharacter(row) : null;
 };
 
@@ -59,6 +59,7 @@ const listAccountIds: ICharacterModels["listAccountIds"] = async (characterId) =
 const findByAccountAndName: ICharacterModels["findByAccountAndName"] = async (accountId, name) => {
   const row = await getDatabase().character.findFirst({
     where: { name: { equals: name.trim(), mode: "insensitive" }, access: { some: { accountId } } },
+    omit: WITHOUT_LEGACY,
   });
   return row ? toCharacter(row) : null;
 };
@@ -224,9 +225,11 @@ const upsertCharacter: ICharacterModels["upsertCharacter"] = async (input) => {
     ? await getDatabase().character.update({
         where: { id: input.id },
         data: { ...data, access },
+        omit: WITHOUT_LEGACY,
       })
     : await getDatabase().character.create({
         data: { ...data, access: { create: input.accountIds.map((accountId) => ({ accountId })) } },
+        omit: WITHOUT_LEGACY,
       });
   return toCharacter(row);
 };

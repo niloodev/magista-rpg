@@ -1,7 +1,8 @@
 import { fitBoard, resolveBoard, scaleBoardPoint, type IArenaBounds } from "@magista/shared";
 
 import { getDatabase } from "@/core/services/database";
-import type { Prisma } from "@/generated/prisma/client";
+import { assetIdOf } from "@/core/services/media";
+import { Prisma } from "@/generated/prisma/client";
 
 import { SCENE_ORDER } from "./arenaScene.constants";
 import type { IArenaSceneModels } from "./arenaScene.types";
@@ -26,8 +27,17 @@ const rescaleTokens = async (tx: Transaction, id: string, from: IArenaBounds, to
     where: { sceneId: id },
     select: { id: true, x: true, y: true },
   });
-  for (const token of tokens)
-    await tx.arenaToken.update({ where: { id: token.id }, data: scaleBoardPoint(token, from, to) });
+  if (tokens.length === 0) return;
+  const values = Prisma.join(
+    tokens.map((token) => {
+      const { x, y } = scaleBoardPoint(token, from, to);
+      return Prisma.sql`(${token.id}::uuid, ${x}::float8, ${y}::float8)`;
+    }),
+  );
+  await tx.$executeRaw`
+    UPDATE "arena_tokens" t SET "x" = v."x", "y" = v."y", "updatedAt" = ${new Date()}
+    FROM (VALUES ${values}) AS v("id", "x", "y")
+    WHERE t."id" = v."id"`;
 };
 
 const list: IArenaSceneModels["list"] = async () => {
@@ -66,7 +76,9 @@ const remove: IArenaSceneModels["remove"] = async (id) =>
     if (count !== 1) return null;
     const imageKeys = [scene?.mapKey ?? null, ...tokens.map((token) => token.imageKey)];
     return {
-      tokenIds: tokens.map((token) => token.id),
+      legacyTokenIds: tokens
+        .filter(({ imageKey }) => imageKey !== null && !assetIdOf(imageKey))
+        .map((token) => token.id),
       imageKeys: imageKeys.filter((key): key is string => key !== null),
     };
   });

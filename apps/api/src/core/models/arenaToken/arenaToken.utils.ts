@@ -3,6 +3,8 @@ import type { IArenaToken, IArenaTokenStatus, TokenStyle } from "@magista/shared
 
 import { characterImageUrls, mediaUrlOf, thumbUrlOf } from "@/core/services/media";
 
+import type { IUpdateArenaTokenRow } from "./arenaToken.types";
+
 interface ArenaTokenRow {
   id: string;
   sceneId: string;
@@ -114,4 +116,20 @@ export function tokenStatusOf(row: ArenaTokenStatusSqlRow): IArenaTokenStatus {
     health: { current: row.healthCurrent, max: row.healthMax },
     sanity: { current: row.sanityCurrent, max: row.sanityMax },
   };
+}
+
+/**
+ * Joins the tokens that get the same patch, so a batch edit writes once per different patch and not once per token.
+ */
+export function groupPatches(
+  patches: { id: string; patch: IUpdateArenaTokenRow }[],
+): { ids: string[]; patch: IUpdateArenaTokenRow }[] {
+  const groups = new Map<string, { ids: string[]; patch: IUpdateArenaTokenRow }>();
+  for (const { id, patch } of patches) {
+    const key = JSON.stringify(patch);
+    const group = groups.get(key);
+    if (group) group.ids.push(id);
+    else groups.set(key, { ids: [id], patch });
+  }
+  return [...groups.values()];
 }

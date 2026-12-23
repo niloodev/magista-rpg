@@ -7,7 +7,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { TOKEN_INCLUDE, TOKEN_ORDER } from "./arenaToken.constants";
 import type { IArenaTokenModels, IUpdateArenaTokenRow } from "./arenaToken.types";
 import type { ArenaTokenStatusSqlRow } from "./arenaToken.utils";
-import { toArenaToken, tokenStatusOf } from "./arenaToken.utils";
+import { groupPatches, toArenaToken, tokenStatusOf } from "./arenaToken.utils";
 
 const listByScene: IArenaTokenModels["listByScene"] = async (sceneId, { includeHidden }) => {
   const rows = await getDatabase().arenaToken.findMany({
@@ -38,8 +38,17 @@ const listByCharacter: IArenaTokenModels["listByCharacter"] = async (characterId
     select: { id: true, sceneId: true },
   });
 
+const findManyByCharacter: IArenaTokenModels["findManyByCharacter"] = async (characterId) => {
+  const rows = await getDatabase().arenaToken.findMany({
+    where: { characterId },
+    include: TOKEN_INCLUDE,
+  });
+  return rows.map(toArenaToken);
+};
+
 /**
  * Moves a batch of tokens in one statement (the guard keeps a player's moves on visible tokens of the live scene).
+ * The rows are locked in order, so two people moving the same tokens never wait on each other in a circle.
  */
 const moveMany: IArenaTokenModels["moveMany"] = async (moves, guard) => {
   if (moves.length === 0) return [];
@@ -50,8 +59,11 @@ const moveMany: IArenaTokenModels["moveMany"] = async (moves, guard) => {
     ? Prisma.sql`AND t."sceneId" = ${guard.sceneId}::uuid AND t."hidden" = false`
     : Prisma.empty;
   const moved = await getDatabase().$queryRaw<{ id: string }[]>`
+    WITH v("id", "x", "y") AS (VALUES ${values}), locked AS MATERIALIZED (
+      SELECT "id" FROM "arena_tokens" WHERE "id" IN (SELECT "id" FROM v) ORDER BY "id" FOR UPDATE
+    )
     UPDATE "arena_tokens" t SET "x" = v."x", "y" = v."y", "updatedAt" = ${new Date()}
-    FROM (VALUES ${values}) AS v("id", "x", "y")
+    FROM v JOIN locked ON locked."id" = v."id"
     WHERE t."id" = v."id" ${guardSql}
     RETURNING t."id"`;
   return findManyByIds(moved.map((row) => row.id));
@@ -139,31 +151,38 @@ const copyMany: IArenaTokenModels["copyMany"] = async (sceneId, copies) => {
 };
 
 /**
- * Writes one patch inside a transaction: the columns, then the status viewers when the patch replaces them.
+ * Writes one patch on every given token inside a transaction: the columns, then the status viewers when the patch
+ * replaces them. Returns the tokens that exist.
  */
 const writePatch = async (
   tx: Prisma.TransactionClient,
-  id: string,
+  ids: string[],
   patch: IUpdateArenaTokenRow,
-) => {
+): Promise<string[]> => {
   const { statusViewerIds, ...data } = patch;
-  const { count } = await tx.arenaToken.updateMany({ where: { id }, data });
-  if (count !== 1) return false;
-  if (statusViewerIds) {
-    await tx.arenaTokenStatusViewer.deleteMany({ where: { tokenId: id } });
+  const rows = await tx.arenaToken.updateManyAndReturn({
+    where: { id: { in: ids } },
+    data,
+    select: { id: true },
+  });
+  const updated = rows.map((row) => row.id);
+  if (statusViewerIds && updated.length > 0) {
+    await tx.arenaTokenStatusViewer.deleteMany({ where: { tokenId: { in: updated } } });
     if (statusViewerIds.length > 0) {
       await tx.arenaTokenStatusViewer.createMany({
-        data: statusViewerIds.map((accountId) => ({ tokenId: id, accountId })),
+        data: updated.flatMap((tokenId) =>
+          statusViewerIds.map((accountId) => ({ tokenId, accountId })),
+        ),
         skipDuplicates: true,
       });
     }
   }
-  return true;
+  return updated;
 };
 
 const update: IArenaTokenModels["update"] = async (id, input) => {
-  const updated = await getDatabase().$transaction((tx) => writePatch(tx, id, input));
-  return updated ? findById(id) : null;
+  const updated = await getDatabase().$transaction((tx) => writePatch(tx, [id], input));
+  return updated.length > 0 ? findById(id) : null;
 };
 
 const remove: IArenaTokenModels["remove"] = async (id) =>
@@ -181,9 +200,8 @@ const updateMany: IArenaTokenModels["updateMany"] = async (patches) => {
   if (patches.length === 0) return [];
   const updatedIds = await getDatabase().$transaction(async (tx) => {
     const ids: string[] = [];
-    for (const { id, patch } of patches) {
-      if (await writePatch(tx, id, patch)) ids.push(id);
-    }
+    for (const { ids: group, patch } of groupPatches(patches))
+      ids.push(...(await writePatch(tx, group, patch)));
     return ids;
   });
   return findManyByIds(updatedIds);
@@ -257,6 +275,7 @@ export const arenaTokenModels: IArenaTokenModels = {
   findById,
   findManyByIds,
   listByCharacter,
+  findManyByCharacter,
   moveMany,
   create,
   copyMany,

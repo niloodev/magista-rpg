@@ -15,6 +15,7 @@ import type {
   IRollResult,
 } from "../game/rolls/rolls.types";
 import type { AccountRole } from "../schemas/account";
+import type { ICharacterSheet } from "../schemas/character";
 import type {
   IJournalChangedEvent,
   IJournalRevealed,
@@ -73,9 +74,19 @@ export interface ICharacterUpdatedEvent {
   origin: string | null;
 }
 
+/** Damage or healing on a sheet: only what changed, with the version it applies to and the one it becomes. */
+export interface ICharacterResourcesEvent {
+  id: string;
+  resources: ICharacterSheet["resources"];
+  previousUpdatedAt: string;
+  updatedAt: string;
+}
+
 export interface ServerToClientEvents {
   "presence:update": (members: IPresenceMember[]) => void;
   "character:updated": (event: ICharacterUpdatedEvent) => void;
+  /** Health and sanity changed from the Arena (the rest of the sheet is the same). */
+  "character:resources": (event: ICharacterResourcesEvent) => void;
   "roll:pending": (pending: IRollPending) => void;
   "roll:result": (result: IRollResult) => void;
   "roll:history": (results: IRollResult[]) => void;
