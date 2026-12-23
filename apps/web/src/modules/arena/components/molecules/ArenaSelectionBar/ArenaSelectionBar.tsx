@@ -55,7 +55,7 @@ export const ArenaSelectionBar = memo(function ArenaSelectionBar({
         className={ARENA_WINDOW_ICON_BUTTON}
       />
       {isGm && (
-        <>
+        <span className="flex items-center gap-3">
           <span aria-hidden="true" className="h-6 w-px bg-border" />
           <span className="font-sans text-xs font-semibold tracking-[0.12em] text-label uppercase">
             {ARENA_SELECTION_TEXTS.size}
@@ -68,7 +68,7 @@ export const ArenaSelectionBar = memo(function ArenaSelectionBar({
             max={ARENA_TOKEN_SIZE_MAX}
             step={ARENA_SIZE_STEP}
           />
-        </>
+        </span>
       )}
     </section>
   );

@@ -82,14 +82,14 @@ export const SHEET_MAIN_CLASSES: Record<SheetVariant, string> = {
 
 /** Summary bar, stuck to the top. In a narrow sheet it has a fixed height, so the tab bar can stick right below it. */
 export const SHEET_SUMMARY_CLASSES =
-  "sticky top-0 z-30 -mx-4 h-16 border-b border-primary/30 bg-void-900/95 px-4 @min-[45rem]:h-auto @min-[45rem]:bg-void-900/90 @min-[45rem]:backdrop-blur-md @min-[45rem]:py-3";
+  "sticky top-0 z-30 -mx-4 h-16 border-b border-primary/30 bg-void-900 px-4 @min-[45rem]:h-auto @min-[45rem]:bg-void-900/90 @min-[45rem]:backdrop-blur-md @min-[45rem]:py-3";
 
 export const SHEET_SUMMARY_ROW_CLASSES =
   "flex h-full items-center gap-x-5 gap-y-3 @min-[45rem]:h-auto @min-[45rem]:flex-wrap";
 
 /** Tab bar: under the summary bar in a narrow sheet, in the flow otherwise. */
 export const SHEET_TABS_CLASSES =
-  "sticky top-16 z-20 -mx-4 bg-void-900/95 px-4 @min-[45rem]:static @min-[45rem]:mx-0 @min-[45rem]:bg-transparent @min-[45rem]:px-0";
+  "sticky top-16 z-20 -mx-4 bg-void-900 px-4 @min-[45rem]:static @min-[45rem]:mx-0 @min-[45rem]:bg-transparent @min-[45rem]:px-0";
 
 export const SHEET_HEADER_CLASSES =
   "flex gap-4 p-4 @min-[45rem]:items-center @min-[45rem]:gap-6 @min-[45rem]:p-6";

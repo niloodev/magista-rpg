@@ -96,7 +96,7 @@ test.describe("telas de erro", () => {
     await reload.click();
     await expect(page.locator("#sheet-tab-geral")).toBeVisible();
 
-    const libraryUrl = `${API_URL}/library`;
+    const libraryUrl = `${API_URL}/characters`;
     await page.route(libraryUrl, fail);
     await page.goto("/mesa");
     const retry = page.getByRole("alert").getByRole("button", { name: "Tentar de novo" });
