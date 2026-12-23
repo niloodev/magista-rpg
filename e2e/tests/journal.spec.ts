@@ -112,6 +112,36 @@ test.describe("jornal (documentos da sessão)", () => {
     await expect(player.getByRole("button", { name: `Abrir ${map.name}` })).toBeVisible();
   });
 
+  test("o Mestre muda o título e exclui um documento pela árvore, e ele some do Jornal do jogador", async ({
+    browser,
+  }) => {
+    const api = await apiAs(GM);
+    const { id, name } = await createJournalDocument(api, { name: `${PREFIX} Rascunho` });
+    await api.put(`/journal/${id}/access`, { data: { all: true, accountIds: [] } });
+    await api.dispose();
+    const renamed = `${PREFIX} Decreto`;
+    const player = await pageAs(browser, PLAYER);
+    await openJournal(player);
+    await expect(player.getByRole("button", { name: `Abrir ${name}` })).toBeVisible();
+
+    const gm = await pageAs(browser, GM);
+    await openJournal(gm);
+    await gm.getByRole("button", { name: `Ações de ${name}` }).click();
+    await gm.getByRole("menuitem", { name: "Editar" }).click();
+    const edit = gm.getByRole("dialog", { name: "Editar documento" });
+    await edit.getByLabel("Título").fill(renamed);
+    await edit.getByRole("button", { name: "Salvar" }).click();
+    await expect(edit).toBeHidden();
+    await expect(player.getByRole("button", { name: `Abrir ${renamed}` })).toBeVisible();
+
+    await gm.getByRole("button", { name: `Ações de ${renamed}` }).click();
+    await gm.getByRole("menuitem", { name: "Excluir" }).click();
+    const confirm = gm.getByRole("dialog", { name: `Excluir ${renamed}?` });
+    await confirm.getByRole("button", { name: "Excluir" }).click();
+    await expect(gm.getByRole("button", { name: `Abrir ${renamed}` })).toHaveCount(0);
+    await expect(player.getByRole("button", { name: `Abrir ${renamed}` })).toHaveCount(0);
+  });
+
   test("o clique direito numa linha abre o menu de opções dela", async ({ page }) => {
     const api = await apiAs(GM);
     const document = await createJournalDocument(api, { name: `${PREFIX} Bilhete` });

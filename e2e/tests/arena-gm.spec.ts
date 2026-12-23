@@ -18,6 +18,8 @@ import { test } from "../support/test";
 const SCENE = "Cripta de teste";
 const FOLDER = "Arco de teste";
 const OFFLINE_FOLDER = "Pasta criada na queda";
+const SPARE_SCENE = "Cena avulsa de teste";
+const RENAMED_SCENE = "Cena renomeada de teste";
 const BOARD_SCENE = "Tabuleiro de teste";
 const MAP_FILE = fileURLToPath(new URL("../fixtures/map.png", import.meta.url));
 
@@ -38,7 +40,9 @@ test.describe("arena: ferramentas do Mestre", () => {
   test.afterAll(async () => {
     await setLiveScene(gm, previousLive);
     const library = await payloadOf<Library>(await gm.get("/arena/library"));
-    for (const scene of library.scenes.filter((entry) => [SCENE, BOARD_SCENE].includes(entry.name)))
+    for (const scene of library.scenes.filter((entry) =>
+      [SCENE, SPARE_SCENE, RENAMED_SCENE, BOARD_SCENE].includes(entry.name),
+    ))
       await gm.delete(`/arena/scenes/${scene.id}`);
     for (const folder of library.folders.filter((entry) =>
       [FOLDER, OFFLINE_FOLDER].includes(entry.name),
@@ -140,6 +144,40 @@ test.describe("arena: ferramentas do Mestre", () => {
         return library.scenes.find((scene) => scene.name === SCENE)?.folderId;
       })
       .toBeNull();
+  });
+
+  test("o Mestre renomeia e exclui uma cena pela aba Mapas, com confirmação", async ({ page }) => {
+    const { id } = await payloadOf<{ id: string }>(
+      await gm.post("/arena/scenes", { data: { name: SPARE_SCENE } }),
+    );
+    const stored = async () =>
+      (await payloadOf<Library>(await gm.get("/arena/library"))).scenes.find(
+        (scene) => scene.id === id,
+      );
+    await loginAs(page, GM);
+    await openArena(page);
+    await page.getByRole("tab", { name: "Mapas" }).click();
+    await page.getByRole("button", { name: `Ações da cena ${SPARE_SCENE}` }).click();
+    await page.getByRole("menuitem", { name: "Renomear" }).click();
+    const rename = page.getByRole("dialog", { name: "Renomear" });
+    await rename.getByLabel("Nome da cena").fill(RENAMED_SCENE);
+    await rename.getByRole("button", { name: "Salvar" }).click();
+    await expect(rename).toBeHidden();
+    const actions = page.getByRole("button", { name: `Ações da cena ${RENAMED_SCENE}` });
+    await expect(actions).toBeVisible();
+    expect((await stored())?.name).toBe(RENAMED_SCENE);
+
+    const confirm = page.getByRole("dialog", { name: `Excluir a cena ${RENAMED_SCENE}?` });
+    await actions.click();
+    await page.getByRole("menuitem", { name: "Excluir" }).click();
+    await confirm.getByRole("button", { name: "Cancelar" }).click();
+    await expect(confirm).toBeHidden();
+    expect(await stored()).toBeDefined();
+    await actions.click();
+    await page.getByRole("menuitem", { name: "Excluir" }).click();
+    await confirm.getByRole("button", { name: "Excluir" }).click();
+    await expect(actions).toHaveCount(0);
+    expect(await stored()).toBeUndefined();
   });
 
   test("ao reconectar, a aba Mapas busca o que mudou na queda", async ({ page }) => {

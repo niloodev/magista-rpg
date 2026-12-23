@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type APIRequestContext } from "@playwright/test";
 
-import { apiAs } from "../support/api";
+import { apiAs, payloadOf } from "../support/api";
 import {
   createArenaScene,
   openArena,
@@ -10,6 +10,11 @@ import {
   setLiveScene,
   type ArenaToken,
 } from "../support/arena";
+import {
+  controlConnection,
+  RECONNECT_TEST_TIMEOUT_MS,
+  RECONNECT_TIMEOUT_MS,
+} from "../support/connection";
 import { GM, PLAYER } from "../support/env";
 import { e2eState } from "../support/fixtures";
 import { loginAs } from "../support/session";
@@ -104,6 +109,28 @@ test.describe("arena", () => {
     await expect.poll(spot).toBe(before + 60);
     await page.waitForTimeout(1200);
     expect(await spot()).toBe(before + 60);
+  });
+
+  test("ao reconectar, a Arena mostra o que mudou na cena durante a queda", async ({ page }) => {
+    test.setTimeout(RECONNECT_TEST_TIMEOUT_MS);
+    const connection = await controlConnection(page);
+    await loginAs(page, PLAYER);
+    await openArena(page);
+    const seen = (await readArena(player)).tokens.length;
+    const board = (count: number) =>
+      page.getByRole("application", { name: `Mapa da cena ${SCENE}, ${count} tokens` });
+    await expect(board(seen)).toBeVisible();
+    await connection.drop();
+    await expect(page.getByText("Mesa conectada")).toBeHidden();
+    const { token } = await payloadOf<{ token: ArenaToken }>(
+      await gm.post(`/arena/scenes/${sceneId}/tokens`, { data: { name: "Corvo", x: 100, y: 100 } }),
+    );
+    await page.waitForTimeout(500);
+    await expect(board(seen)).toBeVisible();
+    await connection.restore();
+    await expect(board(seen + 1)).toBeVisible({ timeout: RECONNECT_TIMEOUT_MS });
+    await gm.delete(`/arena/tokens/${token.id}`);
+    await expect(board(seen)).toBeVisible();
   });
 
   test("se o mapa não baixa, a Arena avisa e oferece recarregar", async ({ page }) => {
