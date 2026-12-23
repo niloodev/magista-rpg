@@ -10,6 +10,16 @@ export interface IAsset {
   keep?: boolean;
 }
 
+/** Limits of a preload. */
+export interface IPreloadOptions {
+  /** Files downloading at the same time. */
+  concurrency?: number;
+  /** Once the `keep: false` files reach this many bytes, the ones not started yet are left for when they are shown. */
+  warmBudgetBytes?: number;
+  /** Stops the `keep: false` downloads (the screen that wanted them closed). */
+  signal?: AbortSignal;
+}
+
 /** How far a set of assets has loaded. */
 export interface IAssetProgress {
   /** 0 to 1. */

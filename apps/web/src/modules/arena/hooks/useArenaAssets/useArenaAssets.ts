@@ -14,6 +14,7 @@ import {
   ARENA_ASSET_STAGE_WAIT_MS,
   ARENA_ASSET_TEXTS,
   ARENA_ASSET_WARM_LIMIT_MS,
+  ARENA_MAPS_BUDGET_BYTES,
 } from "@/modules/arena/arena.constants";
 import type { IArenaStageControls } from "@/modules/arena/arena.types";
 import { fetchArenaMapUrls } from "@/modules/arena/services";
@@ -30,8 +31,8 @@ interface ILoadState {
 
 /**
  * Gets the Arena ready behind the loading screen, so the session flows without waiting: downloads its own files
- * (`ARENA_ASSETS`, the world map), puts the map of every scene in the browser cache, the live one first (switching
- * maps is then instant), and plays every animation once out of sight (their shaders compile now, not on the first
+ * (`ARENA_ASSETS`, the world map), puts the scene maps in the browser cache, the live one and its folder first, up to
+ * `ARENA_MAPS_BUDGET_BYTES` (switching maps is then instant) and only while the Arena is open, and plays every animation once out of sight (their shaders compile now, not on the first
  * blow). Files download `ARENA_ASSET_CONCURRENCY` at a time and hold the screen at most
  * `ARENA_ASSET_FILES_LIMIT_MS` (the rest keeps warming the cache behind the Arena); with data saving on, only the
  * Arena's own files load. The screen is the first thing shown, stays at least `ARENA_ASSET_SCREEN_MIN_MS` and fades
@@ -50,6 +51,7 @@ export function useArenaAssets(
   useEffect(() => {
     if (!enabled) return;
     let alive = true;
+    const leaving = new AbortController();
     let filesPhase = true;
     let fade = 0;
     let close = 0;
@@ -89,7 +91,11 @@ export function useArenaAssets(
                 ),
           });
         },
-        ARENA_ASSET_CONCURRENCY,
+        {
+          concurrency: ARENA_ASSET_CONCURRENCY,
+          warmBudgetBytes: ARENA_MAPS_BUDGET_BYTES,
+          signal: leaving.signal,
+        },
       );
       await withLimit(files, ARENA_ASSET_FILES_LIMIT_MS);
       filesPhase = false;
@@ -126,6 +132,7 @@ export function useArenaAssets(
       });
     return () => {
       alive = false;
+      leaving.abort();
       window.clearTimeout(close);
       window.clearTimeout(fade);
       window.cancelAnimationFrame(frame);

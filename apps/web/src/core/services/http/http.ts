@@ -5,6 +5,7 @@ import { versionedUrl } from "@/core/services/version";
 import {
   API_URL,
   CLIENT_ID,
+  IMMUTABLE_MEDIA_PREFIX,
   KEEPALIVE_MAX_BYTES,
   NETWORK_ERROR,
   UPLOAD_ABORTED_ERROR,
@@ -49,10 +50,13 @@ export async function apiRequest<T>(
 }
 
 /**
- * Turns a media path stored by the API ("/media/...") into an absolute URL.
+ * Turns a media path stored by the API ("/media/...") into an absolute URL. Files of the image library never change
+ * under the same path, so they stay cached across app versions; older files carry the version.
  */
 export function toMediaUrl(path: string | null): string | null {
-  return path ? versionedUrl(`${API_URL}${path}`) : null;
+  if (!path) return null;
+  const url = `${API_URL}${path}`;
+  return path.startsWith(IMMUTABLE_MEDIA_PREFIX) ? url : versionedUrl(url);
 }
 
 /**

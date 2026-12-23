@@ -254,11 +254,12 @@ export function createArenaController({
   const listMapUrls: IArenaController["listMapUrls"] = async () => {
     try {
       const [all, live] = await Promise.all([scenes.list(), scenes.findLiveState()]);
-      const urls = new Set<string>();
-      const active = all.find((scene) => scene.id === live.sceneId)?.mapUrl;
-      if (active) urls.add(active);
-      for (const scene of all) if (scene.mapUrl) urls.add(scene.mapUrl);
-      return { message: "Mapas carregados", payload: [...urls] };
+      const active = all.find((scene) => scene.id === live.sceneId);
+      const siblings = active ? all.filter((scene) => scene.folderId === active.folderId) : [];
+      const urls = [...(active ? [active] : []), ...siblings, ...all].flatMap(
+        (scene) => scene.mapUrl ?? [],
+      );
+      return { message: "Mapas carregados", payload: [...new Set(urls)] };
     } catch (error) {
       return failed("listMapUrls", error);
     }

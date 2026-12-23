@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { apiRequest } from "./http";
-import { KEEPALIVE_MAX_BYTES, NETWORK_ERROR } from "./http.constants";
+import { apiRequest, toMediaUrl } from "./http";
+import { API_URL, KEEPALIVE_MAX_BYTES, NETWORK_ERROR } from "./http.constants";
 
 const fetchMock = vi.fn<typeof fetch>();
 
@@ -50,5 +50,13 @@ describe("apiRequest", () => {
     await first;
     await apiRequest("/x", { method: "PUT", body, keepalive: true });
     expect([keptAt(0), keptAt(1), keptAt(2)]).toEqual([true, false, true]);
+  });
+});
+
+describe("media URLs", () => {
+  it("keeps library files cached across versions and tags the older ones", () => {
+    expect(toMediaUrl("/media/media/id/full.webp")).toBe(`${API_URL}/media/media/id/full.webp`);
+    expect(toMediaUrl("/media/old/a.webp")).toMatch(/\/media\/old\/a\.webp\?v=/);
+    expect(toMediaUrl(null)).toBeNull();
   });
 });

@@ -32,6 +32,21 @@ export function assetProgress(
   return { ratio, loadedBytes, totalBytes, current, done: false };
 }
 
+/**
+ * Whether one more `keep: false` file may start: the ones already started (by their full size, when known) must be
+ * under `limit`. The first always may.
+ */
+export function warmBudget(assets: readonly IAsset[], limit = Number.POSITIVE_INFINITY) {
+  const urls = assets.filter((asset) => asset.keep === false).map((asset) => asset.url);
+  return {
+    allows: (bytes: ReadonlyMap<string, IAssetBytes>): boolean =>
+      urls.reduce((sum, url) => {
+        const entry = bytes.get(url);
+        return sum + Math.max(entry?.total ?? 0, entry?.loaded ?? 0);
+      }, 0) < limit,
+  };
+}
+
 /** A size in megabytes for the loading screen ("2,4 MB"). */
 export function formatMegabytes(bytes: number): string {
   return `${(bytes / 1_000_000).toLocaleString("pt-BR", { maximumFractionDigits: 1, minimumFractionDigits: 1 })} MB`;

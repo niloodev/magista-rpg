@@ -1,7 +1,7 @@
 import { versionedUrl } from "@/core/services/version";
 
-import type { IAsset, IAssetBytes, IAssetProgress } from "./assets.types";
-import { assetProgress, runPooled } from "./assets.utils";
+import type { IAsset, IAssetBytes, IAssetProgress, IPreloadOptions } from "./assets.types";
+import { assetProgress, runPooled, warmBudget } from "./assets.utils";
 
 const loaded = new Map<string, Promise<Blob>>();
 
@@ -70,8 +70,12 @@ export function loadAsset(url: string, onBytes?: (bytes: IAssetBytes) => void): 
 
 const warmed = new Map<string, Promise<void>>();
 
-async function warm(url: string, onBytes: (bytes: IAssetBytes) => void): Promise<void> {
-  const response = await fetch(url, { mode: "cors", credentials: "same-origin" });
+async function warm(
+  url: string,
+  onBytes: (bytes: IAssetBytes) => void,
+  signal?: AbortSignal,
+): Promise<void> {
+  const response = await fetch(url, { mode: "cors", credentials: "same-origin", signal });
   if (!response.ok) throw new Error(`Falha ao carregar ${url}: ${response.status}`);
   const total = Number(response.headers.get("content-length")) || 0;
   if (!response.body) {
@@ -92,15 +96,23 @@ async function warm(url: string, onBytes: (bytes: IAssetBytes) => void): Promise
 
 /**
  * Puts a media file (an absolute URL, as `toMediaUrl` gives) in the browser cache without keeping its bytes here:
- * the screen that shows it later gets it from the cache at once. Once per tab.
+ * the screen that shows it later gets it from the cache at once. Once per tab, unless `signal` stops it midway.
  */
-export function warmAsset(url: string, onBytes: (bytes: IAssetBytes) => void): Promise<void> {
+export function warmAsset(
+  url: string,
+  onBytes: (bytes: IAssetBytes) => void,
+  signal?: AbortSignal,
+): Promise<void> {
   let pending = warmed.get(url);
   if (!pending) {
-    pending = warm(url, onBytes).catch((error: unknown) => {
-      warmed.delete(url);
-      throw error;
-    });
+    const forget = () => warmed.delete(url);
+    signal?.addEventListener("abort", forget, { once: true });
+    pending = warm(url, onBytes, signal)
+      .catch((error: unknown) => {
+        if (!signal?.aborted) forget();
+        throw error;
+      })
+      .finally(() => signal?.removeEventListener("abort", forget));
     warmed.set(url, pending);
   }
   return pending;
@@ -110,15 +122,16 @@ export function warmAsset(url: string, onBytes: (bytes: IAssetBytes) => void): P
  * Loads a set of assets in their order, at most `concurrency` at a time (the first ones, the most needed, never
  * wait behind the rest), reporting the progress as the bytes arrive. Resolves when all are in (an asset that fails
  * still counts as finished, so a broken file never holds a screen forever; the screen that needs it shows its own
- * error).
+ * error). `keep: false` files respect a budget of bytes and stop with `signal`.
  */
 export async function preloadAssets(
   assets: readonly IAsset[],
   onProgress: (progress: IAssetProgress) => void,
-  concurrency = Number.POSITIVE_INFINITY,
+  { concurrency = Number.POSITIVE_INFINITY, warmBudgetBytes, signal }: IPreloadOptions = {},
 ): Promise<void> {
   const bytes = new Map<string, IAssetBytes>();
   const finished = new Set<string>();
+  const budget = warmBudget(assets, warmBudgetBytes);
   const report = () => onProgress(assetProgress(assets, bytes, finished));
   report();
   await runPooled(assets, concurrency, async (asset) => {
@@ -128,7 +141,7 @@ export async function preloadAssets(
     };
     try {
       if (asset.keep === false) {
-        await warmAsset(asset.url, track);
+        if (!signal?.aborted && budget.allows(bytes)) await warmAsset(asset.url, track, signal);
       } else {
         const blob = await loadAsset(asset.url, track);
         bytes.set(asset.url, { loaded: blob.size, total: blob.size });

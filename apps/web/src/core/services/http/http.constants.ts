@@ -11,3 +11,6 @@ export const UPLOAD_ABORTED_ERROR = "Envio cancelado.";
 
 export const CLIENT_ID =
   typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : "server";
+
+/** Image library files: one id per upload, so what a path holds never changes. */
+export const IMMUTABLE_MEDIA_PREFIX = "/media/media/";

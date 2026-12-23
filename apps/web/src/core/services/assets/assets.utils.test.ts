@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { assetProgress, formatMegabytes, runPooled } from "./assets.utils";
+import { assetProgress, formatMegabytes, runPooled, warmBudget } from "./assets.utils";
 
 const assets = [
   { url: "/a.jpg", label: "Mapa" },
@@ -61,5 +61,29 @@ describe("runPooled", () => {
 
   it("finishes at once with nothing to run", async () => {
     await expect(runPooled([], 3, async () => undefined)).resolves.toBeUndefined();
+  });
+});
+
+describe("warm budget", () => {
+  const maps = [
+    { url: "/world.jpg", label: "Mapa Mundi" },
+    { url: "/1.webp", label: "Mapas", keep: false },
+    { url: "/2.webp", label: "Mapas", keep: false },
+  ];
+
+  it("counts the full size of what started, only of the files that just warm the cache", () => {
+    const budget = warmBudget(maps, 100);
+    const bytes = new Map([["/world.jpg", { loaded: 900, total: 900 }]]);
+    expect(budget.allows(bytes)).toBe(true);
+    bytes.set("/1.webp", { loaded: 10, total: 90 });
+    expect(budget.allows(bytes)).toBe(true);
+    bytes.set("/2.webp", { loaded: 10, total: 0 });
+    expect(budget.allows(bytes)).toBe(false);
+  });
+
+  it("has no limit by default", () => {
+    expect(warmBudget(maps).allows(new Map([["/1.webp", { loaded: 1e12, total: 1e12 }]]))).toBe(
+      true,
+    );
   });
 });

@@ -618,17 +618,18 @@ describe("arena controller: maps for the cache", () => {
     });
   });
 
-  it("lists the map of the live scene first, so it reaches the cache before the others", async () => {
+  it("lists the map of the live scene first and then its folder, the most likely next ones", async () => {
     const { controller, scenes } = build({ active: PREP });
     const [first] = await scenes.list();
     if (!first) throw new Error("no scene");
     vi.mocked(scenes.list).mockResolvedValueOnce([
-      { ...first, id: LIVE, mapUrl: "/media/a/full.webp" },
-      { ...first, id: PREP, mapUrl: "/media/b/full.webp" },
+      { ...first, id: LIVE, folderId: null, mapUrl: "/media/a/full.webp" },
+      { ...first, id: "other", folderId: "f1", mapUrl: "/media/c/full.webp" },
+      { ...first, id: PREP, folderId: "f1", mapUrl: "/media/b/full.webp" },
     ]);
     expect(await controller.listMapUrls(alice)).toEqual({
       message: "Mapas carregados",
-      payload: ["/media/b/full.webp", "/media/a/full.webp"],
+      payload: ["/media/b/full.webp", "/media/c/full.webp", "/media/a/full.webp"],
     });
   });
 });

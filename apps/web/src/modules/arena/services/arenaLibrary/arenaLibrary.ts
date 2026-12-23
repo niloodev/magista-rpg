@@ -17,7 +17,7 @@ export function fetchArenaLibrary(): Promise<ControllerResult<IArenaLibrary>> {
 }
 
 /**
- * The map URL of every scene (absolute and versioned), for the loading screen to put them all in the browser cache.
+ * The map URL of every scene (absolute), the most likely next ones first, for the loading screen to warm the browser cache.
  */
 export async function fetchArenaMapUrls(): Promise<string[]> {
   const result = await apiRequest<string[]>("/arena/maps");

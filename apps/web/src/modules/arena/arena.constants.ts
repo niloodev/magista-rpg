@@ -724,6 +724,12 @@ export const ARENA_ASSET_CONCURRENCY = 3;
  */
 export const ARENA_ASSET_FILES_LIMIT_MS = 12_000;
 
+/**
+ * How much of scene maps each opening of the Arena puts in the cache ahead of time. Every player downloads them from
+ * the GM's own connection, so a big library is not sent whole; the other maps download when they go live.
+ */
+export const ARENA_MAPS_BUDGET_BYTES = 60_000_000;
+
 /** Longest the animation warm-up may hold the loading screen. */
 export const ARENA_ASSET_WARM_LIMIT_MS = 20_000;
 

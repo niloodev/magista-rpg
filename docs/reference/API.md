@@ -35,7 +35,7 @@ Formato: rota: quem pode usar. Controller.
 - `GET /accounts` · `POST /accounts`: só Mestre; criar pede `{ login, email, password? }`, manda o link de confirmação e devolve a senha uma única vez, com `confirmationSent`. Controller: `account.listAccounts` · `createAccount`
 - `POST /characters/:id/level-up`: só Mestre. Controller: `roll.levelUp`
 - `GET /arena` (`?sceneId=` ou `?world=1` só Mestre): logado; jogador: cena ativa sem tokens ocultos, mais `controllableCharacterIds` (ou o Mapa Mundi, quando está no ar). Controller: `arena.getView`
-- `GET /arena/maps`: logado; só as URLs dos mapas de todas as cenas, sem nomes (a tela de carregamento põe todos no cache; ver os mapas antes é aceito pela mesa). Controller: `arena.listMapUrls`
+- `GET /arena/maps`: logado; só as URLs dos mapas de todas as cenas, sem nomes (a da cena no ar primeiro, depois as da mesma pasta; a tela de carregamento põe no cache até um limite; ver os mapas antes é aceito pela mesa). Controller: `arena.listMapUrls`
 - `GET /arena/scenes` · `POST /arena/scenes` · `PATCH /arena/scenes/:id` · `DELETE /arena/scenes/:id`: só Mestre. Controller: `arena.listScenes` · `createScene` · `renameScene` · `deleteScene`
 - `PUT /arena/scenes/:id/map`: só Mestre; multipart `file` (até 60 MB, PNG/JPEG/WEBP/GIF pela assinatura; regravado em WebP pelo `sharp`). Controller: `arena.setSceneMap`
 - `PUT /arena/scenes/:id/board`: só Mestre; corpo `{ width, height? }` em px (com mapa só a largura conta, a altura segue a proporção); os tokens acompanham o mapa. Controller: `arena.setSceneBoard`
