@@ -57,7 +57,7 @@ export function SheetSummaryBar({ character, derived, onEdit }: SheetSummaryBarP
           />
         </div>
         <div className="flex items-center gap-2 border border-teal-700/50 bg-black/40 px-2 py-1">
-          <span className="font-sans text-[11px] font-bold tracking-wider text-teal-300 uppercase">
+          <span className="font-sans text-xs font-bold tracking-wide text-teal-300 uppercase">
             Aberturas
           </span>
           <Stepper

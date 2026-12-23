@@ -5,7 +5,7 @@ export function Divider({ label, className }: DividerProps) {
     <div className={`flex items-center gap-3 ${className ?? ""}`} role="separator">
       <span className="h-px flex-1 bg-linear-to-r from-transparent to-[rgba(232,38,98,0.32)]" />
       {label && (
-        <span className="font-serif text-[0.58rem] tracking-[0.28em] whitespace-nowrap text-ornament">
+        <span className="font-serif text-xs tracking-[0.2em] whitespace-nowrap text-muted-strong">
           ✦ {label} ✦
         </span>
       )}

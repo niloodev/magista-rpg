@@ -7,6 +7,9 @@
   --magista-teal-900: #134e4a;
   --magista-teal-600: #0d9488;
   --magista-teal-500: #14b8a6;
+  --magista-teal-200: #99f6e4;
+  --magista-teal-300: #5eead4;
+  --magista-teal-700: #0f766e;
   --magista-teal-400: #2dd4bf;
 
   --magista-gold-200: #fef3c7;
@@ -42,8 +45,7 @@
   --magista-label: rgba(228, 170, 192, 0.92);
   --magista-accent-text: #f58aa8;
   --magista-muted-strong: #cfaab9;
-  --magista-ornament: rgba(210, 130, 160, 0.52);
-  --magista-placeholder: rgba(188, 108, 140, 0.38);
+  --magista-placeholder: #b08898;
   --magista-hint: rgba(196, 140, 166, 0.78);
   --magista-error: rgba(240, 72, 116, 0.92);
   --magista-input-text: #ede0e2;

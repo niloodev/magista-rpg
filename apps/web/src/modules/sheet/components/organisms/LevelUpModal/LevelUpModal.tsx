@@ -46,7 +46,7 @@ export function LevelUpModal({
             {preview.level.from}
           </span>
           <Icon name="chevrons-up" size={28} className="rotate-90 text-teal-300" />
-          <span className="flex h-16 w-16 items-center justify-center border border-teal-400/70 bg-teal-900/30 text-3xl text-teal-100 shadow-[0_0_18px_rgba(45,212,191,0.35)]">
+          <span className="flex h-16 w-16 items-center justify-center border border-teal-400/70 bg-teal-900/30 text-3xl text-teal-200 shadow-[0_0_18px_rgba(45,212,191,0.35)]">
             {preview.level.to}
           </span>
         </div>

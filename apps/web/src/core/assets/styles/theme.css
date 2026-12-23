@@ -30,6 +30,9 @@
   --color-teal-900: var(--magista-teal-900);
   --color-teal-600: var(--magista-teal-600);
   --color-teal-500: var(--magista-teal-500);
+  --color-teal-200: var(--magista-teal-200);
+  --color-teal-300: var(--magista-teal-300);
+  --color-teal-700: var(--magista-teal-700);
   --color-teal-400: var(--magista-teal-400);
   --color-gold-200: var(--magista-gold-200);
   --color-gold-300: var(--magista-gold-300);
@@ -48,7 +51,6 @@
   --color-void-700: var(--magista-void-700);
 
   --color-label: var(--magista-label);
-  --color-ornament: var(--magista-ornament);
   --color-hint: var(--magista-hint);
   --color-accent-text: var(--magista-accent-text);
   --color-muted-strong: var(--magista-muted-strong);

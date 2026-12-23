@@ -12,24 +12,24 @@
 
   .magista-input {
     background: rgba(255, 255, 255, 0.02);
-    border: 1px solid rgba(222, 30, 92, 0.15);
-    border-bottom-color: rgba(222, 30, 92, 0.4);
+    border: 1px solid rgba(236, 44, 102, 0.35);
+    border-bottom-color: rgba(236, 44, 102, 0.8);
     color: var(--magista-input-text);
     border-radius: 0;
     transition: all 0.3s ease;
   }
 
   .magista-input:not(:disabled):hover {
-    border-color: rgba(236, 44, 102, 0.3);
+    border-color: rgba(236, 44, 102, 0.55);
+    border-bottom-color: rgba(236, 44, 102, 0.9);
     background: rgba(255, 255, 255, 0.03);
   }
 
   .magista-input:focus,
   .magista-input:focus-within {
-    border-color: rgba(236, 44, 102, 0.6);
+    border-color: rgba(236, 44, 102, 0.85);
     background: rgba(255, 255, 255, 0.05);
     box-shadow: var(--magista-glow-input-focus);
-    outline: none;
   }
 
   .magista-input::placeholder {
@@ -37,7 +37,7 @@
   }
 
   .magista-input[aria-invalid="true"] {
-    border-color: rgba(240, 72, 116, 0.55);
+    border-color: rgba(240, 72, 116, 0.9);
   }
 
   .magista-btn {
@@ -90,7 +90,8 @@
   }
 
   .magista-btn-slant:not(:disabled):hover {
-    background: rgba(226, 33, 94, 0.96);
+    background: rgba(196, 22, 82, 0.98);
+    border-color: rgba(240, 122, 155, 0.7);
     box-shadow:
       0 0 36px rgba(236, 42, 102, 0.46),
       inset 0 1px 0 rgba(240, 66, 114, 0.22);

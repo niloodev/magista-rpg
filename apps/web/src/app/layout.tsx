@@ -10,13 +10,11 @@ import { parsePerfMode } from "@/shared/hooks";
 
 const cinzel = Cinzel({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
   variable: "--font-cinzel",
 });
 
 const raleway = Raleway({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "700"],
   style: ["normal", "italic"],
   variable: "--font-raleway",
 });

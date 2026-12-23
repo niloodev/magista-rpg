@@ -8,9 +8,9 @@ Estilo "Dark Fantasy Glassmorphism". Fontes da verdade:
 ## Tokens (`apps/web/src/core/assets/styles`)
 
 - `tokens/colors.css` e `tokens/effects.css` definem `--magista-*`; `theme.css` mapeia para Tailwind via `@theme inline` (`bg-primary`, `text-label`, `bg-void-900`, `font-serif`...).
-- Paleta: Ruby 900 `#5c0b25`, 600 `#c41652`, base `#e42a63`, 400 `#f07a9b` · Teal 900 `#134e4a`, 600 `#0d9488`, base `#14b8a6`, 400 `#2dd4bf` · Void 1000 `#000`, base `#060203`, 800 `#12040a`, 700 `#1a0610`.
+- Paleta: Ruby 900 `#5c0b25`, 600 `#c41652`, base `#e42a63`, 400 `#f07a9b` · Teal 900 `#134e4a`, 700 `#0f766e`, 600 `#0d9488`, base `#14b8a6`, 400 `#2dd4bf`, 300 `#5eead4`, 200 `#99f6e4` · Void 1000 `#000`, base `#060203`, 800 `#12040a`, 700 `#1a0610`.
 - Semânticos: primary `#da2054`, destructive `#d4183d`, muted-foreground `#b08898`, border `rgba(222,34,90,0.22)`.
-- Fontes: Cinzel (`font-serif`) para títulos, labels, valores e botões; Raleway (`font-sans`) para corpo e UI. Carregadas por `next/font` em `app/layout.tsx`.
+- Fontes: Cinzel (`font-serif`) para títulos, labels, valores e botões; Raleway (`font-sans`) para corpo e UI. Carregadas por `next/font` em `app/layout.tsx` como fontes variáveis (um arquivo, todos os pesos).
 - Raio quase sempre 0; cantos são cortes diagonais via `clip-path`.
 
 ## Receitas
@@ -18,8 +18,8 @@ Estilo "Dark Fantasy Glassmorphism". Fontes da verdade:
 - **Glass**: `bg-black/40 border border-white/5 backdrop-blur-sm`, hover `border-primary/30` (500ms). Painel do login: `--magista-clip-panel` + colchetes de canto 2px (`Panel brackets`).
 - **Primary container**: `bg-black/60 border-primary/30` + barra esquerda 4px.
 - **Inner**: `bg-black/40 + blur, border-border/30`, hover `primary/30` (300ms).
-- **Input (`.magista-input`)**: hover borda 0.3; focus borda 0.6 + glow `--magista-glow-input-focus`.
-- **Botões (`.magista-btn`)**: cortes `--cut` 8/12/16px para SM/MD/LG (32/44/56px), brilho de vidro (`::before`) varre em 700ms no hover. Variante `shape="slant"` é o paralelogramo do login (hover: espaçamento 0.30em → 0.36em e glow 36px; active: `scale(.97) translateY(2px)`). Outros: hover lift -2px + glow, active `scale(.95)`.
+- **Input (`.magista-input`)**: borda de baixo 0.8 (3,5:1, é ela que mostra onde fica o campo) e lados 0.35; hover 0.55; focus borda 0.85 + glow `--magista-glow-input-focus`, sem tirar o contorno global de foco. Placeholder `#b08898` (6,4:1).
+- **Botões (`.magista-btn`)**: cortes `--cut` 8/12/16px para SM/MD/LG (32/44/56px), brilho de vidro (`::before`) varre em 700ms no hover. Variante `shape="slant"` é o paralelogramo do login (hover: espaçamento 0.30em → 0.36em, borda clara e glow 36px; o fundo não clareia, porque o texto perderia contraste; active: `scale(.97) translateY(2px)`). Outros: hover lift -2px + glow, active `scale(.95)`.
 - **Botões lado a lado em painel estreito** ("Nova cena" e "Nova pasta", "Enviar imagens" e "Nova pasta", "Novo documento" e "Nova pasta"): o rótulo nunca quebra (`whitespace-nowrap`), o botão não encolhe abaixo dele (`shrink-0 grow`; o `overflow` escondido do `.magista-btn` deixaria) e a fila é `flex-wrap`, então quando os dois não cabem numa linha o segundo desce e ocupa a largura toda; o skeleton tem a mesma fila.
 - **Menu de ações** (`ActionMenu`, o botão ⋮ das linhas e cartões): abre no clique, nas setas e também no **clique direito** em qualquer ponto da linha ou cartão (a raiz deles leva `{...ACTION_MENU_AREA}`; numa linha dentro de outra, vale a mais interna). Abre para baixo do botão e, quando não cabe até a borda da área com rolagem (ou da tela) e há mais espaço acima, abre para cima, sem nunca criar rolagem nova. Entra rápido, em 120ms (`menu-in`, ou `menu-up-in` quando abre para cima: fade e 4px de deslize; o menu do token da Arena usa a mesma), e some na hora ao fechar.
 - **Card interativo**: glow interno 5%, hover borda 60% + glow interno 10% + externo 15%, lift -4px, dado gira 12°.
