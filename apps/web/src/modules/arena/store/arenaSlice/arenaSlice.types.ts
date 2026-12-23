@@ -16,7 +16,7 @@ import type {
 } from "@magista/shared";
 
 import type { ArenaDockSide, ArenaSelectionMode } from "@/modules/arena/arena.types";
-import type { ITreeMove } from "@/modules/library/library.types";
+import type { ITreeMove } from "@/shared/tree";
 import type { LoadStatus } from "@/shared/types";
 
 export interface ArenaState {

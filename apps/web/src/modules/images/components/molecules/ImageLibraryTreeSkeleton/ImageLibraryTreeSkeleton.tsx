@@ -1,11 +1,11 @@
 import { IMAGE_TREE_LABELS } from "@/modules/images/images.constants";
 import {
+  SkeletonRegion,
   ActionsSkeleton,
   HandleSkeleton,
   RootRowSkeleton,
-} from "@/modules/library/components/molecules";
+} from "@/shared/components/molecules";
 import { Skeleton } from "@/shared/components/atoms";
-import { SkeletonRegion } from "@/shared/components/molecules";
 
 import {
   IMAGE_TREE_SKELETON_LABEL,

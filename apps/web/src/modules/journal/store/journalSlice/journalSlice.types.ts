@@ -1,6 +1,6 @@
 import type { IFolder, IJournalDocument, IJournalLibrary, IJournalSummary } from "@magista/shared";
 
-import type { ITreeMove } from "@/modules/library/library.types";
+import type { ITreeMove } from "@/shared/tree";
 import type { LoadStatus } from "@/shared/types";
 
 /** A document opened in the spotlight: revealed by the GM or reopened from its feed card. */

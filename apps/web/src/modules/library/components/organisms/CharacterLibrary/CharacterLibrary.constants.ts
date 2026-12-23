@@ -1,4 +1,4 @@
-import type { IFolderTreeLabels } from "@/modules/library/components/organisms/FolderTree";
+import type { IFolderTreeLabels } from "@/shared/components/organisms";
 import { EMPTY_FOLDER_TEXT, ROOT_FOLDER_LABEL } from "@/modules/library/library.constants";
 
 export const NOTICE_TIMEOUT_MS = 4000;

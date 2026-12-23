@@ -3,8 +3,8 @@
 import { DndContext, DragOverlay } from "@dnd-kit/core";
 import { createPortal } from "react-dom";
 
-import { DragPreview } from "@/modules/library/components/molecules";
-import type { ITreeLeaf } from "@/modules/library/library.types";
+import { DragPreview } from "@/shared/components/molecules";
+import type { ITreeLeaf } from "@/shared/tree";
 
 import { FREE_AXIS, VERTICAL_AXIS } from "./FolderTree.constants";
 import { TreeRowsProvider } from "./FolderTree.context";

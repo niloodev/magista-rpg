@@ -2,8 +2,7 @@
 
 import { useMemo } from "react";
 
-import type { ITreeLeaf } from "@/modules/library/library.types";
-import { searchLeaves } from "@/modules/library/library.utils";
+import { type ITreeLeaf, searchLeaves } from "@/shared/tree";
 
 import { RESULT_SLOTS } from "./TreeSearchResults.constants";
 import type { TreeSearchResultsProps } from "./TreeSearchResults.types";
@@ -16,9 +15,13 @@ export function TreeSearchResults<L extends ITreeLeaf>({
   leaves,
   query,
   resultLabel,
+  rootLabel,
   renderLeaf,
 }: TreeSearchResultsProps<L>) {
-  const results = useMemo(() => searchLeaves({ folders, leaves }, query), [folders, leaves, query]);
+  const results = useMemo(
+    () => searchLeaves({ folders, leaves }, query, rootLabel),
+    [folders, leaves, query, rootLabel],
+  );
   return (
     <div className="flex flex-col gap-2">
       <p aria-live="polite" className="font-sans text-xs text-muted-strong">

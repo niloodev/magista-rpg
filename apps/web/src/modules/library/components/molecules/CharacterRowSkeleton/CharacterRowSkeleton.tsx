@@ -1,8 +1,12 @@
 import { Skeleton, skeletonSample } from "@/shared/components/atoms";
-import { AvatarSkeleton } from "@/shared/components/molecules";
+import {
+  AvatarSkeleton,
+  ActionsSkeleton,
+  HandleSkeleton,
+  PopoutSkeleton,
+} from "@/shared/components/molecules";
 
 import { NO_ACCESS_LABEL } from "../CharacterRow";
-import { ActionsSkeleton, HandleSkeleton, PopoutSkeleton } from "../RowControlsSkeleton";
 import type { CharacterRowSkeletonProps } from "./CharacterRowSkeleton.types";
 
 /**

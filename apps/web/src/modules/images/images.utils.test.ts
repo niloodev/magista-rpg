@@ -11,7 +11,6 @@ import {
   formatBytes,
   formatDimensions,
   formatType,
-  parseFolderIds,
   viewUrlOf,
   visibleImages,
 } from "./images.utils";
@@ -83,8 +82,6 @@ describe("image library utils", () => {
     expect(formatBytes(1.5 * 1024 * 1024)).toBe("1,5 MB");
     expect(formatDimensions(1920, 1080)).toBe("1.920 × 1.080 px");
     expect(formatType("image/jpeg")).toBe("JPG");
-    expect(parseFolderIds('["a", 2]')).toEqual(["a"]);
-    expect(parseFolderIds("{")).toEqual([]);
   });
 
   it("draws the first images of each folder and says when there are more", () => {

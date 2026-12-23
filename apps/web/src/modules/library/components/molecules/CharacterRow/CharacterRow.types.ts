@@ -1,7 +1,7 @@
 import type { FeatureKey } from "@magista/shared";
 import type { ReactNode } from "react";
 
-import type { DropPosition } from "@/modules/library/library.types";
+import type { DropPosition } from "@/shared/tree";
 
 export interface CharacterRowProps {
   id: string;

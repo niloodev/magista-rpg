@@ -5,12 +5,12 @@ import {
   JOURNAL_TREE_LABELS,
 } from "@/modules/journal/journal.constants";
 import {
+  SkeletonRegion,
   ActionsSkeleton,
   HandleSkeleton,
   RootRowSkeleton,
-} from "@/modules/library/components/molecules";
+} from "@/shared/components/molecules";
 import { Skeleton } from "@/shared/components/atoms";
-import { SkeletonRegion } from "@/shared/components/molecules";
 
 import type { JournalTreeSkeletonProps } from "./JournalTreeSkeleton.types";
 

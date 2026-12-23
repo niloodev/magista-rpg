@@ -8,7 +8,6 @@ import {
   journalAudienceLabel,
   journalDocumentMenu,
   journalTopRows,
-  parseJournalFolders,
   parseJournalRowsHint,
   parseJournalWindowRect,
   stackWindow,
@@ -37,12 +36,6 @@ describe("journal utils", () => {
     const menu = journalDocumentMenu(summary(), { open: vi.fn(), dialog });
     menu.find((item) => item.label === "Revelar")?.onSelect();
     expect(dialog).toHaveBeenCalledWith({ type: "reveal", document: summary() });
-  });
-
-  it("reads saved folders and ignores garbage", () => {
-    expect(parseJournalFolders('["a", 2, "b"]')).toEqual(["a", "b"]);
-    expect(parseJournalFolders("{")).toEqual([]);
-    expect(parseJournalFolders(null)).toEqual([]);
   });
 
   it("counts the first level of the tree", () => {

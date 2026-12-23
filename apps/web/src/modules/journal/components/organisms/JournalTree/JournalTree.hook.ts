@@ -16,8 +16,8 @@ import {
   moveJournalItem,
   renameJournalFolder,
 } from "@/modules/journal/services";
-import type { ITreeLeafSlots } from "@/modules/library/components";
-import type { ITreeMove } from "@/modules/library/library.types";
+import type { ITreeLeafSlots } from "@/shared/components/organisms";
+import type { ITreeMove } from "@/shared/tree";
 import { useApp, useAppStoreApi } from "@/modules/shell/store";
 
 import type { JournalTreeProps } from "./JournalTree.types";

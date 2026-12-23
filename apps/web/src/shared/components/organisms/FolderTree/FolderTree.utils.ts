@@ -10,9 +10,13 @@ import {
 } from "@dnd-kit/core";
 import { isSameOrDescendant } from "@magista/shared";
 
-import { ROOT_DROP_KIND } from "@/modules/library/library.constants";
-import type { ITreeData } from "@/modules/library/library.types";
-import { dropPositionFor, fromDragId, toDragId } from "@/modules/library/library.utils";
+import {
+  ROOT_DROP_KIND,
+  type ITreeData,
+  dropPositionFor,
+  fromDragId,
+  toDragId,
+} from "@/shared/tree";
 
 import type { IDropTarget, ITreeRowStore } from "./FolderTree.types";
 

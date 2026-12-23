@@ -2,8 +2,8 @@
 
 import { createPortal } from "react-dom";
 
-import { CharacterRow, DragPreview } from "@/modules/library/components/molecules";
-import { ActionMenu } from "@/shared/components/molecules";
+import { CharacterRow } from "@/modules/library/components/molecules";
+import { ActionMenu, DragPreview } from "@/shared/components/molecules";
 import { useDocumentBody } from "@/shared/hooks";
 
 import { useCharacterRowDrag } from "./CharacterRowList.hook";

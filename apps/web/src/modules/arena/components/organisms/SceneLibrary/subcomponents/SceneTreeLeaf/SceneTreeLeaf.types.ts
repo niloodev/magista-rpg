@@ -1,6 +1,6 @@
 import type { IArenaScene } from "@magista/shared";
 
-import type { ITreeLeafSlots } from "@/modules/library/components";
+import type { ITreeLeafSlots } from "@/shared/components/organisms";
 
 import type { SceneDialog } from "../../SceneLibrary.types";
 

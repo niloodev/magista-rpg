@@ -1,6 +1,6 @@
 import type { IFolder, IImageLibrary, ILibraryImage } from "@magista/shared";
 
-import type { ITreeMove } from "@/modules/library/library.types";
+import type { ITreeMove } from "@/shared/tree";
 import type { LoadStatus } from "@/shared/types";
 
 export interface ImagesState {

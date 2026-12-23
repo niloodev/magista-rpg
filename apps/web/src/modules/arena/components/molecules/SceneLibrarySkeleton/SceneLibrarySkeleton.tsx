@@ -1,11 +1,11 @@
 import { SCENE_TREE_LABELS } from "@/modules/arena/arena.constants";
 import {
+  SkeletonRegion,
   ActionsSkeleton,
   HandleSkeleton,
   RootRowSkeleton,
-} from "@/modules/library/components/molecules";
+} from "@/shared/components/molecules";
 import { Skeleton } from "@/shared/components/atoms";
-import { SkeletonRegion } from "@/shared/components/molecules";
 
 import {
   SCENE_SKELETON_LABEL,

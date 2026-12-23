@@ -1,6 +1,6 @@
 import type { ICharacterSummary } from "@magista/shared";
 
-import type { ITreeOutsidePreview } from "@/modules/library/components/organisms/FolderTree";
+import type { ITreeOutsidePreview } from "@/shared/components/organisms";
 
 export type CharacterLibraryVariant = "page" | "sidebar";
 

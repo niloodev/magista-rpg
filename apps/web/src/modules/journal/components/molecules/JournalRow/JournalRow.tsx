@@ -1,9 +1,8 @@
 import Image from "next/image";
 
 import { JOURNAL_TEXTS } from "@/modules/journal/journal.constants";
-import { DropIndicator } from "@/modules/library/components/molecules";
+import { ACTION_MENU_AREA, DropIndicator } from "@/shared/components/molecules";
 import { Icon } from "@/shared/components/atoms";
-import { ACTION_MENU_AREA } from "@/shared/components/molecules";
 
 import type { JournalRowProps } from "./JournalRow.types";
 

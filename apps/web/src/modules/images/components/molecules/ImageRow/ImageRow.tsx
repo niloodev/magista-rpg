@@ -1,9 +1,8 @@
 import Image from "next/image";
 
 import { IMAGE_TEXTS } from "@/modules/images/images.constants";
-import { DropIndicator } from "@/modules/library/components/molecules";
+import { ACTION_MENU_AREA, DropIndicator } from "@/shared/components/molecules";
 import { Icon } from "@/shared/components/atoms";
-import { ACTION_MENU_AREA } from "@/shared/components/molecules";
 
 import type { ImageRowProps } from "./ImageRow.types";
 

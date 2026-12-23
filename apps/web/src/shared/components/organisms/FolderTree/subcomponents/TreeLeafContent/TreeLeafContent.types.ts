@@ -1,4 +1,4 @@
-import type { DropPosition } from "@/modules/library/library.types";
+import type { DropPosition } from "@/shared/tree";
 
 import type { ITreeLeafView } from "../../FolderTree.types";
 import type { DragHandleProps } from "../DragHandle";

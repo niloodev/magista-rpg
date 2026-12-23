@@ -1,7 +1,8 @@
 import type { StateCreator } from "zustand";
 
-import { applyMove, reuseUnchanged } from "@/modules/library/library.utils";
+import { applyMove } from "@/modules/library/library.utils";
 import type { AppStore } from "@/modules/shell/store/appSlice/appSlice.types";
+import { reuseUnchanged } from "@/shared/tree";
 
 import { defaultLibraryState } from "./librarySlice.constants";
 import { keptFolderIds, sameSheetEffects } from "./librarySlice.utils";

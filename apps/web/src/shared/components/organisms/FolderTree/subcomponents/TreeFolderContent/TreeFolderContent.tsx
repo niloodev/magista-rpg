@@ -2,7 +2,7 @@
 
 import { memo, useCallback } from "react";
 
-import { FolderRow } from "@/modules/library/components/molecules";
+import { FolderRow } from "@/shared/components/molecules";
 import { ActionMenu } from "@/shared/components/molecules";
 
 import { useTreeRows } from "../../FolderTree.context";

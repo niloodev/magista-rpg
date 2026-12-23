@@ -16,14 +16,12 @@ import {
   AUTO_EXPAND_DELAY_MS,
   ROOT_DROP_ID,
   ROOT_DROP_KIND,
-} from "@/modules/library/library.constants";
-import type { ITreeLeaf } from "@/modules/library/library.types";
-import {
+  type ITreeLeaf,
   buildTreeIndex,
   fromDragId,
   moveForTreeDrop,
   toDragId,
-} from "@/modules/library/library.utils";
+} from "@/shared/tree";
 import { useDocumentBody, usePrefersReducedMotion } from "@/shared/hooks";
 
 import {

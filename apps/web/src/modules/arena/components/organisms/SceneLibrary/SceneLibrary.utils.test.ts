@@ -1,7 +1,7 @@
 import type { IArenaFolder, IArenaScene } from "@magista/shared";
 import { describe, expect, it, vi } from "vitest";
 
-import { parseExpandedFolders, sceneFolderMenu, sceneMenu } from "./SceneLibrary.utils";
+import { sceneFolderMenu, sceneMenu } from "./SceneLibrary.utils";
 
 const scene: IArenaScene = {
   id: "s1",
@@ -39,12 +39,5 @@ describe("SceneLibrary utils", () => {
     newFolder?.onSelect();
     expect(open).toHaveBeenNthCalledWith(1, { type: "createScene", folderId: "f1" });
     expect(open).toHaveBeenNthCalledWith(2, { type: "createFolder", parentId: "f1" });
-  });
-
-  it("reads saved expanded folders safely", () => {
-    expect(parseExpandedFolders('["a", 2, "b"]')).toEqual(["a", "b"]);
-    expect(parseExpandedFolders("{}")).toEqual([]);
-    expect(parseExpandedFolders("nope")).toEqual([]);
-    expect(parseExpandedFolders(null)).toEqual([]);
   });
 });

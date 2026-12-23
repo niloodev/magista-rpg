@@ -83,16 +83,3 @@ export function sceneFolderMenu(
     },
   ];
 }
-
-/**
- * Reads the expanded folders saved on this device, ignoring anything malformed.
- */
-export function parseExpandedFolders(raw: string | null): string[] {
-  if (!raw) return [];
-  try {
-    const value: unknown = JSON.parse(raw);
-    return Array.isArray(value) ? value.filter((id): id is string => typeof id === "string") : [];
-  } catch {
-    return [];
-  }
-}

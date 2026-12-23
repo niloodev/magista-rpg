@@ -1,7 +1,7 @@
 import type { IFolder } from "@magista/shared";
 import type { ReactNode } from "react";
 
-import type { DropPosition, ITreeLeaf, ITreeMove } from "@/modules/library/library.types";
+import type { DropPosition, ITreeLeaf, ITreeMove } from "@/shared/tree";
 import type { IconName } from "@/shared/components/atoms";
 import type { ActionMenuItem } from "@/shared/components/molecules";
 

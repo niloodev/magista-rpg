@@ -1,15 +1,7 @@
 "use client";
 
 import { isErrorResult, matchesSearch, type ILibraryImage } from "@magista/shared";
-import {
-  createElement,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ChangeEvent,
-} from "react";
+import { createElement, useCallback, useMemo, useRef, useState, type ChangeEvent } from "react";
 
 import { toMediaUrl } from "@/core/services/http";
 import { useImageActions, useImageLibrary, useImageUploads } from "@/modules/images/hooks";
@@ -20,12 +12,13 @@ import {
   IMAGE_TEXTS,
   IMAGE_TREE_BATCH,
 } from "@/modules/images/images.constants";
-import { firstOfEachFolder, folderCounts, parseFolderIds } from "@/modules/images/images.utils";
+import { firstOfEachFolder, folderCounts } from "@/modules/images/images.utils";
 import { moveImageLibraryItem } from "@/modules/images/services";
-import type { ITreeLeafSlots } from "@/modules/library/components";
-import type { ITreeMove } from "@/modules/library/library.types";
+import type { ITreeLeafSlots } from "@/shared/components/organisms";
+import type { ITreeMove } from "@/shared/tree";
 import { useApp, useAppStoreApi } from "@/modules/shell/store";
 import type { ActionMenuItem } from "@/shared/components/molecules";
+import { useStoredFolders } from "@/shared/hooks";
 
 import type { ImageLibraryTreeProps } from "./ImageLibraryTree.types";
 import { ImageTreeLeaf } from "./subcomponents";
@@ -43,31 +36,17 @@ export function useImageLibraryTree({ onPlaceImage }: ImageLibraryTreeProps) {
   const expandedFolderIds = useApp((state) => state.imageLibrary.expandedFolderIds);
   const toggleFolder = useApp((state) => state.toggleImageFolder);
   const expandFolders = useApp((state) => state.expandImageFolders);
+  const setFolders = useApp((state) => state.setImageFolders);
   const [query, setQuery] = useState("");
   const [showcaseImage, setShowcaseImage] = useState<ILibraryImage | null>(null);
   const fileInput = useRef<HTMLInputElement | null>(null);
-  const restored = useRef(false);
 
-  useEffect(() => {
-    if (restored.current) return;
-    restored.current = true;
-    try {
-      store
-        .getState()
-        .setImageFolders(parseFolderIds(window.localStorage.getItem(IMAGE_FOLDERS_STORAGE_KEY)));
-    } catch {
-      return;
-    }
-  }, [store]);
-
-  useEffect(() => {
-    if (library.status !== "ready") return;
-    try {
-      window.localStorage.setItem(IMAGE_FOLDERS_STORAGE_KEY, JSON.stringify(expandedFolderIds));
-    } catch {
-      return;
-    }
-  }, [expandedFolderIds, library.status]);
+  useStoredFolders({
+    storageKey: IMAGE_FOLDERS_STORAGE_KEY,
+    expandedFolderIds,
+    ready: library.status === "ready",
+    restore: setFolders,
+  });
 
   const { setNotice, imageItems } = actions;
 

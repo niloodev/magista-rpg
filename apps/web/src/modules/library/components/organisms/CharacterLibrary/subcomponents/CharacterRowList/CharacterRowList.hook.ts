@@ -3,7 +3,7 @@
 import type { ICharacterSummary } from "@magista/shared";
 import { useEffect, useRef, useState, type DragEvent } from "react";
 
-import type { ITreeOutsidePreview } from "@/modules/library/components/organisms/FolderTree";
+import type { ITreeOutsidePreview } from "@/shared/components/organisms";
 
 import { EMPTY_DRAG_IMAGE_SRC } from "./CharacterRowList.constants";
 import type { ICharacterRowDrag, ICharacterRowItem } from "./CharacterRowList.types";

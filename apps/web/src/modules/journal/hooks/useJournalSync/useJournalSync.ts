@@ -7,9 +7,9 @@ import {
   JOURNAL_FOLDERS_STORAGE_KEY,
   JOURNAL_RELOAD_DEBOUNCE_MS,
 } from "@/modules/journal/journal.constants";
-import { parseJournalFolders } from "@/modules/journal/journal.utils";
 import { useApp, useAppStoreApi } from "@/modules/shell/store";
 import { useTableSocket } from "@/modules/table/providers";
+import { useStoredFolders } from "@/shared/hooks";
 
 import { useJournalLoader } from "../useJournalLoader";
 
@@ -24,19 +24,18 @@ export function useJournalSync() {
   const load = useJournalLoader();
   const status = useApp((state) => state.journal.library.status);
   const expandedFolderIds = useApp((state) => state.journal.expandedFolderIds);
+  const setFolders = useApp((state) => state.setJournalFolders);
+
+  useStoredFolders({
+    storageKey: JOURNAL_FOLDERS_STORAGE_KEY,
+    expandedFolderIds,
+    ready: status === "ready",
+    restore: setFolders,
+  });
 
   useEffect(() => {
-    try {
-      store
-        .getState()
-        .setJournalFolders(
-          parseJournalFolders(window.localStorage.getItem(JOURNAL_FOLDERS_STORAGE_KEY)),
-        );
-    } catch {
-      store.getState().setJournalFolders([]);
-    }
     void load();
-  }, [load, store]);
+  }, [load]);
 
   useEffect(() => {
     if (!socket) return;
@@ -59,13 +58,4 @@ export function useJournalSync() {
       socket.off("connect", onConnect);
     };
   }, [socket, load, store]);
-
-  useEffect(() => {
-    if (status !== "ready") return;
-    try {
-      window.localStorage.setItem(JOURNAL_FOLDERS_STORAGE_KEY, JSON.stringify(expandedFolderIds));
-    } catch {
-      return;
-    }
-  }, [expandedFolderIds, status]);
 }

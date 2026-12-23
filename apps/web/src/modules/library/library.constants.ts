@@ -9,16 +9,6 @@ export const ROOT_FOLDER_LABEL = "Todas as fichas";
 /** Data type of a sheet dragged out of a flat list (a player placing a token): the value is the sheet id. */
 export const CHARACTER_DRAG_TYPE = "application/x-magista-character";
 
-export const DRAG_ID_SEPARATOR = ":";
-
-export const ROOT_DROP_KIND = "root";
-
-export const ROOT_DROP_ID = "root:root";
-
-export const FOLDER_EDGE_RATIO = 0.28;
-
-export const AUTO_EXPAND_DELAY_MS = 650;
-
 export const EXPANDED_STORAGE_KEY = "magista:library:expanded";
 
 export const SEARCH_SHORTCUT = "/";

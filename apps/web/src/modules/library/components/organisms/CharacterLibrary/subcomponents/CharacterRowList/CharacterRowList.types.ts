@@ -1,6 +1,6 @@
 import type { FeatureKey, ICharacterSummary } from "@magista/shared";
 
-import type { ITreeOutsidePreview } from "@/modules/library/components/organisms/FolderTree";
+import type { ITreeOutsidePreview } from "@/shared/components/organisms";
 import type { ActionMenuItem } from "@/shared/components/molecules";
 
 export interface ICharacterRowItem {

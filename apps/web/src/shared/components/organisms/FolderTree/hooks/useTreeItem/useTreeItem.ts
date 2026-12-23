@@ -8,7 +8,7 @@ import {
   type PointerEventHandler,
 } from "react";
 
-import type { DropPosition } from "@/modules/library/library.types";
+import type { DropPosition } from "@/shared/tree";
 
 import { useTreeRows } from "../../FolderTree.context";
 

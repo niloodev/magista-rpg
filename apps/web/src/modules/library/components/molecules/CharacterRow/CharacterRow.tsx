@@ -3,9 +3,8 @@ import Link from "next/link";
 import { FeatureBadges } from "@/modules/features/components";
 import { PopoutButton } from "@/modules/shell/components";
 import { Avatar, Icon } from "@/shared/components/atoms";
-import { ACTION_MENU_AREA } from "@/shared/components/molecules";
+import { ACTION_MENU_AREA, DropIndicator } from "@/shared/components/molecules";
 
-import { DropIndicator } from "../DropIndicator";
 import { CHARACTER_ROW_LINK_CLASSES, NO_ACCESS_LABEL } from "./CharacterRow.constants";
 import type { CharacterRowProps } from "./CharacterRow.types";
 

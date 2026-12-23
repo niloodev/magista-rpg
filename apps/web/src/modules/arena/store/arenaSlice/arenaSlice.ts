@@ -1,7 +1,7 @@
 import { WORLD_PARTY_ID } from "@magista/shared";
 import type { StateCreator } from "zustand";
 
-import { applyTreeMove, reuseUnchanged } from "@/modules/library/library.utils";
+import { applyTreeMove, reuseUnchanged } from "@/shared/tree";
 import type { AppStore } from "@/modules/shell/store/appSlice/appSlice.types";
 
 import { defaultArenaState } from "./arenaSlice.constants";

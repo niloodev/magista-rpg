@@ -1,6 +1,6 @@
 import type { ILibraryImage } from "@magista/shared";
 
-import type { ITreeOutsidePreview } from "@/modules/library/components";
+import type { ITreeOutsidePreview } from "@/shared/components/organisms";
 
 export interface ImageLibraryTreeProps {
   /** "Colocar no mapa" in the image menu (a token at the center of the view); absent without a scene. */

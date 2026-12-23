@@ -1,4 +1,4 @@
-import type { DropPosition } from "@/modules/library/library.types";
+import type { DropPosition } from "@/shared/tree";
 import type { ReactNode } from "react";
 
 export interface FolderRowProps {

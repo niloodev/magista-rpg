@@ -8,7 +8,7 @@ import {
   JOURNAL_TEXTS,
   JOURNAL_TREE_LABELS,
 } from "@/modules/journal/journal.constants";
-import { FolderTree, TreeSearchResults } from "@/modules/library/components";
+import { FolderTree, TreeSearchResults } from "@/shared/components/organisms";
 import { Button, Icon, Input } from "@/shared/components/atoms";
 import { ConfirmDialog, NoticeRegion } from "@/shared/components/molecules";
 
@@ -104,6 +104,7 @@ export const JournalTree = memo(function JournalTree(props: JournalTreeProps) {
           leaves={documents}
           query={query}
           resultLabel={JOURNAL_TEXTS.results}
+          rootLabel={JOURNAL_TREE_LABELS.rootIdle}
           renderLeaf={renderLeaf}
         />
       )}

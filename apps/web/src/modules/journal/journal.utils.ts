@@ -86,19 +86,6 @@ export function journalAudienceLabel(document: IJournalSummary): string {
 }
 
 /**
- * Reads the expanded folders saved on this device, ignoring anything malformed.
- */
-export function parseJournalFolders(raw: string | null): string[] {
-  if (!raw) return [];
-  try {
-    const value: unknown = JSON.parse(raw);
-    return Array.isArray(value) ? value.filter((id): id is string => typeof id === "string") : [];
-  } catch {
-    return [];
-  }
-}
-
-/**
  * Number of rows the tree shows at its first level (folders and loose documents), for the skeleton hint.
  */
 export function journalTopRows(library: {

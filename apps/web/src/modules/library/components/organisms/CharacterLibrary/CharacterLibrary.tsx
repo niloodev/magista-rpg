@@ -17,7 +17,7 @@ import {
 } from "./CharacterLibrary.constants";
 import { useCharacterLibrary } from "./CharacterLibrary.hook";
 import type { CharacterLibraryProps } from "./CharacterLibrary.types";
-import { FolderTree } from "../FolderTree";
+import { FolderTree } from "@/shared/components/organisms";
 import { CharacterRowList, LibraryEmptyTree, LibraryToolbar } from "./subcomponents";
 
 export const CharacterLibrary = memo(function CharacterLibrary({

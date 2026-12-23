@@ -3,7 +3,7 @@
 import { memo } from "react";
 
 import { SCENE_TEXTS, SCENE_TREE_LABELS } from "@/modules/arena/arena.constants";
-import { FolderTree, TreeSearchResults } from "@/modules/library/components";
+import { FolderTree, TreeSearchResults } from "@/shared/components/organisms";
 import { Button, Icon, Input } from "@/shared/components/atoms";
 import { ConfirmDialog, Notice } from "@/shared/components/molecules";
 
@@ -96,6 +96,7 @@ export const SceneLibrary = memo(function SceneLibrary(props: SceneLibraryProps)
           leaves={scenes}
           query={query}
           resultLabel={SCENE_TEXTS.results}
+          rootLabel={SCENE_TREE_LABELS.rootIdle}
           renderLeaf={renderLeaf}
         />
       )}

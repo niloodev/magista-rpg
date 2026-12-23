@@ -24,7 +24,7 @@ import {
   LIBRARY_SHAPE_HINT_KEY,
   SEARCH_SHORTCUT,
 } from "@/modules/library/library.constants";
-import type { ITreeMove, LibraryDialog } from "@/modules/library/library.types";
+import type { LibraryDialog } from "@/modules/library/library.types";
 import { characterSubtitle, libraryShape, searchCharacters } from "@/modules/library/library.utils";
 import { portraitOf } from "@/modules/sheet/sheet.utils";
 import { toMediaUrl } from "@/core/services/http";
@@ -32,6 +32,7 @@ import { loadLibrary, moveLibraryItem } from "@/modules/library/services";
 import { useSkeletonHintActions } from "@/modules/shell/providers";
 import { useApp, useAppStoreApi } from "@/modules/shell/store";
 import { useTableSocket } from "@/modules/table/providers";
+import { useStoredFolders } from "@/shared/hooks";
 
 import { NOTICE_TIMEOUT_MS } from "./CharacterLibrary.constants";
 import {
@@ -44,7 +45,8 @@ import {
 } from "./CharacterLibrary.utils";
 import type { CharacterLibraryProps } from "./CharacterLibrary.types";
 import { CharacterTreeLeaf, type ICharacterRowItem } from "./subcomponents";
-import type { ITreeLeafSlots } from "../FolderTree";
+import type { ITreeMove } from "@/shared/tree";
+import type { ITreeLeafSlots } from "@/shared/components/organisms";
 
 /**
  * Loads the character library (and reloads it when the server says it changed), owns search,
@@ -61,6 +63,7 @@ export function useCharacterLibrary({
   const setQuery = useApp((state) => state.setLibraryQuery);
   const toggleFolder = useApp((state) => state.toggleLibraryFolder);
   const expandFolders = useApp((state) => state.expandLibraryFolders);
+  const setExpandedFolders = useApp((state) => state.setExpandedLibraryFolders);
   const [dialog, setDialog] = useState<LibraryDialog | null>(null);
   const [notice, setNotice] = useState<INotice | null>(null);
   const searchRef = useRef<HTMLInputElement | null>(null);
@@ -106,24 +109,12 @@ export function useCharacterLibrary({
     return () => window.clearTimeout(timer);
   }, [notice]);
 
-  useEffect(() => {
-    try {
-      const saved = JSON.parse(window.localStorage.getItem(EXPANDED_STORAGE_KEY) ?? "[]");
-      if (Array.isArray(saved))
-        store.getState().setExpandedLibraryFolders(saved.filter((id) => typeof id === "string"));
-    } catch {
-      store.getState().setExpandedLibraryFolders([]);
-    }
-  }, [store]);
-
-  useEffect(() => {
-    if (library.status !== "ready") return;
-    try {
-      window.localStorage.setItem(EXPANDED_STORAGE_KEY, JSON.stringify(library.expandedFolderIds));
-    } catch {
-      return;
-    }
-  }, [library.expandedFolderIds, library.status]);
+  useStoredFolders({
+    storageKey: EXPANDED_STORAGE_KEY,
+    expandedFolderIds: library.expandedFolderIds,
+    ready: library.status === "ready",
+    restore: setExpandedFolders,
+  });
 
   const moveItem = useCallback(
     async (move: IMoveLibraryItemInput) => {

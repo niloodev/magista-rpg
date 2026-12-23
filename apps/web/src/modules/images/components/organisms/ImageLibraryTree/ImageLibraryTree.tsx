@@ -3,7 +3,7 @@
 import { memo } from "react";
 
 import { IMAGE_ACCEPT, IMAGE_TEXTS, IMAGE_TREE_LABELS } from "@/modules/images/images.constants";
-import { FolderTree } from "@/modules/library/components";
+import { FolderTree } from "@/shared/components/organisms";
 import { ShowcaseDialog } from "@/modules/showcase/components";
 import { Button, Icon, Input } from "@/shared/components/atoms";
 import { Notice } from "@/shared/components/molecules";

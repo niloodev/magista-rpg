@@ -22,14 +22,15 @@ import {
   setArenaSceneBoard,
   setArenaSceneMapFromAsset,
 } from "@/modules/arena/services";
-import type { ITreeMove } from "@/modules/library/library.types";
-import type { ITreeLeafSlots } from "@/modules/library/components";
+import type { ITreeMove } from "@/shared/tree";
+import type { ITreeLeafSlots } from "@/shared/components/organisms";
 import { currentAccountId, useApp, useAppStoreApi } from "@/modules/shell/store";
 import { useTableSocket } from "@/modules/table/providers";
+import { useStoredFolders } from "@/shared/hooks";
 
 import type { ISceneFormValues } from "../SceneFormDialog";
 import type { SceneDialog, SceneLibraryProps } from "./SceneLibrary.types";
-import { parseExpandedFolders, sceneFolderMenu } from "./SceneLibrary.utils";
+import { sceneFolderMenu } from "./SceneLibrary.utils";
 import { SceneTreeLeaf } from "./subcomponents";
 
 /**
@@ -50,6 +51,7 @@ export function useSceneLibrary({
   const expandedFolderIds = useApp((state) => state.arena.expandedFolderIds);
   const toggleFolder = useApp((state) => state.toggleArenaFolder);
   const expandFolders = useApp((state) => state.expandArenaFolders);
+  const setFolders = useApp((state) => state.setArenaFolders);
   const [dialog, setDialog] = useState<SceneDialog | null>(null);
   const [query, setQuery] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
@@ -66,18 +68,16 @@ export function useSceneLibrary({
     else store.getState().finishArenaLibraryLoad(result.payload);
   }, [store]);
 
+  useStoredFolders({
+    storageKey: ARENA_FOLDERS_STORAGE_KEY,
+    expandedFolderIds,
+    ready: library.status === "ready",
+    restore: setFolders,
+  });
+
   useEffect(() => {
-    try {
-      store
-        .getState()
-        .setArenaFolders(
-          parseExpandedFolders(window.localStorage.getItem(ARENA_FOLDERS_STORAGE_KEY)),
-        );
-    } catch {
-      store.getState().setArenaFolders([]);
-    }
     void load();
-  }, [load, store]);
+  }, [load]);
 
   useEffect(() => {
     if (!socket) return;
@@ -89,15 +89,6 @@ export function useSceneLibrary({
       socket.off("arena:scene", onChange);
     };
   }, [socket, load]);
-
-  useEffect(() => {
-    if (library.status !== "ready") return;
-    try {
-      window.localStorage.setItem(ARENA_FOLDERS_STORAGE_KEY, JSON.stringify(expandedFolderIds));
-    } catch {
-      return;
-    }
-  }, [expandedFolderIds, library.status]);
 
   const fail = (error: string) => {
     setNotice(error);

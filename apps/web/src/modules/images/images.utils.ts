@@ -155,19 +155,6 @@ export function formatDate(iso: string): string {
 }
 
 /**
- * Reads the expanded folders saved on this device, ignoring anything malformed.
- */
-export function parseFolderIds(raw: string | null): string[] {
-  if (!raw) return [];
-  try {
-    const value: unknown = JSON.parse(raw);
-    return Array.isArray(value) ? value.filter((id): id is string => typeof id === "string") : [];
-  } catch {
-    return [];
-  }
-}
-
-/**
  * Path of the version of an image to look at in a panel or a viewer: the display version of a big image, the
  * full image when it is small enough, else the thumbnail (big images stored before display versions existed).
  */

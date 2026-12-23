@@ -1,8 +1,7 @@
 import { ROOT_FOLDER_LABEL } from "@/modules/library/library.constants";
-import { SkeletonRegion } from "@/shared/components/molecules";
+import { SkeletonRegion, RootRowSkeleton } from "@/shared/components/molecules";
 
 import { CharacterRowSkeleton } from "../CharacterRowSkeleton";
-import { RootRowSkeleton } from "../RowControlsSkeleton";
 import { LIBRARY_SKELETON_LABEL } from "./LibraryRowsSkeleton.constants";
 import type { LibraryRowsSkeletonProps } from "./LibraryRowsSkeleton.types";
 import { TreeShapeSkeleton } from "./subcomponents";
