@@ -43,7 +43,6 @@ export interface ImageUsageRow {
 }
 
 export interface IMediaAssetModels {
-  findByKey: (key: string) => Promise<IMediaAsset | null>;
   findById: (id: string) => Promise<IMediaAsset | null>;
   /** The asset, marked as just linked (so the library cannot delete it while it is being pointed to). */
   link: (id: string) => Promise<IMediaAsset | null>;

@@ -33,7 +33,6 @@ function build(
   const rows = [...(options.stored ?? [])];
   const assets = {
     linkByHash: vi.fn(async (hash: string) => rows.find((row) => row.hash === hash) ?? null),
-    findByKey: vi.fn(async () => null),
     findById: vi.fn(async () => null),
     link: vi.fn(async () => null),
     create: vi.fn(async (asset: IMediaAsset) => {

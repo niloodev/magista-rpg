@@ -243,15 +243,6 @@ export function createArenaController({
     }
   };
 
-  const listScenes: IArenaController["listScenes"] = async (viewer) => {
-    if (viewer.role !== "GM") return { error: arenaErrors.gmOnly };
-    try {
-      return { message: "Cenas carregadas", payload: await scenes.list() };
-    } catch (error) {
-      return failed("listScenes", error);
-    }
-  };
-
   const listMapUrls: IArenaController["listMapUrls"] = async () => {
     try {
       const [all, live] = await Promise.all([scenes.list(), scenes.findLiveState()]);
@@ -911,7 +902,6 @@ export function createArenaController({
     applyChange,
     characterStatusDeliveries,
     getView,
-    listScenes,
     listMapUrls,
     listLibrary,
     createFolder,

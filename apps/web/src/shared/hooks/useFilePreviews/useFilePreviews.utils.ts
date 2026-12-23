@@ -1,4 +1,4 @@
-import { FILE_PREVIEW_PX } from "./useFilePreview.constants";
+import { FILE_PREVIEW_PX } from "./useFilePreviews.constants";
 
 /**
  * A small PNG data URL of an image file (at most `FILE_PREVIEW_PX` wide, transparency kept), so a preview

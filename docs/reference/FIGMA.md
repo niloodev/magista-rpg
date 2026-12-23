@@ -11,7 +11,6 @@ Figma `Magista - Design System`, fileKey `dMwecciEK6QoiZN3KpssrT` (página 🧩 
 - Stepper / Stepper Button (`44:60`, `39:95`): `molecules/Stepper`
 - Panel (`44:167`): `molecules/Panel` (glass/primary/inner; faltam interactive e empty) + `molecules/SectionHeader`
 - Attribute Card (`30:106`): `modules/sheet/components/molecules/AttributeCard`
-- Stat Circle (CA/BP) (`44:84`): `modules/sheet/.../StatCircle`
 - Info Bar (`44:107`): `modules/sheet/.../RollBar`
 - Resource Bar (Health/Sanity) (`44:140`): `modules/sheet/.../ResourceBar`
 - Tactical Action (`44:180`): `modules/sheet/.../BlockCard` (bloqueios) e `OpeningAction` (gastos de Aberturas)

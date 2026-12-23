@@ -134,7 +134,6 @@ export interface IArenaController {
    * (live, or a GM preview with `world` = "1").
    */
   getView: (viewer: IViewer, sceneId?: unknown, world?: unknown) => Result<IArenaView>;
-  listScenes: (viewer: IViewer) => Result<IArenaScene[]>;
   /**
    * The map of every scene, only their URLs (no names), for any account: the table caches them all before the
    * session so switching maps is smooth (seeing the maps ahead is accepted by the table).

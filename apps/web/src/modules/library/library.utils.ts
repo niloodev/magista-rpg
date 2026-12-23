@@ -31,23 +31,12 @@ import type {
   ITreeItemRef,
   ITreeLeaf,
   ITreeMove,
-  ILibraryItemRef,
   ILibraryShape,
   ILibraryShapeHint,
   ISearchResult,
   LibraryShapeHintNode,
   LibraryShapeNode,
 } from "./library.types";
-
-/**
- * Characters that live directly inside a folder (null is the root), in manual order.
- */
-export function charactersIn(
-  characters: ICharacterSummary[],
-  folderId: string | null,
-): ICharacterSummary[] {
-  return leavesIn(characters, folderId);
-}
 
 /**
  * Leaves (characters, scenes) that live directly inside a folder (null is the root), in manual order.
@@ -96,20 +85,6 @@ export function buildTreeIndex<L extends ITreeLeaf>(tree: ITreeData<L>): ITreeIn
     leaves: (folderId) => leavesByFolder.get(folderId) ?? [],
     deepCount: (folderId) => deepCount.get(folderId) ?? 0,
   };
-}
-
-/**
- * Number of leaves inside a folder, counting every subfolder.
- */
-export function countLeavesDeep(tree: ITreeData, folderId: string): number {
-  return buildTreeIndex(tree).deepCount(folderId);
-}
-
-/**
- * Number of characters inside a folder, counting every subfolder.
- */
-export function countCharactersDeep(data: ILibraryData, folderId: string): number {
-  return countLeavesDeep(toTreeData(data), folderId);
 }
 
 /**
@@ -274,19 +249,6 @@ function parentOf(tree: ITreeData, item: ITreeItemRef): string | null | undefine
 /**
  * Turns a drop (dragged item, row under it, position) into the move sent to the API, or null when the
  * drop is invalid (a folder into itself or a descendant) or changes nothing.
- */
-export function moveForDrop(
-  data: ILibraryData,
-  active: ILibraryItemRef,
-  target: { kind: string; id: string },
-  position: DropPosition,
-): IMoveLibraryItemInput | null {
-  const move = moveForTreeDrop(toTreeData(data), active, target, position);
-  return move ? { ...move, kind: active.kind } : null;
-}
-
-/**
- * `moveForDrop` for any folder tree.
  */
 export function moveForTreeDrop(
   tree: ITreeData,

@@ -3,7 +3,6 @@ import type { z } from "zod";
 import type { IRollOutcome } from "../dice/dice.types";
 import type { BLOCK_KEYS, OPENING_ACTIONS } from "./rolls.constants";
 import type {
-  levelUpInputSchema,
   pingEntrySchema,
   pingRequestSchema,
   rollKindSchema,
@@ -17,8 +16,6 @@ export type IOpeningAction = (typeof OPENING_ACTIONS)[number];
 export type IRollKind = z.infer<typeof rollKindSchema>;
 
 export type IRollRequest = z.infer<typeof rollRequestSchema>;
-
-export type ILevelUpInput = z.infer<typeof levelUpInputSchema>;
 
 export type IPingEntry = z.infer<typeof pingEntrySchema>;
 

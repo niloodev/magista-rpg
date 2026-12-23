@@ -59,11 +59,12 @@ describe("tokens no Postgres", () => {
       characterId: character.id,
       hidden: true,
     });
-    await arenaTokenModels.update(npc?.id ?? "", {
-      healthCurrent: 7,
-      healthMax: 9,
-      statusViewerIds: [account.id],
-    });
+    await arenaTokenModels.updateMany([
+      {
+        id: npc?.id ?? "",
+        patch: { healthCurrent: 7, healthMax: 9, statusViewerIds: [account.id] },
+      },
+    ]);
     const all = await arenaTokenModels.listStatuses({ sceneId: scene.id, includeHidden: true });
     expect(all.find((row) => row.id === npc?.id)).toMatchObject({
       status: { health: { current: 7, max: 9 } },

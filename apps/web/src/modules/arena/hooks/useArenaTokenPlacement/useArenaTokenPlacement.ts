@@ -21,7 +21,7 @@ import {
   uploadArenaTokenImage,
 } from "@/modules/arena/services";
 import { useAppStoreApi } from "@/modules/shell/store";
-import { imageFileError } from "@/shared/components/molecules";
+import { imageFileError } from "@/shared/files";
 
 import type {
   IArenaImageDrop,

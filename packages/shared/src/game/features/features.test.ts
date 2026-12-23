@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { featureBonusTerms, featureD20Bonus, hasFeature, normalizeFeatures } from "./features";
+import { featureBonusTerms, hasFeature, normalizeFeatures } from "./features";
 import { setFeaturesInputSchema } from "./features.schemas";
 
 describe("features", () => {
@@ -10,8 +10,6 @@ describe("features", () => {
   });
 
   it("sums the d20 bonus of the Marca", () => {
-    expect(featureD20Bonus(["marked"])).toBe(2);
-    expect(featureD20Bonus([])).toBe(0);
     expect(featureBonusTerms(["marked"])).toEqual([{ label: "Marca", value: 2 }]);
   });
 

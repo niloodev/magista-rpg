@@ -35,13 +35,6 @@ export interface IArenaEffectFrame {
   scaleY: number;
 }
 
-export interface IArenaParticle {
-  angle: number;
-  speed: number;
-  size: number;
-  spin: number;
-}
-
 export interface IArenaPoint2 {
   x: number;
   y: number;

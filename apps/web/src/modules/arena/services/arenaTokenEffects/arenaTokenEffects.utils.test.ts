@@ -7,7 +7,6 @@ import {
   particleVelocity,
   amountLabel,
   bump,
-  burst,
   crackPath,
   easeOutBack,
   effectStyle,
@@ -55,9 +54,8 @@ describe("token effects", () => {
     expect(easeOutBack(0.6)).toBeGreaterThan(1);
   });
 
-  it("builds particles and cracks", () => {
+  it("builds cracks", () => {
     const random = seededRandom(3);
-    expect(burst(8, random)).toHaveLength(8);
     const crack = crackPath(0, 4, random);
     expect(crack).toHaveLength(5);
     expect(Math.hypot(crack[4]?.x ?? 0, crack[4]?.y ?? 0)).toBeCloseTo(1);

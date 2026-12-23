@@ -12,7 +12,7 @@ import {
 import type { IImageUpload } from "@/modules/images/images.types";
 import { uploadLibraryImage } from "@/modules/images/services";
 import { useAppStoreApi } from "@/modules/shell/store";
-import { imageFileError } from "@/shared/components/molecules";
+import { imageFileError } from "@/shared/files";
 import { useStableCallback } from "@/shared/hooks";
 
 /**

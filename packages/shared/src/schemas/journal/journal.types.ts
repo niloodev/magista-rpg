@@ -1,8 +1,6 @@
 import type { z } from "zod";
 
 import type {
-  JOURNAL_AUDIENCES,
-  JOURNAL_LIBRARY_ITEM_KINDS,
   createJournalDocumentInputSchema,
   journalDocumentSchema,
   journalImageSchema,
@@ -35,8 +33,6 @@ export type IJournalRevealRequest = z.input<typeof journalRevealSchema>;
 
 export type IJournalRevealed = z.infer<typeof journalRevealedSchema>;
 
-export type JournalAudience = (typeof JOURNAL_AUDIENCES)[number];
-
 /** What changed in the journal for the receiving account (it fetches only what it shows). */
 export interface IJournalChangedEvent {
   /** Documents whose content, image or access changed (open readers of them fetch again). */
@@ -44,5 +40,3 @@ export interface IJournalChangedEvent {
   /** The tree changed (a document's name, image, place or access, or a folder): the tree fetches again. */
   tree: boolean;
 }
-
-export type JournalLibraryItemKind = (typeof JOURNAL_LIBRARY_ITEM_KINDS)[number];

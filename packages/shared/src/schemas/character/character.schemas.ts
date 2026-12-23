@@ -33,8 +33,6 @@ const optionalInt = z.number().int().min(-9999).max(SHEET_LIMITS.resource).nulla
 
 export const attributeKeySchema = z.enum(ATTRIBUTE_KEYS);
 
-export const skillKeySchema = z.enum(SKILL_KEYS);
-
 export const classKeySchema = z.enum(CLASS_KEYS);
 
 export const alignmentKeySchema = z.enum(ALIGNMENT_KEYS);

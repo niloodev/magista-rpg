@@ -4,13 +4,11 @@ import { describe, expect, it } from "vitest";
 import {
   applyMove,
   applyTreeMove,
-  charactersIn,
   buildTreeIndex,
   reuseUnchanged,
-  countLeavesDeep,
-  countCharactersDeep,
+  leavesIn,
+  toTreeData,
   dropPositionFor,
-  moveForDrop,
   moveForTreeDrop,
   folderPathLabel,
   fromDragId,
@@ -59,9 +57,9 @@ const data = {
 
 describe("library utils", () => {
   it("lists and counts characters per folder", () => {
-    expect(charactersIn(data.characters, null).map((c) => c.id)).toEqual(["a", "b"]);
-    expect(countCharactersDeep(data, "f1")).toBe(2);
-    expect(countCharactersDeep(data, "f3")).toBe(0);
+    expect(leavesIn(data.characters, null).map((c) => c.id)).toEqual(["a", "b"]);
+    expect(buildTreeIndex(toTreeData(data)).deepCount("f1")).toBe(2);
+    expect(buildTreeIndex(toTreeData(data)).deepCount("f3")).toBe(0);
   });
 
   it("searches across folders with paths, ignoring accents", () => {
@@ -73,13 +71,13 @@ describe("library utils", () => {
 
   it("reorders characters inside a folder", () => {
     const next = applyMove(data, { kind: "character", id: "b", parentId: null, index: 0 });
-    expect(charactersIn(next.characters, null).map((c) => c.id)).toEqual(["b", "a"]);
+    expect(leavesIn(next.characters, null).map((c) => c.id)).toEqual(["b", "a"]);
   });
 
   it("moves a character into another folder and closes the gap it left", () => {
     const next = applyMove(data, { kind: "character", id: "a", parentId: "f1", index: 0 });
-    expect(charactersIn(next.characters, "f1").map((c) => c.id)).toEqual(["a", "d"]);
-    expect(charactersIn(next.characters, null).map((c) => [c.id, c.position])).toEqual([["b", 0]]);
+    expect(leavesIn(next.characters, "f1").map((c) => c.id)).toEqual(["a", "d"]);
+    expect(leavesIn(next.characters, null).map((c) => [c.id, c.position])).toEqual([["b", 0]]);
   });
 
   it("moves folders between parents", () => {
@@ -112,7 +110,12 @@ describe("library utils", () => {
 
   it("builds moves for drops inside folders and on the root", () => {
     expect(
-      moveForDrop(data, { kind: "character", id: "a" }, { kind: "folder", id: "f2" }, "inside"),
+      moveForTreeDrop(
+        toTreeData(data),
+        { kind: "character", id: "a" },
+        { kind: "folder", id: "f2" },
+        "inside",
+      ),
     ).toEqual({
       kind: "character",
       id: "a",
@@ -120,7 +123,12 @@ describe("library utils", () => {
       index: 1,
     });
     expect(
-      moveForDrop(data, { kind: "character", id: "c" }, { kind: "root", id: "root" }, "inside"),
+      moveForTreeDrop(
+        toTreeData(data),
+        { kind: "character", id: "c" },
+        { kind: "root", id: "root" },
+        "inside",
+      ),
     ).toEqual({
       kind: "character",
       id: "c",
@@ -128,13 +136,23 @@ describe("library utils", () => {
       index: 2,
     });
     expect(
-      moveForDrop(data, { kind: "character", id: "a" }, { kind: "root", id: "root" }, "inside"),
+      moveForTreeDrop(
+        toTreeData(data),
+        { kind: "character", id: "a" },
+        { kind: "root", id: "root" },
+        "inside",
+      ),
     ).toBeNull();
   });
 
   it("reorders before and after siblings, across folders too", () => {
     expect(
-      moveForDrop(data, { kind: "character", id: "a" }, { kind: "character", id: "b" }, "after"),
+      moveForTreeDrop(
+        toTreeData(data),
+        { kind: "character", id: "a" },
+        { kind: "character", id: "b" },
+        "after",
+      ),
     ).toEqual({
       kind: "character",
       id: "a",
@@ -142,10 +160,20 @@ describe("library utils", () => {
       index: 1,
     });
     expect(
-      moveForDrop(data, { kind: "character", id: "a" }, { kind: "character", id: "b" }, "before"),
+      moveForTreeDrop(
+        toTreeData(data),
+        { kind: "character", id: "a" },
+        { kind: "character", id: "b" },
+        "before",
+      ),
     ).toBeNull();
     expect(
-      moveForDrop(data, { kind: "character", id: "c" }, { kind: "character", id: "a" }, "before"),
+      moveForTreeDrop(
+        toTreeData(data),
+        { kind: "character", id: "c" },
+        { kind: "character", id: "a" },
+        "before",
+      ),
     ).toEqual({
       kind: "character",
       id: "c",
@@ -153,7 +181,12 @@ describe("library utils", () => {
       index: 0,
     });
     expect(
-      moveForDrop(data, { kind: "folder", id: "f3" }, { kind: "folder", id: "f1" }, "before"),
+      moveForTreeDrop(
+        toTreeData(data),
+        { kind: "folder", id: "f3" },
+        { kind: "folder", id: "f1" },
+        "before",
+      ),
     ).toEqual({
       kind: "folder",
       id: "f3",
@@ -164,13 +197,28 @@ describe("library utils", () => {
 
   it("never puts a folder inside itself or its descendants", () => {
     expect(
-      moveForDrop(data, { kind: "folder", id: "f1" }, { kind: "folder", id: "f2" }, "inside"),
+      moveForTreeDrop(
+        toTreeData(data),
+        { kind: "folder", id: "f1" },
+        { kind: "folder", id: "f2" },
+        "inside",
+      ),
     ).toBeNull();
     expect(
-      moveForDrop(data, { kind: "folder", id: "f1" }, { kind: "folder", id: "f1" }, "inside"),
+      moveForTreeDrop(
+        toTreeData(data),
+        { kind: "folder", id: "f1" },
+        { kind: "folder", id: "f1" },
+        "inside",
+      ),
     ).toBeNull();
     expect(
-      moveForDrop(data, { kind: "folder", id: "f3" }, { kind: "folder", id: "f2" }, "inside"),
+      moveForTreeDrop(
+        toTreeData(data),
+        { kind: "folder", id: "f3" },
+        { kind: "folder", id: "f2" },
+        "inside",
+      ),
     ).toEqual({
       kind: "folder",
       id: "f3",
@@ -239,8 +287,8 @@ describe("generic folder tree (scenes)", () => {
   });
 
   it("counts scenes deep inside a folder", () => {
-    expect(countLeavesDeep(tree, "f1")).toBe(1);
-    expect(countLeavesDeep(tree, "f3")).toBe(0);
+    expect(buildTreeIndex(tree).deepCount("f1")).toBe(1);
+    expect(buildTreeIndex(tree).deepCount("f3")).toBe(0);
   });
 });
 

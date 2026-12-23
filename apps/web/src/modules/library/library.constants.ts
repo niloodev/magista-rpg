@@ -1,6 +1,6 @@
 import type { CharacterImageKind } from "@magista/shared";
 
-import type { ImageFieldShape } from "@/shared/components/molecules";
+import type { ImageFieldShape } from "@/shared/types";
 
 import type { ILibraryShape } from "./library.types";
 

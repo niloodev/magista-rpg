@@ -8,6 +8,5 @@ export * from "./QuickResource";
 export * from "./ResourceBar";
 export * from "./ResourceMax";
 export * from "./RollBar";
-export * from "./StatCircle";
 export * from "./SummaryStat";
 export * from "./TraitForm";

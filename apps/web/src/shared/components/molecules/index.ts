@@ -7,7 +7,6 @@ export * from "./EditorModal";
 export * from "./ErrorBoundary";
 export * from "./ExpandableText";
 export * from "./FormField";
-export * from "./ImageField";
 export * from "./Modal";
 export * from "./NumberField";
 export * from "./PageNotice";

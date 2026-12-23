@@ -46,9 +46,6 @@ const RETURNED = Prisma.sql`"id", "hash", "key", "thumbKey", "displayKey", "widt
 const inFolder = (folderId: string | null) =>
   folderId ? Prisma.sql`"folderId" = ${folderId}::uuid` : Prisma.sql`"folderId" IS NULL`;
 
-const findByKey: IMediaAssetModels["findByKey"] = (key) =>
-  getDatabase().mediaAsset.findUnique({ where: { key }, select: ASSET_SELECT });
-
 const findById: IMediaAssetModels["findById"] = (id) =>
   getDatabase().mediaAsset.findUnique({ where: { id }, select: ASSET_SELECT });
 
@@ -187,7 +184,6 @@ const replaceKey: IMediaAssetModels["replaceKey"] = async (from, to) => {
 };
 
 export const mediaAssetModels: IMediaAssetModels = {
-  findByKey,
   findById,
   link,
   create,

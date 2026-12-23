@@ -9,13 +9,10 @@ import type {
   characterSummarySchema,
   createCharacterInputSchema,
   inventoryItemSchema,
-  renameCharacterInputSchema,
   resourceSchema,
-  setCharacterAccessInputSchema,
   setTokenSettingsInputSchema,
   tokenStyleSchema,
   traitSchema,
-  updateSheetInputSchema,
 } from "./character.schemas";
 
 export type ICharacterSheet = z.infer<typeof characterSheetSchema>;
@@ -32,13 +29,7 @@ export type ICharacterSummary = z.infer<typeof characterSummarySchema>;
 
 export type ICharacter = z.infer<typeof characterSchema>;
 
-export type IUpdateSheetInput = z.infer<typeof updateSheetInputSchema>;
-
 export type ICreateCharacterInput = z.infer<typeof createCharacterInputSchema>;
-
-export type IRenameCharacterInput = z.infer<typeof renameCharacterInputSchema>;
-
-export type ISetCharacterAccessInput = z.infer<typeof setCharacterAccessInputSchema>;
 
 export type CharacterImageKind = z.infer<typeof characterImageKindSchema>;
 

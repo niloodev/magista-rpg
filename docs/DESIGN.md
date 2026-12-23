@@ -3,7 +3,7 @@
 Estilo "Dark Fantasy Glassmorphism". Fontes da verdade:
 
 - Figma `Magista - Design System`, fileKey `dMwecciEK6QoiZN3KpssrT` (páginas: Design System `0:1`, Login `1:73` frame `11:2`, Componentes `29:2`).
-- Comportamento e animações: protótipo em `/home/ezeq/froggie-projects/magista/project/src/app/components` (`LoginScreen.tsx`, `DesignSystemScreen.tsx`).
+- Comportamento e animações: o protótipo original (`LoginScreen.tsx`, `DesignSystemScreen.tsx`) fica fora do repositório, na pasta `Protótipo de Ficha (legado)`; hoje vale o que está no código.
 
 ## Tokens (`apps/web/src/core/assets/styles`)
 

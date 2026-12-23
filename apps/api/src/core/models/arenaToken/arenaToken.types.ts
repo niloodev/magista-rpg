@@ -90,7 +90,6 @@ export interface IArenaTokenModels {
    * and returns the copies in the order asked; sources that no longer exist are skipped.
    */
   copyMany: (sceneId: string, copies: ICopyArenaTokenRow[]) => Promise<IArenaToken[]>;
-  update: (id: string, input: IUpdateArenaTokenRow) => Promise<IArenaToken | null>;
   /** Moves several tokens in one statement; with a guard, only those still visible on that scene. */
   moveMany: (moves: IArenaTokenMove[], guard?: IArenaMoveGuard) => Promise<IArenaToken[]>;
   remove: (id: string) => Promise<IRemovedArenaToken | null>;

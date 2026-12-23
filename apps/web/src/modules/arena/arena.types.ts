@@ -130,11 +130,6 @@ export interface IArenaSidebarState {
   rollsWidth: number;
 }
 
-export interface IPendingNudge {
-  tokenId: string;
-  point: IArenaPoint;
-}
-
 /** A sheet docked as a tab in a side panel. */
 export interface IArenaDockedSheet {
   id: string;

@@ -6,6 +6,4 @@ export const POPOUT_ROUTES = {
   sheet: (id: string) => `/janela/ficha/${id}`,
 } as const;
 
-export const POPOUT_PATH_PREFIX = "/janela/";
-
 export const POPOUT_FEATURES = "popup,width=560,height=900";

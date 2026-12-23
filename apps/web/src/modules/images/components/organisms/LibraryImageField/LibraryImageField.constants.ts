@@ -1,4 +1,4 @@
-import type { ImageFieldShape } from "@/shared/components/molecules";
+import type { ImageFieldShape } from "@/shared/types";
 
 export const FIELD_PREVIEW_CLASSES: Record<ImageFieldShape, string> = {
   circle:

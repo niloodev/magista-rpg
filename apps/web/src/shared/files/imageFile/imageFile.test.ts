@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { IMAGE_TOO_LARGE, IMAGE_WRONG_TYPE } from "./ImageField.constants";
-import { imageFileError } from "./ImageField.utils";
+import { IMAGE_TOO_LARGE, IMAGE_WRONG_TYPE } from "./imageFile.constants";
+import { imageFileError } from "./imageFile";
 
 const fileOf = (type: string, size: number) => new File([new Uint8Array(size)], "imagem", { type });
 

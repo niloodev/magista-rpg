@@ -180,11 +180,6 @@ const writePatch = async (
   return updated;
 };
 
-const update: IArenaTokenModels["update"] = async (id, input) => {
-  const updated = await getDatabase().$transaction((tx) => writePatch(tx, [id], input));
-  return updated.length > 0 ? findById(id) : null;
-};
-
 const remove: IArenaTokenModels["remove"] = async (id) =>
   getDatabase().$transaction(async (tx) => {
     const row = await tx.arenaToken.findUnique({
@@ -279,7 +274,6 @@ export const arenaTokenModels: IArenaTokenModels = {
   moveMany,
   create,
   copyMany,
-  update,
   remove,
   updateMany,
   removeMany,

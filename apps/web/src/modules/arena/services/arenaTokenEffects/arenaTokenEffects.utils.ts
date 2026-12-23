@@ -1,7 +1,7 @@
 import { autoEffectStyle } from "@magista/shared";
 import type { ArenaChangeKind, ArenaEffectStyle, ArenaResourceKey } from "@magista/shared";
 
-import type { IArenaParticle, IArenaPoint2, IFxParticleSpawn } from "./arenaTokenEffects.types";
+import type { IArenaPoint2, IFxParticleSpawn } from "./arenaTokenEffects.types";
 
 /**
  * Animation of a change: the one chosen by hand, else the automatic one (Golpe, Fissura, Brasa viva, Clareza).
@@ -61,18 +61,6 @@ export function easeOutBack(t: number): number {
   const c3 = c1 + 1;
   const p = Math.min(Math.max(t, 0), 1);
   return 1 + c3 * (p - 1) ** 3 + c1 * (p - 1) ** 2;
-}
-
-/**
- * Particles thrown out of the token, each with its own direction, speed, size and spin.
- */
-export function burst(count: number, random: () => number): IArenaParticle[] {
-  return Array.from({ length: count }, (_, index) => ({
-    angle: (index / count) * Math.PI * 2 + (random() - 0.5) * 0.9,
-    speed: 0.6 + random() * 0.8,
-    size: 0.5 + random() * 0.8,
-    spin: (random() - 0.5) * 8,
-  }));
 }
 
 /**

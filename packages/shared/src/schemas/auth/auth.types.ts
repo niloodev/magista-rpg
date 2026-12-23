@@ -7,14 +7,11 @@ import type {
   confirmEmailInputSchema,
   forgotPasswordInputSchema,
   loginInputSchema,
-  quickLoginInputSchema,
   resetPasswordInputSchema,
   sessionSchema,
 } from "./auth.schemas";
 
 export type ILoginInput = z.infer<typeof loginInputSchema>;
-
-export type IQuickLoginInput = z.infer<typeof quickLoginInputSchema>;
 
 export type ISession = z.infer<typeof sessionSchema>;
 

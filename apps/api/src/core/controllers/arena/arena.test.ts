@@ -261,10 +261,6 @@ function build(
     create: vi.fn(async (sceneId, input) =>
       token(MISSING, sceneId, { ...input, name: input.name ?? "Ana" }),
     ),
-    update: vi.fn(async (id, input) => {
-      const found = tokenList.find((entry) => entry.id === id);
-      return found ? { ...found, ...input } : null;
-    }),
     remove: vi.fn(async (id) => {
       const found = tokenList.find((entry) => entry.id === id);
       if (!found) return null;
@@ -651,7 +647,6 @@ describe("arena controller: maps for the cache", () => {
 describe("arena controller: GM tools", () => {
   it("keeps every management action for the GM", async () => {
     const { controller } = build();
-    expect(await controller.listScenes(alice)).toEqual({ error: arenaErrors.gmOnly });
     expect(await controller.createScene(alice, { name: "x" })).toEqual({
       error: arenaErrors.gmOnly,
     });

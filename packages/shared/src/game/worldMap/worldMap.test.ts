@@ -16,7 +16,6 @@ import {
   emptyFogMask,
   encodeFogMask,
   fillFog,
-  fogCellValues,
   isFogCovered,
   paintFog,
 } from "./worldMap";
@@ -128,15 +127,6 @@ describe("world map fog", () => {
     expect(decodeFogMask(null)).toEqual(emptyFogMask());
     expect(decodeFogMask("AAAA")).toEqual(emptyFogMask());
     expect(decodeFogMask("%%%")).toEqual(emptyFogMask());
-  });
-
-  it("expands the mask to one byte per cell", () => {
-    const values = fogCellValues(
-      paintFog(emptyFogMask(), { mode: "hide", radius: 5, points: [{ x: 5, y: 5 }] }),
-    );
-    expect(values).toHaveLength(WORLD_FOG_COLUMNS * WORLD_FOG_ROWS);
-    expect(values[0]).toBe(255);
-    expect(values[1]).toBe(0);
   });
 });
 

@@ -30,10 +30,6 @@ arenaRoutes.get("/maps", async (_req, res: AuthedResponse) => {
   sendResult(res, await arenaController.listMapUrls(viewerOf(res)), ARENA_ERROR_STATUS);
 });
 
-arenaRoutes.get("/scenes", async (_req, res: AuthedResponse) => {
-  sendResult(res, await arenaController.listScenes(viewerOf(res)), ARENA_ERROR_STATUS);
-});
-
 arenaRoutes.get("/library", async (_req, res: AuthedResponse) => {
   sendResult(res, await arenaController.listLibrary(viewerOf(res)), ARENA_ERROR_STATUS);
 });

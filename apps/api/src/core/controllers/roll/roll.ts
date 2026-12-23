@@ -66,8 +66,7 @@ export function createRollController(deps: IRollControllerDeps): IRollController
       if (!spec) return { error: rollErrors.notFound };
       const result = rollSpec(spec, parsed.data.roll.kind, character, viewer);
       if (!result) return { error: rollErrors.invalidExpression };
-      const { tokenId } = parsed.data;
-      return { message: "Rolagem feita", payload: tokenId ? { ...result, tokenId } : result };
+      return { message: "Rolagem feita", payload: result };
     } catch (error) {
       console.error("roll failed:", error);
       return { error: rollErrors.unexpected };

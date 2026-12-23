@@ -1,6 +1,6 @@
 import type { ILibraryImage, ImageUse } from "@magista/shared";
 
-import type { ImageFieldShape } from "@/shared/components/molecules";
+import type { ImageFieldShape } from "@/shared/types";
 
 export interface LibraryImageFieldProps {
   id: string;

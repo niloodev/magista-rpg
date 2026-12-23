@@ -12,7 +12,7 @@ Dependências apontam sempre para baixo. Nunca importe de uma camada acima.
 app/                 ENTRY: rotas Next finas (page.tsx só renderiza a page do módulo)
 modules/<feature>/   FEATURE: fatia vertical (components, hooks, services, store, providers)
 core/                INFRA da UI: services (http, socket), providers globais, estilos/tokens
-shared/              FOLHA: componentes atômicos reutilizáveis e tipos genéricos (não importa modules)
+shared/              FOLHA: componentes atômicos reutilizáveis, hooks, conferência de arquivos (`files`) e tipos genéricos (não importa modules)
 ```
 
 - `core/providers/providers.tsx` é o único arquivo de `core` que pode importar `modules`.

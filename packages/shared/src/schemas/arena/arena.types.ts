@@ -5,20 +5,14 @@ import type {
   arenaLibrarySchema,
   arenaBoardInputSchema,
   arenaSceneSchema,
-  createArenaFolderInputSchema,
   moveArenaLibraryItemInputSchema,
-  renameArenaFolderInputSchema,
   arenaTokenSchema,
   arenaViewSchema,
-  createArenaSceneInputSchema,
   createArenaTokenInputSchema,
   copyArenaTokensInputSchema,
   moveArenaTokenInputSchema,
   moveArenaTokensInputSchema,
   updateArenaTokensInputSchema,
-  deleteArenaTokensInputSchema,
-  renameArenaSceneInputSchema,
-  setActiveSceneInputSchema,
   updateArenaTokenInputSchema,
   arenaTokenStatusSchema,
   arenaTokenStatusAccessSchema,
@@ -37,10 +31,8 @@ import type {
 } from "./arena.effects";
 import type {
   arenaWorldFogEventSchema,
-  arenaWorldSchema,
   moveWorldPartyInputSchema,
   paintWorldFogInputSchema,
-  setWorldLiveInputSchema,
   worldFogModeSchema,
   worldPointSchema,
 } from "./arena.world";
@@ -51,21 +43,11 @@ export type IArenaFolder = z.infer<typeof arenaFolderSchema>;
 
 export type IArenaLibrary = z.infer<typeof arenaLibrarySchema>;
 
-export type ICreateArenaFolderInput = z.input<typeof createArenaFolderInputSchema>;
-
-export type IRenameArenaFolderInput = z.infer<typeof renameArenaFolderInputSchema>;
-
 export type IMoveArenaLibraryItemInput = z.infer<typeof moveArenaLibraryItemInputSchema>;
 
 export type IArenaToken = z.infer<typeof arenaTokenSchema>;
 
 export type IArenaView = z.infer<typeof arenaViewSchema>;
-
-export type ICreateArenaSceneInput = z.input<typeof createArenaSceneInputSchema>;
-
-export type IRenameArenaSceneInput = z.infer<typeof renameArenaSceneInputSchema>;
-
-export type ISetActiveSceneInput = z.infer<typeof setActiveSceneInputSchema>;
 
 export type ICreateArenaTokenInput = z.input<typeof createArenaTokenInputSchema>;
 
@@ -80,8 +62,6 @@ export type IMoveArenaTokensInput = z.infer<typeof moveArenaTokensInputSchema>;
 export type IUpdateArenaTokensInput = z.infer<typeof updateArenaTokensInputSchema>;
 
 export type IArenaTokenPatch = IUpdateArenaTokensInput["updates"][number];
-
-export type IDeleteArenaTokensInput = z.infer<typeof deleteArenaTokensInputSchema>;
 
 /** Tokens stored by a move, plus the ids that were refused (not controlled, hidden or gone). */
 export interface IArenaMoveResult {
@@ -175,13 +155,9 @@ export interface IArenaTurnPendingEvent {
   revealInMs: number;
 }
 
-export type IArenaWorld = z.infer<typeof arenaWorldSchema>;
-
 export type WorldFogMode = z.infer<typeof worldFogModeSchema>;
 
 export type IWorldPoint = z.infer<typeof worldPointSchema>;
-
-export type ISetWorldLiveInput = z.infer<typeof setWorldLiveInputSchema>;
 
 export type IMoveWorldPartyInput = z.infer<typeof moveWorldPartyInputSchema>;
 

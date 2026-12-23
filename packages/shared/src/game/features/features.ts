@@ -19,13 +19,6 @@ export function featureBonusTerms(features: readonly FeatureKey[]): IFeatureBonu
 }
 
 /**
- * Total bonus added to every d20 test of the character.
- */
-export function featureD20Bonus(features: readonly FeatureKey[]): number {
-  return featureBonusTerms(features).reduce((sum, term) => sum + term.value, 0);
-}
-
-/**
  * Keeps only known feature keys, without duplicates, in catalog order (tolerates legacy rows).
  */
 export function normalizeFeatures(values: readonly string[]): FeatureKey[] {

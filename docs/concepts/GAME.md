@@ -18,7 +18,7 @@ paths:
 
 Conceito: atributos, classes, perícias, combate, subida de nível, rolagens (servidor, crítico, revelação), feed, animação de dados, ping de traço/item e latência. Código: `packages/shared/src/game/{catalog,rules,dice,rolls}`, `apps/api/src/core/controllers/roll`, `apps/api/src/realtime/handlers/roll*`, `apps/web/src/modules/table`.
 
-Extraído da ficha Roll20 atual (`/home/ezeq/froggie-projects/magista/index.html`) e das notas de classes. Base adaptada de D&D 5e.
+Extraído da ficha Roll20 atual (`index.html` da pasta `Protótipo de Ficha (legado)`, fora do repositório) e das notas de classes. Base adaptada de D&D 5e.
 
 Implementação (fonte da verdade no código): `packages/shared/src/game/` com `catalog` (classes, perícias, tabelas), `rules` (`deriveSheet` calcula todos os valores derivados), `dice` (parser e rolagem) e `rolls` (`buildRollSpec`, um tipo de rolagem por botão da ficha). O schema da ficha é `characterSheetSchema` (versão 1) em `packages/shared/src/schemas/character`. Valores derivados nunca são salvos. A importação dos 7 personagens reais conferiu CA, proficiência, Dano Base, deslocamento, dado de vida, peso, mods, CDs e as 21 perícias com o Roll20, sem diferenças.
 

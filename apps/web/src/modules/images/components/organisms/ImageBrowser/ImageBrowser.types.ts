@@ -1,4 +1,4 @@
-import type { IFolder, ILibraryImage, ImageUse } from "@magista/shared";
+import type { ILibraryImage, ImageUse } from "@magista/shared";
 import type { MouseEvent } from "react";
 
 import type { ImageActions, useImageLibrary, useImageUploads } from "@/modules/images/hooks";
@@ -20,9 +20,4 @@ export interface ImageBrowserProps {
   use?: ImageUse;
   /** Menu of each image (null: no menu). */
   imageMenu?: (image: ILibraryImage) => ActionMenuItem[] | null;
-}
-
-export interface IFolderTileView {
-  folder: IFolder;
-  summary: string;
 }

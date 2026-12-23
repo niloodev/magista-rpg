@@ -143,15 +143,6 @@ export function decodeFogMask(encoded: string | null | undefined): Uint8Array {
   }
 }
 
-/** The fog as one byte per cell (255 covered, 0 clear), row by row: the texture the web draws the clouds from. */
-export function fogCellValues(mask: Uint8Array): Uint8Array {
-  const values = new Uint8Array(WORLD_FOG_COLUMNS * WORLD_FOG_ROWS);
-  for (let cell = 0; cell < values.length; cell += 1) {
-    values[cell] = ((mask[cell >> 3] ?? 0) & (1 << (cell & 7))) !== 0 ? 255 : 0;
-  }
-  return values;
-}
-
 /** The GM always moves the party token; a player only while the world map is live. */
 export function canMoveParty(viewer: IArenaControlViewer, worldLive: boolean): boolean {
   return viewer.role === "GM" || worldLive;
