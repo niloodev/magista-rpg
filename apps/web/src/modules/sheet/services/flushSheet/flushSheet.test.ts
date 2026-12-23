@@ -31,6 +31,7 @@ function buildDeps(overrides: Partial<SheetSaveDeps> = {}) {
     markSaving: vi.fn(),
     markSaved: vi.fn(),
     markFailed: vi.fn(),
+    drop: vi.fn(),
     applyRemote: vi.fn((latest: ICharacter) => {
       snapshot.character = { ...snapshot.character!, updatedAt: latest.updatedAt };
     }),
@@ -100,6 +101,27 @@ describe("saveWithReconcile", () => {
     await saveWithReconcile(deps);
     expect(save).toHaveBeenCalledTimes(2);
     expect(deps.markFailed).toHaveBeenCalledWith("c1", SAVE_CONFLICT_ERROR);
+  });
+
+  it.each([403, 404])("drops the draft of a sheet the account lost (%s)", async (status) => {
+    const { deps } = buildDeps({
+      save: vi.fn().mockResolvedValue({ error: "sem acesso", status }),
+      fetchLatest: vi.fn().mockResolvedValue({ error: "sem acesso", status }),
+    });
+    await expect(saveWithReconcile(deps)).resolves.toBe(false);
+    expect(deps.drop).toHaveBeenCalledExactlyOnceWith("c1", "sem acesso");
+    expect(deps.markFailed).not.toHaveBeenCalled();
+  });
+
+  it("keeps the draft when the server is only unavailable", async () => {
+    const failure = { error: "fora do ar", status: 503 };
+    const { deps } = buildDeps({
+      save: vi.fn().mockResolvedValue(failure),
+      fetchLatest: vi.fn().mockResolvedValue(failure),
+    });
+    await saveWithReconcile(deps);
+    expect(deps.drop).not.toHaveBeenCalled();
+    expect(deps.markFailed).toHaveBeenCalledWith("c1", "fora do ar");
   });
 
   it("shows the server error when the failure is not a version conflict", async () => {

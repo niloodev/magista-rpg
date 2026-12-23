@@ -18,7 +18,8 @@ export function currentAccountId(state: AppStore): string | null {
 
 /**
  * What the store keeps when the session changes. Nothing loaded for one account is left for the next one in the same
- * tab, and the journal load counter keeps growing so a late answer to the previous one is refused. Only sheet drafts not saved yet survive an ended session, and only the account that wrote them gets them back.
+ * tab, and the journal load counter keeps growing so a late answer to the previous one is refused. Only sheet drafts
+ * not saved yet survive an ended session, and only the account that wrote them gets them back.
  */
 export function withSession(state: AppStore, data: ISession | null): Partial<AppStore> {
   const session: AppStore["session"] = { status: "ready", data };

@@ -1,6 +1,10 @@
 import { isErrorResult, type ICharacter } from "@magista/shared";
 
-import { SAVE_CONFLICT_ERROR, SAVE_RECONCILE_ATTEMPTS } from "./flushSheet.constants";
+import {
+  SAVE_CONFLICT_ERROR,
+  SAVE_RECONCILE_ATTEMPTS,
+  SHEET_LOST_STATUSES,
+} from "./flushSheet.constants";
 import type { SaveAttemptOutcome, SheetSaveDeps } from "./flushSheet.types";
 
 /**
@@ -25,6 +29,10 @@ async function saveAttempt(deps: SheetSaveDeps): Promise<SaveAttemptOutcome> {
     return "saved";
   }
   const latest = await deps.fetchLatest(character.id);
+  if (isErrorResult(latest) && SHEET_LOST_STATUSES.includes(latest.status)) {
+    deps.drop(character.id, latest.error);
+    return "failed";
+  }
   if (!isErrorResult(latest) && latest.payload.updatedAt !== character.updatedAt) {
     deps.applyRemote(latest.payload);
     return "conflict";

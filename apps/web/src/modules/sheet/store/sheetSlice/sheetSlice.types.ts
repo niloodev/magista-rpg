@@ -38,6 +38,8 @@ export interface SheetActions {
   markSheetSaving: (characterId: string) => void;
   markSheetSaved: (characterId: string, revision: number, updatedAt: string) => void;
   markSheetSaveFailed: (characterId: string, error: string) => void;
+  /** Forgets the sheet and its draft, leaving only the reason (the account no longer has it). */
+  dropSheet: (characterId: string, error: string) => void;
   applyRemoteCharacter: (character: ICharacter) => void;
   replaceCharacter: (character: ICharacter) => void;
   applySheetImages: (images: ICharacterImages) => void;

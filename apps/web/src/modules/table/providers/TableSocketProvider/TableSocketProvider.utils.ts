@@ -8,8 +8,9 @@ import type { SessionResumer, SessionResumerDeps } from "./TableSocketProvider.t
 
 /**
  * Brings the table connection back after the server dropped or refused it: reconnects while the session is valid,
- * keeps trying (with a growing delay, spread so devices do not come back together) while the API cannot tell, and only ends the session after two "expired"
- * answers in a row, since the renewed cookie of a password change may arrive after the drop.
+ * keeps trying (with a growing delay, spread so devices do not come back together) while the API cannot tell, and
+ * only ends the session after two "expired" answers in a row, since the renewed cookie of a password change may
+ * arrive after the drop.
  */
 export function createSessionResumer({
   check,

@@ -66,6 +66,8 @@ Auditoria feita em 2026-11-14 (branch `feat/character-sheet`). Ler ao mexer em a
 
 ## Pontos conhecidos (aceitos por enquanto)
 
+- **Troca de conta em outra aba do mesmo navegador**: ao voltar de uma queda, a aba confere de quem é a sessão antes de reenviar rascunhos, mas uma edição feita nos instantes antes dessa resposta ainda pode sair com a conta nova. O servidor aplica sempre as permissões da conta logada. Aceito: segurar o envio faria perder edição.
+
 - **Rascunho de ficha na memória depois de sair**: uma edição que não conseguiu ser salva fica na memória da aba até alguém entrar. Só a conta que a escreveu a recebe de volta; com outra conta ela é descartada. Não vai para o armazenamento do navegador nem aparece na tela.
 
 - **Imagens da biblioteca ficam públicas por UUID até serem excluídas**: assets não são mais apagados sozinhos quando nada aponta para eles (a biblioteca guarda tudo o que foi enviado); como qualquer mídia, servem sem login por URL com UUID não adivinhável. Só o Mestre envia, então nenhum jogador enche o disco. Aceito: é o que a biblioteca pede; o Mestre exclui o que não quer mais.

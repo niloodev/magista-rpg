@@ -70,6 +70,8 @@ export const TABLE_ACK_TIMEOUT_MS = 8000;
 
 export const SERVER_DISCONNECT_REASON = "io server disconnect";
 
+export const SESSION_CHECK_TIMEOUT_MS = 5000;
+
 export const SESSION_RECHECK_DELAY_MS = 1500;
 
 export const SESSION_RECHECK_MAX_DELAY_MS = 12_000;

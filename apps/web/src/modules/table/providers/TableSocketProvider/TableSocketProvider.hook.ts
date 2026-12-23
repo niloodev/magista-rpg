@@ -8,6 +8,7 @@ import {
   type ICharacterImages,
   type IRollPending,
   type IRollResult,
+  type ISession,
 } from "@magista/shared";
 import { useEffect, useState } from "react";
 
@@ -54,25 +55,33 @@ export function useTableSocketProvider() {
       expire: () => setSession(null),
     });
     let interrupted = false;
-    const onConnect = async () => {
-      resumer.connected();
-      if (interrupted) {
+    let returned: ISession | null = null;
+    const accountCheck = createSessionResumer({
+      check: async () => {
         const check = await checkSession();
-        if (!socket.connected) return;
-        if (
-          check.status === "active" &&
-          check.session.account.id !== currentAccountId(store.getState())
-        ) {
-          setSession(check.session);
+        returned = check.status === "active" ? check.session : null;
+        return check.status;
+      },
+      connect: () => {
+        if (!socket.connected || !returned) return;
+        if (returned.account.id !== currentAccountId(store.getState())) {
+          setSession(returned);
           window.location.reload();
           return;
         }
         interrupted = false;
-      }
-      setConnection("connected");
+        setConnection("connected");
+      },
+      expire: () => setSession(null),
+    });
+    const onConnect = () => {
+      resumer.connected();
+      if (interrupted) accountCheck.dropped();
+      else setConnection("connected");
     };
     const onDisconnect = () => {
       interrupted = true;
+      accountCheck.connected();
       setConnection("disconnected");
     };
     const onServerDisconnect = (reason: string) => {
@@ -131,6 +140,7 @@ export function useTableSocketProvider() {
       socket.off("character:features", onFeatures);
       window.clearTimeout(connectTimer);
       resumer.dispose();
+      accountCheck.dispose();
       socket.disconnect();
     };
   }, [

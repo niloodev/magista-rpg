@@ -1,3 +1,4 @@
+import { setTimeout as setTimeoutAsync } from "node:timers/promises";
 import type { Server as HttpServer } from "node:http";
 
 import {
@@ -55,6 +56,7 @@ import {
   registerShowcaseHandlers,
 } from "./handlers";
 import { authenticateSocket } from "./realtime.auth";
+import { ACCESS_RETRY_DELAYS_MS } from "./realtime.constants";
 import type { RealtimeServer, RealtimeSocket } from "./realtime.types";
 import {
   accountRoom,
@@ -169,22 +171,24 @@ export function createRealtime(httpServer: HttpServer): RealtimeServer {
 /**
  * Puts a player's socket in the room of every character the GM granted to their account. Access is
  * read again after joining, so a grant revoked in between does not leave the socket in that room.
- * When it cannot be read (database down), the connection is closed: the client reconnects by itself and tries again,
- * instead of staying online without the updates of its sheets.
+ * When it cannot be read (database failing), it tries again a few times and then closes the connection: the client
+ * reconnects by itself, instead of staying online without the updates of its sheets.
  */
 async function joinCharacterRooms(socket: RealtimeSocket): Promise<void> {
   const { accountId, role } = socket.data.member;
-  const first = await characterController.listAccessibleIds({ accountId, role });
-  if (isErrorResult(first)) {
-    socket.conn.close();
-    return;
+  for (const delay of [0, ...ACCESS_RETRY_DELAYS_MS]) {
+    if (delay > 0) await setTimeoutAsync(delay);
+    if (!socket.connected) return;
+    const first = await characterController.listAccessibleIds({ accountId, role });
+    if (isErrorResult(first)) continue;
+    await socket.join(first.payload.map(characterRoom));
+    const current = await characterController.listAccessibleIds({ accountId, role });
+    const allowed = isErrorResult(current) ? [] : current.payload;
+    for (const id of first.payload.filter((characterId) => !allowed.includes(characterId)))
+      await socket.leave(characterRoom(id));
+    if (!isErrorResult(current)) return;
   }
-  await socket.join(first.payload.map(characterRoom));
-  const current = await characterController.listAccessibleIds({ accountId, role });
-  const allowed = isErrorResult(current) ? [] : current.payload;
-  for (const id of first.payload.filter((characterId) => !allowed.includes(characterId)))
-    await socket.leave(characterRoom(id));
-  if (isErrorResult(current)) socket.conn.close();
+  socket.conn.close();
 }
 
 /**

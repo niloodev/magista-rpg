@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { createAppStore } from "@/modules/shell/store/appSlice/appSlice";
 
-import { sheetNames } from "./sheetSlice.utils";
+import { sheetNames, unsavedSheetIds } from "./sheetSlice.utils";
 
 const character: ICharacter = {
   id: "c1",
@@ -148,6 +148,19 @@ describe("sheet slice", () => {
     applyRemoteCharacter({ ...character, sheet: damaged, updatedAt: "v3" });
     markSheetSaved("c1", 1, "v2");
     expect(entry(store)?.character?.sheet.resources.health.current).toBe(14);
+  });
+
+  it("forgets a sheet the account lost, so its draft no longer counts as unsaved", () => {
+    const store = loaded();
+    store.getState().editSheet("c1", (sheet) => void (sheet.identity.alignmentNote = "a"));
+    expect(unsavedSheetIds(store.getState().sheets)).toEqual(["c1"]);
+    store.getState().dropSheet("c1", "Você não tem acesso a esta ficha.");
+    expect(unsavedSheetIds(store.getState().sheets)).toEqual([]);
+    expect(entry(store)).toMatchObject({
+      status: "error",
+      character: null,
+      error: "Você não tem acesso a esta ficha.",
+    });
   });
 
   it("ignores save results that belong to another character", () => {

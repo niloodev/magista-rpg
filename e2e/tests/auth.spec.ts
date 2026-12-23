@@ -1,5 +1,10 @@
 import { expect, test } from "@playwright/test";
 
+import {
+  controlConnection,
+  RECONNECT_TEST_TIMEOUT_MS,
+  RECONNECT_TIMEOUT_MS,
+} from "../support/connection";
 import { GM, PLAYER } from "../support/env";
 import { holdApi } from "../support/hold";
 import { loginAs } from "../support/session";
@@ -91,6 +96,24 @@ test.describe("autenticação", () => {
     await expect(page.locator("a[href^='/ficha/']")).toHaveCount(0);
     await release();
     await expect(page.locator("a[href^='/ficha/']").first()).toBeVisible();
+  });
+
+  test("se outra conta entrou por outra aba, a aba que reconecta recomeça como ela", async ({
+    page,
+    context,
+  }) => {
+    test.setTimeout(RECONNECT_TEST_TIMEOUT_MS);
+    const connection = await controlConnection(page);
+    await loginAs(page, PLAYER);
+    await expect(page.getByText("Conectado", { exact: true })).toBeVisible();
+    await connection.drop();
+    await context.clearCookies();
+    await loginAs(await context.newPage(), GM);
+    await connection.restore();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(GM.login, {
+      timeout: RECONNECT_TIMEOUT_MS,
+    });
+    await expect(page.getByText("Conectado", { exact: true })).toBeVisible();
   });
 
   test("acesso rápido de teste entra como Mestre ou personagem (quando ligado)", async ({

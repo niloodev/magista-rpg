@@ -29,6 +29,7 @@ export function useSheetDraftsProvider() {
       if (document.visibilityState === "hidden") flushAll();
     };
     const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      if (unsavedSheetIds(store.getState().sheets).length === 0) return;
       event.preventDefault();
       flushAll();
     };
@@ -38,5 +39,5 @@ export function useSheetDraftsProvider() {
       document.removeEventListener("visibilitychange", onHide);
       window.removeEventListener("beforeunload", onBeforeUnload);
     };
-  }, [unsaved, flushAll]);
+  }, [unsaved, flushAll, store]);
 }

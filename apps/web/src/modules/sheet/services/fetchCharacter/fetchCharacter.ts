@@ -1,10 +1,10 @@
-import type { ControllerResult, ICharacter } from "@magista/shared";
+import type { ICharacter } from "@magista/shared";
 
-import { apiRequest } from "@/core/services/http";
+import { apiRequest, type ApiResult } from "@/core/services/http";
 
 /**
  * Loads one character with its full sheet.
  */
-export function fetchCharacter(id: string): Promise<ControllerResult<ICharacter>> {
+export function fetchCharacter(id: string): Promise<ApiResult<ICharacter>> {
   return apiRequest<ICharacter>(`/characters/${encodeURIComponent(id)}`);
 }

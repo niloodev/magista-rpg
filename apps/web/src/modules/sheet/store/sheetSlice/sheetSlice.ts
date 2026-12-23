@@ -82,6 +82,15 @@ export const createSheetSlice: StateCreator<AppStore, [], [], SheetSlice> = (set
         entry.character ? { ...entry, saveStatus: "error", saveError: error } : null,
       ),
     ),
+  dropSheet: (characterId, error) =>
+    set((state) =>
+      updateEntry(state, characterId, (entry) => ({
+        ...EMPTY_SHEET_ENTRY,
+        status: "error",
+        accountId: entry.accountId,
+        error,
+      })),
+    ),
   replaceCharacter: (character) =>
     set((state) =>
       updateEntry(state, character.id, (entry) => ({

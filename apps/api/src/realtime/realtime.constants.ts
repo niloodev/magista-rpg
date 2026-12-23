@@ -1,3 +1,6 @@
+/** Waits before each new try to read which sheets a player may follow, when the database fails. */
+export const ACCESS_RETRY_DELAYS_MS = [500, 2000, 5000];
+
 export const ROLL_BURST_LIMIT = 6;
 
 export const ROLL_BURST_WINDOW_MS = 5000;

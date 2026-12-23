@@ -3,10 +3,10 @@ import { expect, test, type Page, type WebSocketRoute } from "@playwright/test";
 
 import { settleAnimations } from "../support/animations";
 import { apiAs, payloadOf } from "../support/api";
+import { RECONNECT_TEST_TIMEOUT_MS, RECONNECT_TIMEOUT_MS } from "../support/connection";
 import { dragTo, pressKeys } from "../support/drag";
 import { GM, PLAYER } from "../support/env";
 import { loginAs } from "../support/session";
-import { RECONNECT_TEST_TIMEOUT_MS, RECONNECT_TIMEOUT_MS } from "../support/connection";
 
 const SUFFIX = Date.now().toString(36);
 const NBSP = String.fromCharCode(160);
