@@ -9,7 +9,7 @@ import {
 import { apiRequest } from "@/core/services/http";
 import type { TableSocket } from "@/core/services/socket";
 import { SHOWCASE_TEXTS } from "@/modules/showcase/showcase.constants";
-import { TABLE_ACK_TIMEOUT_MS } from "@/modules/table/table.constants";
+import { TABLE_ACK_TIMEOUT_MS } from "@/modules/shell/realtime";
 
 type ShowcaseResult = { ok: true; showcase: IShowcase } | { ok: false; error: string };
 

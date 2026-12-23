@@ -9,7 +9,7 @@ import {
   revealJournalDocument,
   setJournalAccess,
 } from "@/modules/journal/services";
-import { useTableSocket } from "@/modules/table/providers";
+import { useTableSocket } from "@/modules/shell/realtime";
 import type { LoadStatus } from "@/shared/types";
 
 import type { JournalAudienceDialogProps } from "./JournalAudienceDialog.types";

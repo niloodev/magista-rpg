@@ -36,7 +36,7 @@ import {
   readChangePreference,
   saveChangePreference,
 } from "./arena.utils";
-import { ARENA_EFFECT_CATALOG } from "./arena.constants";
+import { ARENA_EFFECT_CATALOG } from "@/shared/arenaEffects";
 
 function token(id: string, characterId: string | null): IArenaToken {
   return {

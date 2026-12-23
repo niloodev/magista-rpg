@@ -5,7 +5,7 @@ import { useId } from "react";
 import { writePerfMode } from "@/core/services/performance";
 import { ROLE_LABELS } from "@/modules/profile/profile.constants";
 import { useApp } from "@/modules/shell/store";
-import { useTableSocket } from "@/modules/table/providers";
+import { useTableSocket } from "@/modules/shell/realtime";
 import { usePrefersReducedMotion } from "@/shared/hooks";
 
 /**

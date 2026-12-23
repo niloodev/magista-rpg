@@ -3,7 +3,7 @@
 import { autoEffectStyle, type ArenaEffectStyle, type ISheetEffects } from "@magista/shared";
 import { useEffect, useId, useState, type FormEvent } from "react";
 
-import { ARENA_EFFECT_CATALOG } from "@/modules/arena/arena.constants";
+import { ARENA_EFFECT_CATALOG } from "@/shared/arenaEffects";
 
 import { SHEET_EFFECT_SLOTS, SHEET_EFFECTS_TEXTS } from "./SheetEffectsDialog.constants";
 import type { ISheetEffectSlot, SheetEffectsDialogProps } from "./SheetEffectsDialog.types";

@@ -25,7 +25,7 @@ import {
 import type { ITreeMove } from "@/shared/tree";
 import type { ITreeLeafSlots } from "@/shared/components/organisms";
 import { currentAccountId, useApp, useAppStoreApi } from "@/modules/shell/store";
-import { useTableSocket } from "@/modules/table/providers";
+import { useTableSocket } from "@/modules/shell/realtime";
 import { useStoredFolders } from "@/shared/hooks";
 
 import type { ISceneFormValues } from "../SceneFormDialog";

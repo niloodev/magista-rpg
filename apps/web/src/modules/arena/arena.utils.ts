@@ -48,7 +48,6 @@ import {
 } from "@/modules/arena/arena.constants";
 import type {
   ArenaEffectFilter,
-  IArenaEffectCatalogEntry,
   IArenaChangePreference,
   ArenaDockSide,
   ArenaSidebarTab,
@@ -62,6 +61,7 @@ import type {
 
 import type { IArenaRenderToken } from "@/modules/arena/services/arenaRenderer";
 import type { TabItem } from "@/shared/components/molecules";
+import type { IArenaEffectCatalogEntry } from "@/shared/arenaEffects";
 
 /**
  * Turns the loaded view into what the board draws; the ring tone tells the viewer what is theirs (a player's

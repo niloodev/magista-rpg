@@ -1,11 +1,10 @@
 "use client";
 
-import type { ICharacterSummary } from "@magista/shared";
 import { createElement, useMemo } from "react";
 
 import { toMediaUrl } from "@/core/services/http";
 import { ArenaTokenDragPreview } from "@/modules/arena/components/molecules";
-import { portraitOf } from "@/modules/sheet/sheet.utils";
+import { type ICharacterSummary, characterPortrait } from "@magista/shared";
 
 import type { ArenaCharactersTabProps } from "./ArenaCharactersTab.types";
 
@@ -23,7 +22,7 @@ export function useArenaCharactersTab({
       render: (character: ICharacterSummary) =>
         createElement(ArenaTokenDragPreview, {
           name: character.name,
-          portraitUrl: toMediaUrl(portraitOf(character)),
+          portraitUrl: toMediaUrl(characterPortrait(character)),
           size: tokenPreviewSize(),
         }),
     }),

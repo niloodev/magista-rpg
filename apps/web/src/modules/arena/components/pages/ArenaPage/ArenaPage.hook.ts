@@ -87,7 +87,7 @@ import { sheetNames } from "@/modules/sheet/store";
 import { useSkeletonHintActions } from "@/modules/shell/providers";
 import { loadLibrary } from "@/modules/library/services";
 import { useApp, useAppStoreApi } from "@/modules/shell/store";
-import { useTableSocket } from "@/modules/table/providers";
+import { useTableSocket } from "@/modules/shell/realtime";
 import { useIsDesktopViewport, useStableCallback, useViewportWidth } from "@/shared/hooks";
 
 /**

@@ -20,7 +20,7 @@ import type { IWorldFogTools, WorldFogTool } from "@/modules/arena/arena.types";
 import { roundPoint } from "@/modules/arena/arena.utils";
 import { moveWorldParty, paintWorldFog, setArenaWorldLive } from "@/modules/arena/services";
 import { useApp, useAppStoreApi } from "@/modules/shell/store";
-import { useTableSocket } from "@/modules/table/providers";
+import { useTableSocket } from "@/modules/shell/realtime";
 import { useStableCallback } from "@/shared/hooks";
 
 import type { UseArenaWorldProps } from "./useArenaWorld.types";

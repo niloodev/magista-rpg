@@ -56,7 +56,7 @@ Abaixo do formulário, título "Acesso rápido (teste)" entre dois fios, e dois 
 
 ## Retratos
 
-As artes dos personagens são de corpo inteiro com fundo branco, ruins em tamanhos pequenos. Retratos (feed, mesa, barra de resumo, cabeçalho) usam o **avatar** (rosto em círculo, fundo transparente; o token do Roll20 nas fichas importadas) via `portraitOf()`, que cai para a arte quando não há avatar, e `Avatar shape="circle"`; a arte completa abre num `<dialog>` nativo pelo botão "Ver arte completa" no cabeçalho da ficha.
+As artes dos personagens são de corpo inteiro com fundo branco, ruins em tamanhos pequenos. Retratos (feed, mesa, barra de resumo, cabeçalho) usam o **avatar** (rosto em círculo, fundo transparente; o token do Roll20 nas fichas importadas) via `characterPortrait()` (de `@magista/shared`), que cai para a arte quando não há avatar, e `Avatar shape="circle"`; a arte completa abre num `<dialog>` nativo pelo botão "Ver arte completa" no cabeçalho da ficha.
 
 ## Animações
 

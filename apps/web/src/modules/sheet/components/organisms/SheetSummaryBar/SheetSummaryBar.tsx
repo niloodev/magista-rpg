@@ -1,9 +1,10 @@
 import { toMediaUrl } from "@/core/services/http";
 import { QuickResource, SummaryStat } from "@/modules/sheet/components/molecules";
 import { SHEET_SUMMARY_CLASSES, SHEET_SUMMARY_ROW_CLASSES } from "@/modules/sheet/sheet.constants";
-import { formatSigned, portraitOf } from "@/modules/sheet/sheet.utils";
+import { formatSigned } from "@/modules/sheet/sheet.utils";
 import { Avatar } from "@/shared/components/atoms";
 import { Stepper } from "@/shared/components/molecules";
+import { characterPortrait } from "@magista/shared";
 
 import type { SheetSummaryBarProps } from "./SheetSummaryBar.types";
 
@@ -38,7 +39,7 @@ export function SheetSummaryBar({ character, derived, onEdit }: SheetSummaryBarP
         <div className={SHEET_SUMMARY_ROW_CLASSES}>
           <div className="hidden items-center gap-3 @min-[61rem]:flex">
             <Avatar
-              src={toMediaUrl(portraitOf(character))}
+              src={toMediaUrl(characterPortrait(character))}
               name={character.name}
               size="sm"
               decorative

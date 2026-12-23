@@ -64,10 +64,6 @@ export const SHOWCASE_CARD_LABEL = "Ver imagem";
 /** Button of a journal card (a document revealed by the GM). */
 export const JOURNAL_CARD_LABEL = "Abrir documento";
 
-export const TABLE_OFFLINE_ERROR = "Sem conexão com a mesa. Aguarde reconectar.";
-
-export const TABLE_ACK_TIMEOUT_MS = 8000;
-
 export const SERVER_DISCONNECT_REASON = "io server disconnect";
 
 export const SESSION_CHECK_TIMEOUT_MS = 5000;

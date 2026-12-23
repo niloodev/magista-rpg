@@ -2,9 +2,7 @@
 
 import Link from "next/link";
 
-import { ARENA_PATH } from "@/modules/arena/arena.constants";
-import { IMAGE_LIBRARY_ROUTE } from "@/modules/images/images.constants";
-import { JOURNAL_ROUTE } from "@/modules/journal/journal.constants";
+import { ARENA_PATH, IMAGE_LIBRARY_ROUTE, JOURNAL_ROUTE } from "@/shared/routes";
 import { CharacterLibrary } from "@/modules/library/components";
 import { ProfileDialog } from "@/modules/profile/components";
 import { PresencePanel, TableRollFeed } from "@/modules/table/components/organisms";

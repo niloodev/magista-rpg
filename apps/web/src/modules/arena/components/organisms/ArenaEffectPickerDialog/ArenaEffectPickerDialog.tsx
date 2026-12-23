@@ -1,13 +1,13 @@
 "use client";
 
 import {
-  ARENA_EFFECT_CATALOG,
   ARENA_EFFECT_FILTERS,
   ARENA_EFFECT_TAG_LABELS,
   ARENA_EFFECT_TEXTS,
 } from "@/modules/arena/arena.constants";
 import { Button, Checkbox, Icon, Input } from "@/shared/components/atoms";
 import { Modal } from "@/shared/components/molecules";
+import { ARENA_EFFECT_CATALOG } from "@/shared/arenaEffects";
 
 import { ArenaEffectPreviewCanvas } from "../../molecules";
 import {

@@ -1,6 +1,6 @@
 "use client";
 
-import { TableSocketContext } from "./TableSocketProvider.context";
+import { TableSocketContext } from "@/modules/shell/realtime";
 import { useTableSocketProvider } from "./TableSocketProvider.hook";
 import type { TableSocketProviderProps } from "./TableSocketProvider.types";
 

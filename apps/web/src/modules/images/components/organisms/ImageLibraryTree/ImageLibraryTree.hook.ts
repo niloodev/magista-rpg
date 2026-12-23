@@ -7,7 +7,6 @@ import { toMediaUrl } from "@/core/services/http";
 import { useImageActions, useImageLibrary, useImageUploads } from "@/modules/images/hooks";
 import {
   IMAGE_FOLDERS_STORAGE_KEY,
-  IMAGE_LIBRARY_ROUTE,
   IMAGE_SEARCH_BATCH,
   IMAGE_TEXTS,
   IMAGE_TREE_BATCH,
@@ -19,6 +18,7 @@ import type { ITreeMove } from "@/shared/tree";
 import { useApp, useAppStoreApi } from "@/modules/shell/store";
 import type { ActionMenuItem } from "@/shared/components/molecules";
 import { useStoredFolders } from "@/shared/hooks";
+import { IMAGE_LIBRARY_ROUTE } from "@/shared/routes";
 
 import type { ImageLibraryTreeProps } from "./ImageLibraryTree.types";
 import { ImageTreeLeaf } from "./subcomponents";

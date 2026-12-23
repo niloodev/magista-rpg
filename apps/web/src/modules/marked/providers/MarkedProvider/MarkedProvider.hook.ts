@@ -6,7 +6,7 @@ import { useEffect } from "react";
 import { MARKED_STALE_GRACE_MS } from "@/modules/marked/marked.constants";
 import { fetchOwnCharacterIds } from "@/modules/marked/services";
 import { useApp, useAppStoreApi } from "@/modules/shell/store";
-import { useTableSocket } from "@/modules/table/providers";
+import { useTableSocket } from "@/modules/shell/realtime";
 
 /**
  * Mirrors the Marca events into the store (proposals, outcomes, the active share). For players it loads the

@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import { stopMarkedShare } from "@/modules/marked/services";
 import { useApp } from "@/modules/shell/store";
-import { useTableSocket } from "@/modules/table/providers";
+import { useTableSocket } from "@/modules/shell/realtime";
 
 /**
  * Active Marca share as seen from one sheet, plus the confirmed "stop" action (its source or the GM).

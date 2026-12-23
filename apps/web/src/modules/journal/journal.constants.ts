@@ -1,9 +1,6 @@
 /** Route of the Arena (documents can open in floating windows there). */
 export const ARENA_ROUTE = "/arena";
 
-/** Route of the Jornal page. */
-export const JOURNAL_ROUTE = "/mesa/jornal";
-
 /** Popout windows (`/janela/...`) never open the spotlight: the main tab already does. */
 export const POPOUT_ROUTE_PREFIX = "/janela/";
 

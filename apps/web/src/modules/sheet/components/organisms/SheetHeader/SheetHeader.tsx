@@ -1,7 +1,5 @@
 "use client";
 
-import { ALIGNMENTS, CLASSES } from "@magista/shared";
-
 import { toMediaUrl } from "@/core/services/http";
 import { FeatureBadges } from "@/modules/features/components";
 import {
@@ -13,9 +11,9 @@ import {
 } from "@/modules/sheet/sheet.constants";
 import { CharacterImagesDialog } from "@/modules/library/components";
 import { IdentityForm } from "@/modules/sheet/components/molecules";
-import { portraitOf } from "@/modules/sheet/sheet.utils";
 import { Avatar, Button, Icon, Text } from "@/shared/components/atoms";
 import { ActionMenu, EditorModal, Panel } from "@/shared/components/molecules";
+import { ALIGNMENTS, CLASSES, characterPortrait } from "@magista/shared";
 
 import { IDENTITY_FORM_ID } from "./SheetHeader.constants";
 import { useSheetHeader } from "./SheetHeader.hook";
@@ -55,7 +53,7 @@ export function SheetHeader(props: SheetHeaderProps) {
     <Panel variant="primary" className={SHEET_HEADER_CLASSES}>
       <div className="flex shrink-0 flex-col items-center gap-2 @min-[45rem]:self-center">
         <Avatar
-          src={toMediaUrl(portraitOf(character))}
+          src={toMediaUrl(characterPortrait(character))}
           name={character.name}
           size="hero"
           decorative

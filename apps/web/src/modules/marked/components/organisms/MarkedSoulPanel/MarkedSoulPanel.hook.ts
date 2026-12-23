@@ -7,7 +7,7 @@ import { MARKED_TEXTS } from "@/modules/marked/marked.constants";
 import { answerableTargets } from "@/modules/marked/marked.utils";
 import { proposeMarkedShare } from "@/modules/marked/services";
 import { useApp } from "@/modules/shell/store";
-import { useTableSocket } from "@/modules/table/providers";
+import { useTableSocket } from "@/modules/shell/realtime";
 
 import { UNSAVED_SHEET_ERROR } from "./MarkedSoulPanel.constants";
 import type { MarkedSoulPanelProps } from "./MarkedSoulPanel.types";

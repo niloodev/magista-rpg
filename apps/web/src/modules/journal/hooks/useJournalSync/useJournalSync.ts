@@ -8,7 +8,7 @@ import {
   JOURNAL_RELOAD_DEBOUNCE_MS,
 } from "@/modules/journal/journal.constants";
 import { useApp, useAppStoreApi } from "@/modules/shell/store";
-import { useTableSocket } from "@/modules/table/providers";
+import { useTableSocket } from "@/modules/shell/realtime";
 import { useStoredFolders } from "@/shared/hooks";
 
 import { useJournalLoader } from "../useJournalLoader";

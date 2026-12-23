@@ -3,10 +3,11 @@
 import { autoEffectStyle } from "@magista/shared";
 import { useId, useMemo, useState } from "react";
 
-import { ARENA_EFFECT_CATALOG, ARENA_EFFECT_TEXTS } from "@/modules/arena/arena.constants";
+import { ARENA_EFFECT_TEXTS } from "@/modules/arena/arena.constants";
 import type { ArenaEffectChoice, ArenaEffectFilter } from "@/modules/arena/arena.types";
 import { filterEffects } from "@/modules/arena/arena.utils";
 import { usePrefersReducedMotion } from "@/shared/hooks";
+import { ARENA_EFFECT_CATALOG } from "@/shared/arenaEffects";
 
 import type { ArenaEffectPickerDialogProps } from "./ArenaEffectPickerDialog.types";
 

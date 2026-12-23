@@ -2,7 +2,7 @@ import { useCallback, useMemo } from "react";
 
 import { toMediaUrl } from "@/core/services/http";
 import { characterSubtitle } from "@/modules/library/library.utils";
-import { portraitOf } from "@/modules/sheet/sheet.utils";
+import { characterPortrait } from "@magista/shared";
 
 import { accessLabels, characterMenu } from "../../CharacterLibrary.utils";
 import type { CharacterTreeLeafProps } from "./CharacterTreeLeaf.types";
@@ -22,7 +22,7 @@ export function useCharacterTreeLeaf({
     () => ({
       subtitle: characterSubtitle(character),
       href: `/ficha/${character.id}`,
-      portraitUrl: toMediaUrl(portraitOf(character)),
+      portraitUrl: toMediaUrl(characterPortrait(character)),
       accountLabels: accessLabels(character, accountLogins),
       menu: characterMenu(character, onDialog, onPlace),
     }),

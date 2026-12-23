@@ -6,7 +6,7 @@ import { toMediaUrl } from "@/core/services/http";
 import { SHOWCASE_TEXTS } from "@/modules/showcase/showcase.constants";
 import { stopShowcase } from "@/modules/showcase/services";
 import { useApp } from "@/modules/shell/store";
-import { useTableSocket } from "@/modules/table/providers";
+import { useTableSocket } from "@/modules/shell/realtime";
 
 /**
  * What the GM is showing to the table, with "Ver de novo" (opens the viewer here) and "Parar para todos".

@@ -1,5 +1,5 @@
 import { ARENA_CHANGE_TEXTS } from "@/modules/arena/arena.constants";
-import type { IArenaEffectCatalogEntry } from "@/modules/arena/arena.types";
+import type { IArenaEffectCatalogEntry } from "@/shared/arenaEffects";
 
 import type { IArenaSegment } from "./ArenaChangeMenu.types";
 

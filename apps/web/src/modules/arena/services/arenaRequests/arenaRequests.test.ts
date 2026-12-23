@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import type { TableSocket } from "@/core/services/socket";
-import { TABLE_OFFLINE_ERROR } from "@/modules/table/table.constants";
+import { TABLE_OFFLINE_ERROR } from "@/modules/shell/realtime";
 
 import { moveArenaTokens } from "./arenaRequests";
 

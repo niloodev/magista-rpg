@@ -12,11 +12,13 @@ Dependências apontam sempre para baixo. Nunca importe de uma camada acima.
 app/                 ENTRY: rotas Next finas (page.tsx só renderiza a page do módulo)
 modules/<feature>/   FEATURE: fatia vertical (components, hooks, services, store, providers)
 core/                INFRA da UI: services (http, socket), providers globais, estilos/tokens
-shared/              FOLHA: componentes atômicos reutilizáveis, hooks, conferência de arquivos (`files`), regras da árvore de pastas (`tree`) e tipos genéricos (não importa modules)
+shared/              FOLHA: componentes atômicos reutilizáveis, hooks, conferência de arquivos (`files`), regras da árvore de pastas (`tree`), endereços das páginas (`routes`), catálogo de efeitos (`arenaEffects`) e tipos genéricos (não importa modules)
 ```
 
 - `core/providers/providers.tsx` é o único arquivo de `core` que pode importar `modules`.
-- Um módulo pode importar outro módulo apenas pelos barrels públicos (ex.: `@/modules/shell/store`).
+- Um módulo pode importar outro módulo apenas pelos barrels públicos (ex.: `@/modules/shell/store`) e só os que vêm **antes** dele nesta ordem: `shell`, `auth`, `marked`, `features`, `showcase`, `profile`, `images`, `journal`, `library`, `table`, `sheet`, `arena`, `loading`. O ESLint cobra (`apps/web/eslint.layers.mjs`; módulo novo entra na lista). Precisou de algo de cima? O que é comum desce para `shared` (ou para o `shell`, quando depende do store ou do socket).
+- `modules/shell/store/appSlice` compõe os slices de todos os módulos e por isso importa os `store` de cima; nada mais do `shell` faz isso.
+- `modules/loading` tem o `RouteSkeleton`, que escolhe o skeleton da página que está abrindo.
 
 **API (`apps/api/src`)**
 
@@ -83,7 +85,7 @@ Nomes: componentes/pages/providers em `PascalCase/`; hooks, services e slices em
 
 Zustand 5 com slices: cada feature tem `store/<x>Slice/` (`XState`, `XActions`, `defaultXState`, `createXSlice`). `modules/shell/store/appSlice` combina todos em `createAppStore()` e expõe `useApp(selector)` via context (store criado uma vez por montagem, nada de singleton global). Dados assíncronos ficam como `{ status: LoadStatus, data }`. Ao trocar de conta ou sair, `setSession` volta todos os slices ao padrão (`appSlice.utils`): slice novo entra lá também; só sobra o rascunho de ficha ainda não salvo, que só a conta que o escreveu recebe de volta. Só um 401 encerra a sessão na web (`ApiResult.status`); API fora do ar mostra "Tentar de novo" (`SessionGate`) e a mesa tenta reconectar sozinha. Depois de uma queda, a mesa confere de quem é a sessão antes de se dar por conectada: se outra conta entrou por outra aba, a página recomeça com ela. Respostas que chegam depois da troca são recusadas (`currentAccountId`).
 
-Na web existe um único socket por aba, criado por `modules/table/providers/TableSocketProvider` (layout `(table)`) e lido com `useTableSocket()`.
+Na web existe um único socket por aba, criado por `modules/table/providers/TableSocketProvider` (layout `(table)`) e lido com `useTableSocket()` (`modules/shell/realtime`, com os textos e tempos comuns das respostas).
 
 Cada feature (estado, services, eventos e telas) está descrita no doc do seu conceito; o índice está no `CLAUDE.md`.
 

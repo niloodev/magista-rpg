@@ -6,7 +6,7 @@ import { useId, useState, type FormEvent } from "react";
 import { toMediaUrl } from "@/core/services/http";
 import { SHOWCASE_TEXTS } from "@/modules/showcase/showcase.constants";
 import { fetchShowcaseAccounts, showImage } from "@/modules/showcase/services";
-import { useTableSocket } from "@/modules/table/providers";
+import { useTableSocket } from "@/modules/shell/realtime";
 import type { LoadStatus } from "@/shared/types";
 
 import type { ShowcaseDialogProps } from "./ShowcaseDialog.types";

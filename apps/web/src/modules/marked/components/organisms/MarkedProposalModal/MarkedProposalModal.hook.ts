@@ -11,7 +11,7 @@ import {
 } from "@/modules/marked/marked.utils";
 import { answerMarkedShare, cancelMarkedShare } from "@/modules/marked/services";
 import { useApp } from "@/modules/shell/store";
-import { useTableSocket } from "@/modules/table/providers";
+import { useTableSocket } from "@/modules/shell/realtime";
 
 import { acceptButtonId } from "./MarkedProposalModal.utils";
 

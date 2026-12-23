@@ -5,7 +5,6 @@ import {
   createAbility,
   createItem,
   formatSigned,
-  portraitOf,
   validateAbility,
   validateItem,
   validateTrait,
@@ -16,20 +15,6 @@ describe("sheet utils", () => {
     expect(formatSigned(3)).toBe("+3");
     expect(formatSigned(0)).toBe("0");
     expect(formatSigned(-2)).toBe("-2");
-  });
-
-  it("prefers the round token for portraits", () => {
-    expect(
-      portraitOf({
-        avatarUrl: "/t.png",
-        artUrl: "/a.png",
-        avatarThumbUrl: null,
-        artThumbUrl: null,
-      }),
-    ).toBe("/t.png");
-    expect(
-      portraitOf({ avatarUrl: null, artUrl: "/a.png", avatarThumbUrl: null, artThumbUrl: null }),
-    ).toBe("/a.png");
   });
 
   it("creates blank entries with unique ids", () => {

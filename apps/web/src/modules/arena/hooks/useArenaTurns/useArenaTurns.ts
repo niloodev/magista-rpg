@@ -14,7 +14,7 @@ import type { IArenaTurnMenuActions } from "@/modules/arena/arena.types";
 import { tokenDisplayName } from "@/modules/arena/arena.utils";
 import { sendArenaTurnCommand } from "@/modules/arena/services";
 import { useApp, useAppStoreApi } from "@/modules/shell/store";
-import { useTableSocket } from "@/modules/table/providers";
+import { useTableSocket } from "@/modules/shell/realtime";
 import { useStableCallback } from "@/shared/hooks";
 
 import { TURN_REVEAL_GRACE_MS, TURN_REVEAL_SLACK_MS } from "./useArenaTurns.constants";

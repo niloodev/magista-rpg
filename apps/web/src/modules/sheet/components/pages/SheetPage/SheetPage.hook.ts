@@ -25,7 +25,7 @@ import type { SheetMutator, SheetTab } from "@/modules/sheet/sheet.types";
 import { EMPTY_SHEET_ENTRY } from "@/modules/sheet/store";
 import { useSkeletonHintActions } from "@/modules/shell/providers";
 import { useApp, useAppStoreApi } from "@/modules/shell/store";
-import { useTableSocket } from "@/modules/table/providers";
+import { useTableSocket } from "@/modules/shell/realtime";
 import { pingEntry, requestRoll } from "@/modules/table/services";
 import { useStableCallback } from "@/shared/hooks";
 

@@ -38,8 +38,6 @@ export const IMAGE_FOLDERS_STORAGE_KEY = "magista-image-folders";
 
 export const IMAGE_PICKER_FOLDER_KEY = "magista-image-picker-folder";
 
-export const IMAGE_LIBRARY_ROUTE = "/mesa/imagens";
-
 export const IMAGE_UPLOAD_TOO_LARGE = "A imagem passa do limite de 60 MB.";
 
 export const IMAGE_ACCEPT = "image/png,image/jpeg,image/webp,image/gif";

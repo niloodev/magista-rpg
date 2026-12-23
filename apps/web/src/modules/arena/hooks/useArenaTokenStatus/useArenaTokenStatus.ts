@@ -16,7 +16,6 @@ import { toMediaUrl } from "@/core/services/http";
 
 import {
   ARENA_CHANGE_TEXTS,
-  ARENA_EFFECT_CATALOG,
   ARENA_EFFECT_TEXTS,
   ARENA_STATUS_TEXTS,
 } from "@/modules/arena/arena.constants";
@@ -37,8 +36,9 @@ import {
   updateArenaToken,
 } from "@/modules/arena/services";
 import { useApp, useAppStoreApi } from "@/modules/shell/store";
-import { useTableSocket } from "@/modules/table/providers";
+import { ARENA_EFFECT_CATALOG } from "@/shared/arenaEffects";
 import type { LoadStatus } from "@/shared/types";
+import { useTableSocket } from "@/modules/shell/realtime";
 
 import type {
   IArenaTokenStatusControls,

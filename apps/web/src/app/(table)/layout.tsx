@@ -7,7 +7,7 @@ import { SessionGate } from "@/modules/auth/components/organisms";
 import { JournalRevealProvider } from "@/modules/journal/providers";
 import { MarkedProvider } from "@/modules/marked/providers";
 import { SheetDraftsProvider } from "@/modules/sheet/providers";
-import { RouteSkeleton } from "@/modules/shell/components";
+import { RouteSkeleton } from "@/modules/loading/components";
 import { ShowcaseProvider } from "@/modules/showcase/providers";
 import { HINTS_COOKIE, parseHints, SkeletonHintsProvider } from "@/modules/shell/providers";
 import { TableSocketProvider } from "@/modules/table/providers";

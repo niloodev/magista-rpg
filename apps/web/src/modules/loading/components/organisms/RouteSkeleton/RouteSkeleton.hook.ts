@@ -3,15 +3,15 @@
 import { usePathname } from "next/navigation";
 import { useMemo } from "react";
 
-import { ARENA_PATH } from "@/modules/arena/arena.constants";
-import { SESSION_HINT_KEY, useSkeletonHint } from "@/modules/shell/providers";
-
 import {
-  IMAGES_ROUTE,
-  JOURNAL_PAGE_ROUTE,
+  ARENA_PATH,
+  IMAGE_LIBRARY_ROUTE,
+  JOURNAL_ROUTE,
   SHEET_ROUTE_PREFIX,
   SHEET_WINDOW_ROUTE_PREFIX,
-} from "./RouteSkeleton.constants";
+} from "@/shared/routes";
+import { SESSION_HINT_KEY, useSkeletonHint } from "@/modules/shell/providers";
+
 import { parseSessionHint } from "./RouteSkeleton.utils";
 
 /**
@@ -24,8 +24,8 @@ export function useRouteSkeleton() {
   const sheetWindow = pathname.startsWith(SHEET_WINDOW_ROUTE_PREFIX);
   return {
     arena: pathname === ARENA_PATH,
-    images: pathname === IMAGES_ROUTE,
-    journal: pathname === JOURNAL_PAGE_ROUTE,
+    images: pathname === IMAGE_LIBRARY_ROUTE,
+    journal: pathname === JOURNAL_ROUTE,
     sheet: sheetWindow || pathname.startsWith(SHEET_ROUTE_PREFIX),
     sheetWindow,
     ...hint,

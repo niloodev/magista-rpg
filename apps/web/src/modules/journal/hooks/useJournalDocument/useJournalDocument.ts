@@ -9,7 +9,7 @@ import {
 import { useEffect, useState } from "react";
 
 import { fetchJournalDocument } from "@/modules/journal/services";
-import { useTableSocket } from "@/modules/table/providers";
+import { useTableSocket } from "@/modules/shell/realtime";
 import type { LoadStatus } from "@/shared/types";
 
 /**

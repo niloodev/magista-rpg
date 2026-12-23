@@ -15,9 +15,9 @@ import {
   ARENA_CHANGE_MENU_HEIGHT,
   ARENA_CHANGE_MENU_WIDTH,
   ARENA_CHANGE_TEXTS,
-  ARENA_EFFECT_CATALOG,
 } from "@/modules/arena/arena.constants";
 import { placeMenu } from "@/modules/arena/arena.utils";
+import { ARENA_EFFECT_CATALOG } from "@/shared/arenaEffects";
 
 import { ATTACKER_HINTS } from "./ArenaChangeMenu.constants";
 import { barAnchor, keepFocusInside } from "./ArenaChangeMenu.utils";

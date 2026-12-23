@@ -9,7 +9,7 @@ import {
 import { apiRequest } from "@/core/services/http";
 import type { TableSocket } from "@/core/services/socket";
 import type { MarkedActionResult } from "@/modules/marked/marked.types";
-import { TABLE_ACK_TIMEOUT_MS, TABLE_OFFLINE_ERROR } from "@/modules/table/table.constants";
+import { TABLE_ACK_TIMEOUT_MS, TABLE_OFFLINE_ERROR } from "@/modules/shell/realtime";
 
 type MarkedEmit = (socket: TableSocket) => Promise<ControllerResult<unknown>>;
 

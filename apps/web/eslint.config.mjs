@@ -2,6 +2,8 @@ import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 import { defineConfig, globalIgnores } from "eslint/config";
 
+import { layerRules } from "./eslint.layers.mjs";
+
 export default defineConfig([
   ...nextVitals,
   ...nextTs,
@@ -11,4 +13,5 @@ export default defineConfig([
       "@typescript-eslint/consistent-type-imports": "error",
     },
   },
+  ...layerRules,
 ]);

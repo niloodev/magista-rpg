@@ -1,13 +1,6 @@
 "use client";
 
 import {
-  isErrorResult,
-  matchesSearch,
-  type ICharacterSummary,
-  type IFolder,
-  type IMoveLibraryItemInput,
-} from "@magista/shared";
-import {
   createElement,
   useCallback,
   useDeferredValue,
@@ -26,12 +19,11 @@ import {
 } from "@/modules/library/library.constants";
 import type { LibraryDialog } from "@/modules/library/library.types";
 import { characterSubtitle, libraryShape, searchCharacters } from "@/modules/library/library.utils";
-import { portraitOf } from "@/modules/sheet/sheet.utils";
 import { toMediaUrl } from "@/core/services/http";
 import { loadLibrary, moveLibraryItem } from "@/modules/library/services";
 import { useSkeletonHintActions } from "@/modules/shell/providers";
 import { useApp, useAppStoreApi } from "@/modules/shell/store";
-import { useTableSocket } from "@/modules/table/providers";
+import { useTableSocket } from "@/modules/shell/realtime";
 import { useStoredFolders } from "@/shared/hooks";
 
 import { NOTICE_TIMEOUT_MS } from "./CharacterLibrary.constants";
@@ -47,6 +39,14 @@ import type { CharacterLibraryProps } from "./CharacterLibrary.types";
 import { CharacterTreeLeaf, type ICharacterRowItem } from "./subcomponents";
 import type { ITreeMove } from "@/shared/tree";
 import type { ITreeLeafSlots } from "@/shared/components/organisms";
+import {
+  isErrorResult,
+  matchesSearch,
+  type ICharacterSummary,
+  type IFolder,
+  type IMoveLibraryItemInput,
+  characterPortrait,
+} from "@magista/shared";
 
 /**
  * Loads the character library (and reloads it when the server says it changed), owns search,
@@ -159,7 +159,7 @@ export function useCharacterLibrary({
   );
   const folderMenuOf = useCallback((folder: IFolder) => folderMenu(folder, setDialog), []);
   const portraitUrlOf = useCallback(
-    (character: ICharacterSummary) => toMediaUrl(portraitOf(character)),
+    (character: ICharacterSummary) => toMediaUrl(characterPortrait(character)),
     [],
   );
 
@@ -182,7 +182,7 @@ export function useCharacterLibrary({
       name: character.name,
       subtitle: characterSubtitle(character),
       href: `/ficha/${character.id}`,
-      portraitUrl: toMediaUrl(portraitOf(character)),
+      portraitUrl: toMediaUrl(characterPortrait(character)),
       path,
       features: character.features,
       character,

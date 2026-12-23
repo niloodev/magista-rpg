@@ -10,7 +10,7 @@ import {
 } from "@/modules/images/images.constants";
 import { fetchImageLibrary } from "@/modules/images/services";
 import { currentAccountId, useApp, useAppStoreApi } from "@/modules/shell/store";
-import { useTableSocket } from "@/modules/table/providers";
+import { useTableSocket } from "@/modules/shell/realtime";
 
 const loadSeqs = new WeakMap<object, number>();
 

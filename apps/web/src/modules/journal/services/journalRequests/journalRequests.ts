@@ -16,7 +16,7 @@ import {
 import { apiRequest } from "@/core/services/http";
 import type { TableSocket } from "@/core/services/socket";
 import { JOURNAL_TEXTS } from "@/modules/journal/journal.constants";
-import { TABLE_ACK_TIMEOUT_MS } from "@/modules/table/table.constants";
+import { TABLE_ACK_TIMEOUT_MS } from "@/modules/shell/realtime";
 
 /**
  * The journal this account sees (the GM's has every document and who sees each one).

@@ -1,6 +1,6 @@
 import { isErrorResult, type ControllerResult, type IRollResult } from "@magista/shared";
 
-import { TABLE_ACK_TIMEOUT_MS, TABLE_OFFLINE_ERROR } from "@/modules/table/table.constants";
+import { TABLE_ACK_TIMEOUT_MS, TABLE_OFFLINE_ERROR } from "@/modules/shell/realtime";
 
 import type { PingEntryInput, PingEntryResult } from "./pingEntry.types";
 

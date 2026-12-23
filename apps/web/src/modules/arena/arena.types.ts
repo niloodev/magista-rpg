@@ -6,6 +6,8 @@ import type {
   IArenaPoint,
   TokenStyle,
 } from "@magista/shared";
+
+import type { ArenaEffectTag } from "@/shared/arenaEffects";
 import type { ReactNode } from "react";
 
 export type ArenaSelectionMode = "replace" | "add" | "toggle";
@@ -51,24 +53,7 @@ export interface IArenaChangeAction {
   resource: ArenaResourceKey;
 }
 
-/**
- * What an effect fits best (filters of the picker). `free`: an effect with no action of its own (never the automatic one), usable for anything; `ultimate`: a
- * character's signature spell, the biggest animations (they take over the whole screen).
- */
-export type ArenaEffectTag = "damage" | "heal" | "health" | "sanity" | "free" | "ultimate";
-
 export type ArenaEffectFilter = ArenaEffectTag | "all" | "fits";
-
-/** One effect of the catalog, as the menu and the picker show it. */
-export interface IArenaEffectCatalogEntry {
-  name: string;
-  description: string;
-  tags: ArenaEffectTag[];
-  /** Tailwind background class of its mark in the list. */
-  accent: string;
-  /** What the attacker does: flies and strikes, casts an orb or shoots. */
-  attack: "lunge" | "cast" | "shot";
-}
 
 /** Animation picked for a change: one by name, or "auto" (the one of the action and attribute). */
 export type ArenaEffectChoice = ArenaEffectStyle | "auto";
