@@ -83,7 +83,7 @@ export function ImageField({
               type="file"
               accept={IMAGE_ACCEPT}
               className="sr-only"
-              aria-describedby={`${id}-hint`}
+              aria-describedby={shownError ? `${id}-hint ${id}-error` : `${id}-hint`}
               aria-invalid={shownError ? true : undefined}
               onChange={onInputChange}
             />
@@ -113,7 +113,11 @@ export function ImageField({
         </div>
       </div>
       {shownError && (
-        <p role="alert" className="mt-1.5 font-sans text-[13px] font-semibold text-error">
+        <p
+          id={`${id}-error`}
+          role="alert"
+          className="mt-1.5 font-sans text-[13px] font-semibold text-error"
+        >
           {shownError}
         </p>
       )}

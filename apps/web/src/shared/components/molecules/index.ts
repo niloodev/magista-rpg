@@ -21,3 +21,5 @@ export * from "./StepperSkeleton";
 export * from "./Tabs";
 export * from "./Tooltip";
 export * from "./TokenStyleChoice";
+export * from "./IconButton";
+export * from "./Notice";

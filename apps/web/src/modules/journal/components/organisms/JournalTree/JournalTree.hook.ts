@@ -3,6 +3,7 @@
 import { isErrorResult, type IFolder, type IJournalSummary } from "@magista/shared";
 import { createElement, useCallback, useState } from "react";
 
+import type { INotice } from "@/shared/components/molecules";
 import { toMediaUrl } from "@/core/services/http";
 import { useJournalLoader, useJournalRowsHint } from "@/modules/journal/hooks";
 import { JOURNAL_TEXTS } from "@/modules/journal/journal.constants";
@@ -39,7 +40,7 @@ export function useJournalTree({ onOpen, selectedId = null }: JournalTreeProps) 
   const toggleFolder = useApp((state) => state.toggleJournalFolder);
   const expandFolders = useApp((state) => state.expandJournalFolders);
   const [dialog, setDialog] = useState<JournalDialog | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<INotice | null>(null);
 
   const onMove = useCallback(
     async (move: ITreeMove) => {
@@ -48,7 +49,7 @@ export function useJournalTree({ onOpen, selectedId = null }: JournalTreeProps) 
       const result = await moveJournalItem({ ...move, kind: move.kind });
       if (!isErrorResult(result)) return;
       store.getState().restoreJournal(snapshot);
-      setNotice(result.error);
+      setNotice({ tone: "error", text: result.error });
       void reload();
     },
     [store, reload],
@@ -94,7 +95,7 @@ export function useJournalTree({ onOpen, selectedId = null }: JournalTreeProps) 
           : null;
     setDialog((open) => (open === current ? null : open));
     if (result && isErrorResult(result)) {
-      setNotice(result.error);
+      setNotice({ tone: "error", text: result.error });
       void reload();
     }
   };
@@ -132,7 +133,7 @@ export function useJournalTree({ onOpen, selectedId = null }: JournalTreeProps) 
     newFolder: () => setDialog({ type: "createFolder", parentId: null }),
     notice,
     dismissNotice: () => setNotice(null),
-    onRevealed: () => setNotice(JOURNAL_TEXTS.revealed),
+    onRevealed: () => setNotice({ tone: "success", text: JOURNAL_TEXTS.revealed }),
     submitFolder,
     deleting,
     confirmDelete,

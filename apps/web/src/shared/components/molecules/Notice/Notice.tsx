@@ -1,0 +1,33 @@
+import { Icon } from "@/shared/components/atoms";
+
+import { NOTICE_DISMISS_LABEL, NOTICE_TONES } from "./Notice.constants";
+import type { NoticeProps } from "./Notice.types";
+
+/** The answer to something the person just did, above the list it is about: what failed, or what worked. */
+export function Notice({ tone = "error", children, onDismiss }: NoticeProps) {
+  const style = NOTICE_TONES[tone];
+  return (
+    <div
+      role={style.role}
+      className={`flex min-h-11 items-center gap-2.5 border border-l-2 bg-black/40 py-1.5 pl-3 font-sans text-sm ${onDismiss ? "pr-1.5" : "pr-3"} ${style.className}`}
+    >
+      <Icon
+        name={style.icon}
+        size={16}
+        aria-hidden="true"
+        className={`shrink-0 ${style.iconClassName}`}
+      />
+      <p className="min-w-0 flex-1">{children}</p>
+      {onDismiss && (
+        <button
+          type="button"
+          onClick={onDismiss}
+          aria-label={NOTICE_DISMISS_LABEL}
+          className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center text-muted-strong transition-colors hover:text-foreground"
+        >
+          <Icon name="x" size={16} aria-hidden="true" />
+        </button>
+      )}
+    </div>
+  );
+}

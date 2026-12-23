@@ -1,7 +1,7 @@
 "use client";
 
 import { Icon } from "@/shared/components/atoms";
-import { ErrorBoundary } from "@/shared/components/molecules";
+import { ErrorBoundary, IconButton } from "@/shared/components/molecules";
 
 import { WINDOW_KEYS_HINT } from "./FloatingWindow.constants";
 import { useFloatingWindow } from "./FloatingWindow.hook";
@@ -56,15 +56,13 @@ export function FloatingWindow(props: FloatingWindowProps) {
           {title}
         </h2>
         {actions}
-        <button
-          type="button"
+        <IconButton
+          icon="x"
+          iconSize={18}
+          label={closeLabel}
           onClick={onClose}
-          aria-label={closeLabel}
-          title={closeLabel}
           className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center text-muted-strong transition-colors hover:bg-white/5 hover:text-accent-text"
-        >
-          <Icon name="x" size={18} aria-hidden="true" />
-        </button>
+        />
       </header>
       <div
         tabIndex={0}
@@ -80,7 +78,7 @@ export function FloatingWindow(props: FloatingWindowProps) {
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
-        className="absolute right-0 bottom-0 flex h-5 w-5 cursor-nwse-resize touch-none items-end justify-end p-0.5 text-primary/70"
+        className="absolute right-0 bottom-0 flex h-8 w-8 cursor-nwse-resize touch-none items-end justify-end p-0.5 text-primary/70"
       >
         <span className="h-2.5 w-2.5 border-r-2 border-b-2 border-current" />
       </span>

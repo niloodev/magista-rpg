@@ -17,6 +17,7 @@ import {
   useState,
 } from "react";
 
+import type { INotice } from "@/shared/components/molecules";
 import { useLibraryShapeHint } from "@/modules/library/hooks";
 import {
   EXPANDED_STORAGE_KEY,
@@ -32,7 +33,7 @@ import { useSkeletonHintActions } from "@/modules/shell/providers";
 import { useApp, useAppStoreApi } from "@/modules/shell/store";
 import { useTableSocket } from "@/modules/table/providers";
 
-import { NOTICE_CLASSES, NOTICE_TIMEOUT_MS } from "./CharacterLibrary.constants";
+import { NOTICE_TIMEOUT_MS } from "./CharacterLibrary.constants";
 import {
   accessLabels,
   characterCountLabel,
@@ -61,7 +62,7 @@ export function useCharacterLibrary({
   const toggleFolder = useApp((state) => state.toggleLibraryFolder);
   const expandFolders = useApp((state) => state.expandLibraryFolders);
   const [dialog, setDialog] = useState<LibraryDialog | null>(null);
-  const [notice, setNotice] = useState("");
+  const [notice, setNotice] = useState<INotice | null>(null);
   const searchRef = useRef<HTMLInputElement | null>(null);
   const isGm = role === "GM";
 
@@ -101,7 +102,7 @@ export function useCharacterLibrary({
 
   useEffect(() => {
     if (!notice) return;
-    const timer = window.setTimeout(() => setNotice(""), NOTICE_TIMEOUT_MS);
+    const timer = window.setTimeout(() => setNotice(null), NOTICE_TIMEOUT_MS);
     return () => window.clearTimeout(timer);
   }, [notice]);
 
@@ -130,7 +131,7 @@ export function useCharacterLibrary({
       const result = await moveLibraryItem(move);
       if (isErrorResult(result)) {
         store.getState().restoreLibraryData(snapshot);
-        setNotice(result.error);
+        setNotice({ tone: "error", text: result.error });
         await reload();
       }
     },
@@ -248,8 +249,8 @@ export function useCharacterLibrary({
     closeDialog: () => setDialog(null),
     reload,
     notice,
-    noticeClassName: NOTICE_CLASSES[notice ? "visible" : "hidden"],
     setNotice,
+    dismissNotice: () => setNotice(null),
     moveItem,
     onTreeMove,
     folderMenuOf,

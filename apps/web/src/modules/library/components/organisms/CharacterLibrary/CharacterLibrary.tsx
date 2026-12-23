@@ -6,7 +6,7 @@ import { LibraryRowsSkeleton } from "@/modules/library/components/molecules";
 import { LIBRARY_SIDEBAR_FRAME, LIBRARY_TITLES } from "@/modules/library/library.constants";
 import { folderSummary } from "@/modules/library/library.utils";
 import { Skeleton, Text } from "@/shared/components/atoms";
-import { Panel, SectionHeader } from "@/shared/components/molecules";
+import { Notice, Panel, SectionHeader } from "@/shared/components/molecules";
 
 import { LibraryDialogs } from "../LibraryDialogs";
 import {
@@ -53,7 +53,7 @@ export const CharacterLibrary = memo(function CharacterLibrary({
     manageAccounts,
     reload,
     notice,
-    noticeClassName,
+    dismissNotice,
     setNotice,
     onTreeMove,
     folderMenuOf,
@@ -92,9 +92,11 @@ export const CharacterLibrary = memo(function CharacterLibrary({
           onNewCharacter={newCharacter}
           onAccounts={manageAccounts}
         />
-        <p role="status" className={noticeClassName}>
-          {notice}
-        </p>
+        {notice && (
+          <Notice tone={notice.tone} onDismiss={dismissNotice}>
+            {notice.text}
+          </Notice>
+        )}
         {error && (
           <Text variant="body" role="alert" className="text-error">
             {error}

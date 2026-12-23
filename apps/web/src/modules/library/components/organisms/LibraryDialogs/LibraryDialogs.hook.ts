@@ -63,7 +63,7 @@ export function useLibraryDialogs({
     const result = await request;
     if (isErrorResult(result)) return result.error;
     onClose();
-    onNotice(result.message);
+    onNotice({ tone: "success", text: result.message });
     await onChanged();
     return null;
   };
@@ -102,7 +102,7 @@ export function useLibraryDialogs({
       return null;
     }
     onClose();
-    onNotice(created.message);
+    onNotice({ tone: "success", text: created.message });
     return null;
   };
 
@@ -163,7 +163,7 @@ export function useLibraryDialogs({
     const failure = await finish(request);
     if (failure) {
       onClose();
-      onNotice(failure);
+      onNotice({ tone: "error", text: failure });
     }
   };
 

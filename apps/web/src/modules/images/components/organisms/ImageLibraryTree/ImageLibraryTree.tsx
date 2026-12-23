@@ -6,6 +6,7 @@ import { IMAGE_ACCEPT, IMAGE_TEXTS, IMAGE_TREE_LABELS } from "@/modules/images/i
 import { FolderTree } from "@/modules/library/components";
 import { ShowcaseDialog } from "@/modules/showcase/components";
 import { Button, Icon, Input } from "@/shared/components/atoms";
+import { Notice } from "@/shared/components/molecules";
 
 import { ImageLibraryTreeSkeleton, UploadQueue } from "../../molecules";
 import { ImageLibraryDialogs } from "../ImageLibraryDialogs";
@@ -88,22 +89,7 @@ export const ImageLibraryTree = memo(function ImageLibraryTree(props: ImageLibra
         onChange={(event) => setQuery(event.target.value)}
       />
       <UploadQueue uploads={uploads.uploads} onDismiss={uploads.dismiss} />
-      {actions.notice && (
-        <p
-          role="status"
-          className="flex items-start justify-between gap-3 border-l-2 border-primary bg-black/40 px-3 py-2 font-sans text-sm text-accent-text"
-        >
-          {actions.notice}
-          <button
-            type="button"
-            onClick={actions.dismissNotice}
-            aria-label={IMAGE_TEXTS.notice}
-            className="shrink-0 cursor-pointer text-muted-strong hover:text-foreground"
-          >
-            <Icon name="x" size={14} aria-hidden="true" />
-          </button>
-        </p>
-      )}
+      {actions.notice && <Notice onDismiss={actions.dismissNotice}>{actions.notice}</Notice>}
       {(library.status === "idle" || library.status === "loading") && (
         <ImageLibraryTreeSkeleton announce={false} />
       )}

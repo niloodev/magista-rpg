@@ -42,7 +42,7 @@ export function SheetStatusBar({
           <button
             type="button"
             onClick={onRetrySave}
-            className="ml-2 cursor-pointer text-accent-text underline"
+            className="ml-2 inline-flex min-h-8 cursor-pointer items-center text-accent-text underline"
           >
             Tentar de novo
           </button>

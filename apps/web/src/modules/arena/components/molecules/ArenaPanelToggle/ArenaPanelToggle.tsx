@@ -1,4 +1,4 @@
-import { Icon } from "@/shared/components/atoms";
+import { IconButton } from "@/shared/components/molecules";
 
 import { PANEL_TOGGLE_CLASSES, PANEL_TOGGLE_EDGE } from "./ArenaPanelToggle.constants";
 import type { ArenaPanelToggleProps } from "./ArenaPanelToggle.types";
@@ -19,16 +19,14 @@ export function ArenaPanelToggle({
 }: ArenaPanelToggleProps) {
   const edge = PANEL_TOGGLE_EDGE[side];
   return (
-    <button
-      type="button"
+    <IconButton
+      icon={toggleIcon(side, open)}
+      iconSize={18}
+      label={label}
       onClick={onToggle}
-      aria-label={label}
       aria-controls={open ? controls : undefined}
-      title={label}
       style={style}
       className={`${PANEL_TOGGLE_CLASSES} ${edge} ${className ?? ""}`}
-    >
-      <Icon name={toggleIcon(side, open)} size={18} aria-hidden="true" />
-    </button>
+    />
   );
 }

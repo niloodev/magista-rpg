@@ -10,7 +10,7 @@ import {
 } from "@/modules/journal/journal.constants";
 import { FolderTree } from "@/modules/library/components";
 import { Button, Icon } from "@/shared/components/atoms";
-import { ConfirmDialog } from "@/shared/components/molecules";
+import { ConfirmDialog, Notice } from "@/shared/components/molecules";
 
 import { JournalTreeSkeleton } from "../../molecules";
 import { JournalAudienceDialog } from "../JournalAudienceDialog";
@@ -71,20 +71,9 @@ export const JournalTree = memo(function JournalTree(props: JournalTreeProps) {
         </div>
       )}
       {notice && (
-        <p
-          role="status"
-          className="flex items-start justify-between gap-3 border-l-2 border-primary bg-black/40 px-3 py-2 font-sans text-sm text-accent-text"
-        >
-          {notice}
-          <button
-            type="button"
-            onClick={dismissNotice}
-            aria-label={JOURNAL_TEXTS.dismiss}
-            className="shrink-0 cursor-pointer text-muted-strong hover:text-foreground"
-          >
-            <Icon name="x" size={14} aria-hidden="true" />
-          </button>
-        </p>
+        <Notice tone={notice.tone} onDismiss={dismissNotice}>
+          {notice.text}
+        </Notice>
       )}
       {(status === "idle" || status === "loading") && (
         <JournalTreeSkeleton rows={skeletonRows} gm={isGm} announce={false} />

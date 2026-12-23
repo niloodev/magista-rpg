@@ -11,3 +11,5 @@ export const LOGIN_COPY = {
   submitting: "Verificando...",
   footer: ["Acesso exclusivo a jogadores cadastrados.", "As fichas são liberadas pelo Mestre."],
 } as const;
+
+export const LOGIN_ERROR_ID = "login-error";

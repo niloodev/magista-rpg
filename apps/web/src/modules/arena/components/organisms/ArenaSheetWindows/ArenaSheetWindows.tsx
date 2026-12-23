@@ -9,7 +9,7 @@ import {
   ARENA_WINDOW_ICON_BUTTON,
 } from "@/modules/arena/arena.constants";
 import { SheetPage } from "@/modules/sheet/components/pages";
-import { Icon } from "@/shared/components/atoms";
+import { IconButton } from "@/shared/components/molecules";
 import { FloatingWindow } from "@/shared/components/organisms";
 
 import { ArenaDockHint } from "../../molecules";
@@ -52,33 +52,27 @@ export const ArenaSheetWindows = memo(function ArenaSheetWindows(props: ArenaShe
           closeLabel={ARENA_SHEET_WINDOW_TEXTS.close(item.name)}
           actions={
             <>
-              <button
-                type="button"
+              <IconButton
+                icon="panel-left-open"
+                iconSize={17}
+                label={ARENA_DOCK_TEXTS.dockLeft(item.name)}
                 onClick={() => onDockLeft(item.id)}
-                aria-label={ARENA_DOCK_TEXTS.dockLeft(item.name)}
-                title={ARENA_DOCK_TEXTS.dockLeft(item.name)}
                 className={ARENA_WINDOW_ICON_BUTTON}
-              >
-                <Icon name="panel-left-open" size={17} aria-hidden="true" />
-              </button>
-              <button
-                type="button"
+              />
+              <IconButton
+                icon="panel-right-open"
+                iconSize={17}
+                label={ARENA_DOCK_TEXTS.dockRight(item.name)}
                 onClick={() => onDockRight(item.id)}
-                aria-label={ARENA_DOCK_TEXTS.dockRight(item.name)}
-                title={ARENA_DOCK_TEXTS.dockRight(item.name)}
                 className={ARENA_WINDOW_ICON_BUTTON}
-              >
-                <Icon name="panel-right-open" size={17} aria-hidden="true" />
-              </button>
-              <button
-                type="button"
+              />
+              <IconButton
+                icon="picture-in-picture-2"
+                iconSize={17}
+                label={ARENA_SHEET_WINDOW_TEXTS.popout(item.name)}
                 onClick={() => onPopout(item.id)}
-                aria-label={ARENA_SHEET_WINDOW_TEXTS.popout(item.name)}
-                title={ARENA_SHEET_WINDOW_TEXTS.popout(item.name)}
                 className={ARENA_WINDOW_ICON_BUTTON}
-              >
-                <Icon name="picture-in-picture-2" size={17} aria-hidden="true" />
-              </button>
+              />
             </>
           }
         >

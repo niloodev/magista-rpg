@@ -93,7 +93,7 @@ export function LibraryDialogs(props: LibraryDialogsProps) {
           tokenStyle={dialog.character.tokenStyle}
           showTokenName={dialog.character.showTokenName}
           initialError={dialog.error}
-          onSaved={onNotice}
+          onSaved={(text) => onNotice({ tone: "success", text })}
           onClose={onClose}
         />
       )}

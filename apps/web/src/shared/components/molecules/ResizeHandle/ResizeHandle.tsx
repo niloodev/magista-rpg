@@ -28,7 +28,7 @@ export function ResizeHandle({ label, value, min, max, className, ...rest }: Res
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
       onKeyDown={onKeyDown}
-      className={`group absolute inset-y-0 z-10 w-2 cursor-col-resize touch-none focus-visible:outline-none ${className ?? ""}`}
+      className={`group absolute inset-y-0 z-10 w-2 cursor-col-resize after:absolute after:inset-y-0 after:-inset-x-1 pointer-coarse:after:-inset-x-3 touch-none focus-visible:outline-none ${className ?? ""}`}
     >
       <span
         aria-hidden="true"

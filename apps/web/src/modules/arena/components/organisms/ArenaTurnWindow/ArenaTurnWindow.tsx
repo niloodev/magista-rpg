@@ -5,6 +5,7 @@ import { memo } from "react";
 import { ARENA_TURN_TEXTS, ARENA_TURN_WINDOW_LAYOUT } from "@/modules/arena/arena.constants";
 import { HEXAGON } from "@/modules/table/table.constants";
 import { Button, Icon, Text } from "@/shared/components/atoms";
+import { IconButton } from "@/shared/components/molecules";
 import { FloatingWindow, SortableList } from "@/shared/components/organisms";
 
 import {
@@ -81,16 +82,14 @@ export const ArenaTurnWindow = memo(function ArenaTurnWindow(props: ArenaTurnWin
         </div>
         {isGm && (
           <div className="flex items-center gap-1.5">
-            <button
-              type="button"
+            <IconButton
+              icon="skip-back"
+              iconSize={16}
+              label={ARENA_TURN_TEXTS.previous}
               onClick={onPrevious}
               disabled={rows.length === 0}
-              aria-label={ARENA_TURN_TEXTS.previous}
-              title={ARENA_TURN_TEXTS.previous}
               className={TURN_ICON_BUTTON}
-            >
-              <Icon name="skip-back" size={16} aria-hidden="true" />
-            </button>
+            />
             <Button
               variant="primary"
               size="sm"
@@ -101,26 +100,22 @@ export const ArenaTurnWindow = memo(function ArenaTurnWindow(props: ArenaTurnWin
             >
               {started ? ARENA_TURN_TEXTS.next : ARENA_TURN_TEXTS.start}
             </Button>
-            <button
-              type="button"
+            <IconButton
+              icon="arrow-down-wide-narrow"
+              iconSize={16}
+              label={ARENA_TURN_TEXTS.sort}
               onClick={onSort}
               disabled={rows.length < 2}
-              aria-label={ARENA_TURN_TEXTS.sort}
-              title={ARENA_TURN_TEXTS.sort}
               className={TURN_ICON_BUTTON}
-            >
-              <Icon name="arrow-down-wide-narrow" size={16} aria-hidden="true" />
-            </button>
-            <button
-              type="button"
+            />
+            <IconButton
+              icon="trash-2"
+              iconSize={16}
+              label={ARENA_TURN_TEXTS.clear}
               onClick={onRequestClear}
               disabled={rows.length === 0}
-              aria-label={ARENA_TURN_TEXTS.clear}
-              title={ARENA_TURN_TEXTS.clear}
               className={TURN_ICON_BUTTON}
-            >
-              <Icon name="trash-2" size={16} aria-hidden="true" />
-            </button>
+            />
           </div>
         )}
         {yourTurn && (

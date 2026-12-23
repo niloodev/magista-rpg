@@ -42,7 +42,7 @@ export function LibraryImageField(props: LibraryImageFieldProps) {
         {...dropHandlers}
         role="group"
         aria-labelledby={`${id}-label`}
-        aria-describedby={`${id}-hint`}
+        aria-describedby={shownError ? `${id}-hint ${id}-error` : `${id}-hint`}
         className={`flex items-center gap-4 border border-dashed p-3 transition-[border-color,background-color] duration-300 ${dragging ? "border-teal-400 bg-teal-900/30" : "border-primary/30 bg-black/30"}`}
       >
         <span
@@ -124,7 +124,11 @@ export function LibraryImageField(props: LibraryImageFieldProps) {
         {hint}
       </p>
       {shownError && (
-        <p role="alert" className="mt-1.5 font-sans text-[13px] font-semibold text-error">
+        <p
+          id={`${id}-error`}
+          role="alert"
+          className="mt-1.5 font-sans text-[13px] font-semibold text-error"
+        >
           {shownError}
         </p>
       )}

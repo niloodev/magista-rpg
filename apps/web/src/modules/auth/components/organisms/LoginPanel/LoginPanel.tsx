@@ -7,7 +7,7 @@ import { FORGOT_PASSWORD_PATH } from "@/modules/auth/auth.constants";
 import { Button, Divider, Input, Text } from "@/shared/components/atoms";
 import { FormField, Panel, PasswordField } from "@/shared/components/molecules";
 
-import { LOGIN_COPY } from "./LoginPanel.constants";
+import { LOGIN_COPY, LOGIN_ERROR_ID } from "./LoginPanel.constants";
 import { useLoginPanel } from "./LoginPanel.hook";
 import { QuickLogin } from "./subcomponents";
 
@@ -52,6 +52,7 @@ export function LoginPanel() {
               onChange={onCharacterChange}
               placeholder={LOGIN_COPY.characterPlaceholder}
               invalid={Boolean(error)}
+              aria-describedby={error ? LOGIN_ERROR_ID : undefined}
             />
           </FormField>
 
@@ -64,11 +65,16 @@ export function LoginPanel() {
               onChange={onPasswordChange}
               placeholder={LOGIN_COPY.passwordPlaceholder}
               invalid={Boolean(error)}
+              aria-describedby={error ? LOGIN_ERROR_ID : undefined}
             />
           </FormField>
 
           {error && (
-            <p role="alert" className="text-center font-sans text-xs tracking-[0.04em] text-error">
+            <p
+              id={LOGIN_ERROR_ID}
+              role="alert"
+              className="text-center font-sans text-xs tracking-[0.04em] text-error"
+            >
               {error}
             </p>
           )}
