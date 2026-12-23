@@ -1,7 +1,9 @@
+import { isErrorResult } from "@magista/shared";
 import { Router } from "express";
 
 import { accountController } from "@/core/controllers/account";
 import { requireAuth } from "@/middlewares";
+import { disconnectAccount } from "@/realtime";
 import { sendResult, viewerOf, type AuthedResponse } from "@/routes/routes.utils";
 import { ACCOUNT_ERROR_STATUS } from "./accounts.routes.constants";
 
@@ -17,4 +19,11 @@ accountRoutes.post("/", async (req, res: AuthedResponse) => {
   res.setHeader("Cache-Control", "no-store");
   const result = await accountController.createAccount(viewerOf(res), req.body);
   sendResult(res, result, ACCOUNT_ERROR_STATUS, 201);
+});
+
+accountRoutes.post("/:id/password", async (req, res: AuthedResponse) => {
+  res.setHeader("Cache-Control", "no-store");
+  const result = await accountController.resetPassword(viewerOf(res), req.params.id);
+  if (!isErrorResult(result)) disconnectAccount(req.params.id);
+  sendResult(res, result, ACCOUNT_ERROR_STATUS);
 });

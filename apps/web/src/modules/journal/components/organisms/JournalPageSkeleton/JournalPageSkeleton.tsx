@@ -7,7 +7,7 @@ import {
   JOURNAL_SKELETON_LABEL,
   JOURNAL_TEXTS,
 } from "@/modules/journal/journal.constants";
-import { Icon } from "@/shared/components/atoms";
+import { Icon, Input } from "@/shared/components/atoms";
 import { ButtonSkeleton, SkeletonRegion } from "@/shared/components/molecules";
 
 import { JournalPageHeader, JournalTreeSkeleton } from "../../molecules";
@@ -44,6 +44,13 @@ export function JournalPageSkeleton({ gm }: JournalPageSkeletonProps) {
                 />
               </div>
             )}
+            <Input
+              type="search"
+              aria-label={JOURNAL_TEXTS.searchLabel}
+              placeholder={JOURNAL_TEXTS.search}
+              value=""
+              readOnly
+            />
             <JournalTreeSkeleton rows={rows} gm={gm} announce={false} />
           </div>
           <div className="border border-white/5 bg-black/40 p-5 max-lg:hidden">

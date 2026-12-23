@@ -40,6 +40,7 @@ export function useJournalTree({ onOpen, selectedId = null }: JournalTreeProps) 
   const toggleFolder = useApp((state) => state.toggleJournalFolder);
   const expandFolders = useApp((state) => state.expandJournalFolders);
   const [dialog, setDialog] = useState<JournalDialog | null>(null);
+  const [query, setQuery] = useState("");
   const [notice, setNotice] = useState<INotice | null>(null);
 
   const onMove = useCallback(
@@ -121,6 +122,9 @@ export function useJournalTree({ onOpen, selectedId = null }: JournalTreeProps) 
     folders: library.folders,
     skeletonRows,
     expandedFolderIds,
+    query,
+    setQuery,
+    searching: query.trim() !== "",
     toggleFolder,
     expandFolders,
     onMove,

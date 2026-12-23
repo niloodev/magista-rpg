@@ -1,17 +1,24 @@
 "use client";
 
-import type { ICreatedAccount } from "@magista/shared";
+import type { IAccount } from "@magista/shared";
 import { useEffect, useId, useState, type FormEvent } from "react";
 
-import { COPY_FEEDBACK_MS } from "./AccountsDialog.constants";
-import type { AccountFieldErrors, AccountsDialogProps } from "./AccountsDialog.types";
+import { COPY_FEEDBACK_MS, CREDENTIAL_TEXTS } from "./AccountsDialog.constants";
+import type {
+  AccountFieldErrors,
+  AccountsDialogProps,
+  IShownCredentials,
+} from "./AccountsDialog.types";
 import { firstInvalidAccountField, validateNewAccount } from "./AccountsDialog.utils";
 
 /**
- * New account form plus the one-time display of the created credentials (with copy to clipboard). The modal stays
+ * New account form, a new password for a player and the one-time display of either (with copy to clipboard). The modal stays
  * locked while the password shows: it cannot be read again.
  */
-export function useAccountsDialog({ onCreate }: Pick<AccountsDialogProps, "onCreate">) {
+export function useAccountsDialog({
+  onCreate,
+  onReset,
+}: Pick<AccountsDialogProps, "onCreate" | "onReset">) {
   const formId = useId();
   const [login, setLogin] = useState("");
   const [email, setEmail] = useState("");
@@ -19,13 +26,15 @@ export function useAccountsDialog({ onCreate }: Pick<AccountsDialogProps, "onCre
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<AccountFieldErrors>({});
   const [pending, setPending] = useState(false);
-  const [created, setCreated] = useState<ICreatedAccount | null>(null);
+  const [shown, setShown] = useState<IShownCredentials | null>(null);
+  const [resetting, setResetting] = useState<IAccount | null>(null);
+  const [resetError, setResetError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const copyId = `${formId}-copy`;
 
   useEffect(() => {
-    if (created) document.getElementById(copyId)?.focus();
-  }, [created, copyId]);
+    if (shown) document.getElementById(copyId)?.focus();
+  }, [shown, copyId]);
 
   useEffect(() => {
     if (!copied) return;
@@ -56,19 +65,41 @@ export function useAccountsDialog({ onCreate }: Pick<AccountsDialogProps, "onCre
       setError(result.error);
       return;
     }
-    setCreated(result.created);
+    const { account, password: newPassword, confirmationSent } = result.created;
+    setShown({
+      title: CREDENTIAL_TEXTS.created,
+      note: confirmationSent
+        ? CREDENTIAL_TEXTS.confirmationSent
+        : CREDENTIAL_TEXTS.confirmationFailed,
+      login: account.login,
+      password: newPassword,
+    });
     setLogin("");
     setEmail("");
     setPassword("");
     setError(null);
   };
 
+  const confirmReset = async () => {
+    if (!resetting) return;
+    setResetError(null);
+    const result = await onReset(resetting.id);
+    setResetting(null);
+    if ("error" in result) {
+      setResetError(result.error);
+      return;
+    }
+    setShown({
+      title: CREDENTIAL_TEXTS.reset,
+      note: CREDENTIAL_TEXTS.resetNote,
+      ...result.reset,
+    });
+  };
+
   const copyCredentials = async () => {
-    if (!created) return;
+    if (!shown) return;
     try {
-      await navigator.clipboard.writeText(
-        `Login: ${created.account.login}\nSenha: ${created.password}`,
-      );
+      await navigator.clipboard.writeText(`Login: ${shown.login}\nSenha: ${shown.password}`);
       setCopied(true);
     } catch {
       setCopied(false);
@@ -83,8 +114,13 @@ export function useAccountsDialog({ onCreate }: Pick<AccountsDialogProps, "onCre
     error,
     fieldErrors,
     pending,
-    created,
-    locked: pending || created !== null,
+    shown,
+    resetting,
+    resetError,
+    askReset: setResetting,
+    cancelReset: () => setResetting(null),
+    confirmReset,
+    locked: pending || shown !== null,
     hasDraft: Boolean(login || email || password),
     copyId,
     copied,
@@ -105,6 +141,6 @@ export function useAccountsDialog({ onCreate }: Pick<AccountsDialogProps, "onCre
     },
     submit,
     copyCredentials,
-    dismissCreated: () => setCreated(null),
+    dismissShown: () => setShown(null),
   };
 }

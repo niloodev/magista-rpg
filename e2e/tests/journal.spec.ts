@@ -55,6 +55,12 @@ test.describe("jornal (documentos da sessão)", () => {
 
     const gm = await pageAs(browser, GM);
     await openJournal(gm);
+    const search = gm.getByRole("searchbox", { name: "Buscar documento pelo nome" });
+    await search.fill(`${PREFIX} segredo`);
+    await expect(gm.getByText("1 documento encontrado")).toBeVisible();
+    await expect(gm.getByRole("button", { name: `Abrir ${PREFIX} Segredo` })).toBeVisible();
+    await expect(gm.getByText(folder.name, { exact: true })).toBeVisible();
+    await search.fill("");
     await gm.getByRole("button", { name: `Ações de ${letter.name}` }).click();
     await gm.getByRole("menuitem", { name: "Quem vê" }).click();
     await chooseOnlyPlayer(gm, "Todos os jogadores");

@@ -15,7 +15,7 @@ const setPasswordSchema = z.object({
 
 /**
  * Builds the account controller used by GM tooling: password resets and GM accounts (CLI), listing and
- * creating player accounts (library screen). New accounts get a link to confirm their email.
+ * creating player accounts and giving one a new password (library screen). New accounts get a link to confirm their email.
  */
 export function createAccountController(deps: IAccountControllerDeps): IAccountController {
   const setPassword: IAccountController["setPassword"] = async (input) => {
@@ -75,6 +75,24 @@ export function createAccountController(deps: IAccountControllerDeps): IAccountC
     }
   };
 
+  const resetPassword: IAccountController["resetPassword"] = async (viewer, accountId) => {
+    if (viewer.role !== "GM") return { error: accountErrors.gmOnly };
+    try {
+      const session = z.uuid().safeParse(accountId).success
+        ? await deps.accounts.findById(accountId)
+        : null;
+      if (!session) return { error: accountErrors.notFound };
+      const { account } = session;
+      if (account.role !== "PLAYER") return { error: accountErrors.playersOnly };
+      const password = deps.generatePassword();
+      await deps.accounts.updatePassword(account.id, await deps.hashPassword(password));
+      return { message: "Senha nova gerada", payload: { login: account.login, password } };
+    } catch (error) {
+      console.error("resetPassword failed:", error);
+      return { error: accountErrors.unexpected };
+    }
+  };
+
   const createGm: IAccountController["createGm"] = async (input) => {
     try {
       const created = await register(input, "GM");
@@ -85,7 +103,7 @@ export function createAccountController(deps: IAccountControllerDeps): IAccountC
     }
   };
 
-  return { setPassword, listAccounts, createAccount, createGm };
+  return { setPassword, listAccounts, createAccount, resetPassword, createGm };
 }
 
 export const accountController = createAccountController({

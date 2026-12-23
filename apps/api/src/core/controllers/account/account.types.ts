@@ -1,4 +1,4 @@
-import type { ControllerResult, IAccount, ICreatedAccount } from "@magista/shared";
+import type { ControllerResult, IAccount, ICreatedAccount, IResetPassword } from "@magista/shared";
 
 import type { IAccountModels } from "@/core/models/account";
 
@@ -10,6 +10,7 @@ export interface IAccountControllerDeps {
     IAccountModels,
     | "findCredentialsByLogin"
     | "findContactByEmail"
+    | "findById"
     | "updatePassword"
     | "listAccounts"
     | "createAccount"
@@ -29,6 +30,11 @@ export interface IAccountController {
     viewer: IViewer,
     input: unknown,
   ) => Promise<ControllerResult<ICreatedAccount, AccountError>>;
+  /** A new generated password for a player who lost theirs; every open session of the account ends. */
+  resetPassword: (
+    viewer: IViewer,
+    accountId: string,
+  ) => Promise<ControllerResult<IResetPassword, AccountError>>;
   /** Creates a GM account from the command line (the production table has no seed). */
   createGm: (input: unknown) => Promise<ControllerResult<ICreatedAccount, AccountError>>;
 }

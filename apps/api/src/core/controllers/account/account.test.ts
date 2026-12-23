@@ -14,6 +14,7 @@ function build(account: unknown = found) {
   const deps = {
     accounts: {
       findCredentialsByLogin: vi.fn().mockResolvedValue(account),
+      findById: vi.fn().mockResolvedValue({ account: found.account, sessionVersion: 1 }),
       findContactByEmail: vi.fn().mockResolvedValue(null),
       updatePassword: vi.fn().mockResolvedValue(1),
       listAccounts: vi.fn().mockResolvedValue([found.account]),
@@ -77,6 +78,27 @@ describe("account controller", () => {
     ).toEqual({
       error: accountErrors.invalidNewAccount,
     });
+  });
+
+  it("gives a player a new password, only for the GM and never for another GM", async () => {
+    const gm = { accountId: "gm", role: "GM" as const };
+    const id = "3f0c1c5e-7a4b-4c9a-9b1e-0d2f6a8c4e11";
+    const { controller, deps } = build();
+    expect(await controller.resetPassword({ accountId: id, role: "PLAYER" }, id)).toEqual({
+      error: accountErrors.gmOnly,
+    });
+    expect(await controller.resetPassword(gm, "nada")).toEqual({ error: accountErrors.notFound });
+    deps.accounts.findById.mockResolvedValueOnce({
+      account: { ...found.account, role: "GM" },
+      sessionVersion: 1,
+    });
+    expect(await controller.resetPassword(gm, id)).toEqual({ error: accountErrors.playersOnly });
+    expect(deps.accounts.updatePassword).not.toHaveBeenCalled();
+    expect(await controller.resetPassword(gm, id)).toEqual({
+      message: "Senha nova gerada",
+      payload: { login: "Kael Magnus", password: "gerada1234" },
+    });
+    expect(deps.accounts.updatePassword).toHaveBeenCalledWith("a", "hash");
   });
 
   it("refuses duplicated logins", async () => {

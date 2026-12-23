@@ -240,6 +240,46 @@ test.describe("biblioteca de fichas em árvore", () => {
     expect(folders.find((folder) => folder.name === FOLDER)?.parentId).toBeNull();
   });
 
+  test("o Mestre gera uma senha nova para um jogador, que a API nega aos outros", async ({
+    page,
+  }) => {
+    const gm = await apiAs(GM);
+    const accounts = await payloadOf<{ id: string; login: string; role: string }[]>(
+      await gm.get("/accounts"),
+    );
+    const target = accounts.find((account) => account.login === PLAYER.login);
+    const master = accounts.find((account) => account.login === GM.login);
+    expect((await gm.post(`/accounts/${master?.id}/password`)).status()).toBe(403);
+    await gm.dispose();
+    const player = await apiAs(PLAYER);
+    expect((await player.post(`/accounts/${target?.id}/password`)).status()).toBe(403);
+    await player.dispose();
+
+    const password = "senha-nova-e2e";
+    await loginAs(page, GM);
+    await page.route("**/accounts/*/password", (route) =>
+      route.request().method() === "POST"
+        ? route.fulfill({
+            headers: {
+              "access-control-allow-origin": new URL(page.url()).origin,
+              "access-control-allow-credentials": "true",
+            },
+            json: { message: "Senha nova gerada", payload: { login: PLAYER.login, password } },
+          })
+        : route.fallback(),
+    );
+    await page.getByRole("button", { name: "Contas" }).click();
+    const dialog = page.getByRole("dialog", { name: "Contas de jogador" });
+    await dialog.getByRole("button", { name: `Gerar nova senha para ${PLAYER.login}` }).click();
+    await page
+      .getByRole("dialog", { name: `Gerar nova senha para ${PLAYER.login}?` })
+      .getByRole("button", { name: "Gerar senha" })
+      .click();
+    await expect(dialog.getByText(password)).toBeVisible();
+    await dialog.getByRole("button", { name: "Ok, anotei" }).click();
+    await expect(dialog.getByText(password)).toHaveCount(0);
+  });
+
   test("a senha gerada só sai da tela por Ok, anotei", async ({ page }) => {
     const password = "senha-gerada-e2e";
     await loginAs(page, GM);

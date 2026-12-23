@@ -8,6 +8,7 @@ export * from "./loadLibrary";
 export * from "./moveLibraryItem";
 export * from "./renameCharacter";
 export * from "./renameFolder";
+export * from "./resetPassword";
 export * from "./setCharacterAccess";
 export * from "./setCharacterImageFromAsset";
 export * from "./removeCharacterImage";

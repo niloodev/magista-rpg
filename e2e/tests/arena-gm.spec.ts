@@ -75,6 +75,10 @@ test.describe("arena: ferramentas do Mestre", () => {
     const folder = library.folders.find((entry) => entry.name === FOLDER);
     expect(created?.folderId).toBe(folder?.id);
     expect((await readArena(gm)).activeSceneId).not.toBe(created?.id);
+    const search = gmPage.getByRole("searchbox", { name: "Buscar cena pelo nome" });
+    await search.fill(SCENE);
+    await expect(gmPage.getByText("1 cena encontrada")).toBeVisible();
+    await search.fill("");
 
     const playerPage = await (await browser.newContext()).newPage();
     await loginAs(playerPage, PLAYER);

@@ -51,6 +51,7 @@ export function useSceneLibrary({
   const toggleFolder = useApp((state) => state.toggleArenaFolder);
   const expandFolders = useApp((state) => state.expandArenaFolders);
   const [dialog, setDialog] = useState<SceneDialog | null>(null);
+  const [query, setQuery] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
 
   const loadSeq = useRef(0);
@@ -213,6 +214,9 @@ export function useSceneLibrary({
     scenes: library.scenes,
     folders: library.folders,
     expandedFolderIds,
+    query,
+    setQuery,
+    searching: query.trim() !== "",
     toggleFolder,
     expandFolders,
     onMove,

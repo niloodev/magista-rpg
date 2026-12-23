@@ -14,6 +14,14 @@ export const JOURNAL_HINT_KEY = "j";
 
 export const JOURNAL_TEXTS = {
   title: "Jornal",
+  search: "Buscar documento",
+  searchLabel: "Buscar documento pelo nome",
+  results: (count: number) =>
+    count === 0
+      ? "Nenhum documento encontrado."
+      : count === 1
+        ? "1 documento encontrado"
+        : `${count} documentos encontrados`,
   newDocument: "Novo documento",
   newFolder: "Nova pasta",
   newDocumentHere: "Novo documento aqui",

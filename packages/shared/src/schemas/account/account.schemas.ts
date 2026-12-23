@@ -27,6 +27,9 @@ export const createAccountInputSchema = z.object({
   password: z.string().min(ACCOUNT_PASSWORD_MIN_LENGTH).max(256).optional(),
 });
 
+/** A new password generated for a player, shown to the GM only once. */
+export const resetPasswordSchema = z.object({ login: z.string(), password: z.string() });
+
 export const createdAccountSchema = z.object({
   account: accountSchema,
   password: z.string(),

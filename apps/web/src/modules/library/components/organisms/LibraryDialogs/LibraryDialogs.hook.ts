@@ -19,6 +19,7 @@ import {
   moveLibraryItem,
   renameCharacter,
   renameFolder,
+  resetPassword,
   setCharacterAccess,
   setCharacterFeatures,
   setCharacterTokenSettings,
@@ -152,6 +153,11 @@ export function useLibraryDialogs({
     return { created: result.payload };
   };
 
+  const submitReset = async (accountId: string) => {
+    const result = await resetPassword(accountId);
+    return isErrorResult(result) ? { error: result.error } : { reset: result.payload };
+  };
+
   const confirmDelete = async () => {
     const request =
       dialog?.type === "deleteFolder"
@@ -187,6 +193,7 @@ export function useLibraryDialogs({
     submitAccess,
     submitFeatures,
     submitAccount,
+    submitReset,
     confirmDelete,
     deleteMessage,
     openAccounts: () => onOpen({ type: "accounts" }),

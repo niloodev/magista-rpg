@@ -7,6 +7,7 @@ export const ACCOUNT_ERROR_STATUS: Record<AccountError, number> = {
   [accountErrors.loginOrEmailTaken]: 409,
   [accountErrors.emailTaken]: 409,
   [accountErrors.gmOnly]: 403,
+  [accountErrors.playersOnly]: 403,
   [accountErrors.notFound]: 404,
   [accountErrors.unexpected]: 500,
 };

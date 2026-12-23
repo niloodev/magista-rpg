@@ -128,13 +128,23 @@ export function folderPathLabel(folders: IFolder[], folderId: string | null): st
 }
 
 /**
+ * Every leaf whose name matches the query, alphabetically, with its folder path.
+ */
+export function searchLeaves<L extends ITreeLeaf>(
+  tree: ITreeData<L>,
+  query: string,
+): { leaf: L; path: string }[] {
+  return tree.leaves
+    .filter((leaf) => matchesSearch(leaf.name, query))
+    .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"))
+    .map((leaf) => ({ leaf, path: folderPathLabel(tree.folders, leaf.folderId) }));
+}
+
+/**
  * Every character whose name matches the query, alphabetically, with its folder path.
  */
 export function searchCharacters(data: ILibraryData, query: string): ISearchResult[] {
-  return data.characters
-    .filter((character) => matchesSearch(character.name, query))
-    .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"))
-    .map((character) => ({ character, path: folderPathLabel(data.folders, character.folderId) }));
+  return searchLeaves(toTreeData(data), query).map(({ leaf, path }) => ({ character: leaf, path }));
 }
 
 /**

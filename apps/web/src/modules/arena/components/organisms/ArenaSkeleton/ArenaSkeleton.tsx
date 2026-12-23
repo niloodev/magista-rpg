@@ -263,6 +263,13 @@ export function ArenaSkeleton({ gm = false }: ArenaSkeletonProps) {
                       onGoLive={ignoreAction}
                       onReturn={ignoreAction}
                     />
+                    <Input
+                      type="search"
+                      aria-label={SCENE_TEXTS.searchLabel}
+                      placeholder={SCENE_TEXTS.search}
+                      value=""
+                      readOnly
+                    />
                     <SceneLibrarySkeleton announce={false} />
                   </div>
                 ) : (

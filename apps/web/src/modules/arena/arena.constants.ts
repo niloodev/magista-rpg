@@ -276,6 +276,14 @@ export const ARENA_SIDEBAR_PANEL_ID = "arena-sidebar-panel";
 
 export const SCENE_TEXTS = {
   newScene: "Nova cena",
+  search: "Buscar cena",
+  searchLabel: "Buscar cena pelo nome",
+  results: (count: number) =>
+    count === 0
+      ? "Nenhuma cena encontrada."
+      : count === 1
+        ? "1 cena encontrada"
+        : `${count} cenas encontradas`,
   newFolder: "Nova pasta",
   live: "Ao vivo",
   viewing: "Vendo agora",

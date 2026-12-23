@@ -33,6 +33,7 @@ Formato: rota: quem pode usar. Controller.
 - `GET /folders` · `POST /folders` · `PATCH /folders/:id` · `DELETE /folders/:id`: só Mestre (excluir sobe o conteúdo para a pasta-pai). Controller: `library.listFolders` · `createFolder` · `renameFolder` · `deleteFolder`
 - `POST /library/move`: só Mestre; corpo `{ kind, id, parentId, index }` (recusa pasta dentro de si mesma). Controller: `library.moveItem`
 - `GET /accounts` · `POST /accounts`: só Mestre; criar pede `{ login, email, password? }`, manda o link de confirmação e devolve a senha uma única vez, com `confirmationSent`. Controller: `account.listAccounts` · `createAccount`
+- `POST /accounts/:id/password`: só Mestre e só para conta de jogador (403 para conta de Mestre); gera uma senha nova, devolvida uma única vez (`{ login, password }`, `no-store`), encerra todas as sessões da conta, invalida os links pendentes e derruba os sockets dela. Controller: `account.resetPassword`.
 - `POST /characters/:id/level-up`: só Mestre. Controller: `roll.levelUp`
 - `GET /arena` (`?sceneId=` ou `?world=1` só Mestre): logado; jogador: cena ativa sem tokens ocultos, mais `controllableCharacterIds` (ou o Mapa Mundi, quando está no ar). Controller: `arena.getView`
 - `GET /arena/maps`: logado; só as URLs dos mapas de todas as cenas, sem nomes (a da cena no ar primeiro, depois as da mesma pasta; a tela de carregamento põe no cache até um limite; ver os mapas antes é aceito pela mesa). Controller: `arena.listMapUrls`

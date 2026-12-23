@@ -7,6 +7,7 @@ export const accountErrors = {
   loginOrEmailTaken: "O login ou o e-mail já está em uso por outra conta.",
   emailTaken: "Já existe uma conta com esse e-mail.",
   gmOnly: "Somente o Mestre gerencia contas.",
+  playersOnly: "Só dá para gerar senha nova para contas de jogador.",
   notFound: "Conta não encontrada.",
   unexpected: "Não foi possível alterar a conta.",
 } as const;

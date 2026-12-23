@@ -8,8 +8,8 @@ import {
   JOURNAL_TEXTS,
   JOURNAL_TREE_LABELS,
 } from "@/modules/journal/journal.constants";
-import { FolderTree } from "@/modules/library/components";
-import { Button, Icon } from "@/shared/components/atoms";
+import { FolderTree, TreeSearchResults } from "@/modules/library/components";
+import { Button, Icon, Input } from "@/shared/components/atoms";
 import { ConfirmDialog, Notice } from "@/shared/components/molecules";
 
 import { JournalTreeSkeleton } from "../../molecules";
@@ -28,6 +28,9 @@ export const JournalTree = memo(function JournalTree(props: JournalTreeProps) {
     folders,
     skeletonRows,
     expandedFolderIds,
+    query,
+    setQuery,
+    searching,
     toggleFolder,
     expandFolders,
     onMove,
@@ -70,6 +73,13 @@ export const JournalTree = memo(function JournalTree(props: JournalTreeProps) {
           </Button>
         </div>
       )}
+      <Input
+        type="search"
+        aria-label={JOURNAL_TEXTS.searchLabel}
+        placeholder={JOURNAL_TEXTS.search}
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+      />
       {notice && (
         <Notice tone={notice.tone} onDismiss={dismissNotice}>
           {notice.text}
@@ -92,7 +102,16 @@ export const JournalTree = memo(function JournalTree(props: JournalTreeProps) {
           </Button>
         </div>
       )}
-      {status === "ready" && (
+      {status === "ready" && searching && (
+        <TreeSearchResults
+          folders={folders}
+          leaves={documents}
+          query={query}
+          resultLabel={JOURNAL_TEXTS.results}
+          renderLeaf={renderLeaf}
+        />
+      )}
+      {status === "ready" && !searching && (
         <FolderTree
           folders={folders}
           leaves={documents}

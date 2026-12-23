@@ -3,8 +3,8 @@
 import { memo } from "react";
 
 import { SCENE_TEXTS, SCENE_TREE_LABELS } from "@/modules/arena/arena.constants";
-import { FolderTree } from "@/modules/library/components";
-import { Button, Icon } from "@/shared/components/atoms";
+import { FolderTree, TreeSearchResults } from "@/modules/library/components";
+import { Button, Icon, Input } from "@/shared/components/atoms";
 import { ConfirmDialog, Notice } from "@/shared/components/molecules";
 
 import { SceneLibrarySkeleton, WorldMapRow } from "../../molecules";
@@ -20,6 +20,9 @@ export const SceneLibrary = memo(function SceneLibrary(props: SceneLibraryProps)
     scenes,
     folders,
     expandedFolderIds,
+    query,
+    setQuery,
+    searching,
     toggleFolder,
     expandFolders,
     onMove,
@@ -64,6 +67,13 @@ export const SceneLibrary = memo(function SceneLibrary(props: SceneLibraryProps)
         </Button>
       </div>
       <WorldMapRow {...props.world} />
+      <Input
+        type="search"
+        aria-label={SCENE_TEXTS.searchLabel}
+        placeholder={SCENE_TEXTS.search}
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+      />
       {notice && <Notice onDismiss={dismissNotice}>{notice}</Notice>}
       {(status === "idle" || status === "loading") && <SceneLibrarySkeleton announce={false} />}
       {status === "error" && (
@@ -80,7 +90,16 @@ export const SceneLibrary = memo(function SceneLibrary(props: SceneLibraryProps)
           </Button>
         </div>
       )}
-      {status === "ready" && (
+      {status === "ready" && searching && (
+        <TreeSearchResults
+          folders={folders}
+          leaves={scenes}
+          query={query}
+          resultLabel={SCENE_TEXTS.results}
+          renderLeaf={renderLeaf}
+        />
+      )}
+      {status === "ready" && !searching && (
         <FolderTree
           folders={folders}
           leaves={scenes}

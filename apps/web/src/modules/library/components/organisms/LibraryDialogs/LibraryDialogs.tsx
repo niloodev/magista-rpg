@@ -27,6 +27,7 @@ export function LibraryDialogs(props: LibraryDialogsProps) {
     submitAccess,
     submitFeatures,
     submitAccount,
+    submitReset,
     confirmDelete,
     deleteMessage,
     openAccounts,
@@ -125,7 +126,12 @@ export function LibraryDialogs(props: LibraryDialogsProps) {
         />
       )}
       {dialog?.type === "accounts" && (
-        <AccountsDialog rows={rows} onCreate={submitAccount} onClose={onClose} />
+        <AccountsDialog
+          rows={rows}
+          onCreate={submitAccount}
+          onReset={submitReset}
+          onClose={onClose}
+        />
       )}
       <ConfirmDialog
         open={dialog?.type === "deleteFolder"}

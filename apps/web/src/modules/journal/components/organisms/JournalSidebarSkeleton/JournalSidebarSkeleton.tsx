@@ -7,6 +7,7 @@ import {
   JOURNAL_TEXTS,
 } from "@/modules/journal/journal.constants";
 import { useApp } from "@/modules/shell/store";
+import { Input } from "@/shared/components/atoms";
 import { ButtonSkeleton } from "@/shared/components/molecules";
 
 import { JournalTreeSkeleton } from "../../molecules";
@@ -38,6 +39,15 @@ export function JournalSidebarSkeleton({ gm }: JournalSidebarSkeletonProps) {
           />
         </div>
       )}
+      <div inert>
+        <Input
+          type="search"
+          aria-label={JOURNAL_TEXTS.searchLabel}
+          placeholder={JOURNAL_TEXTS.search}
+          value=""
+          readOnly
+        />
+      </div>
       <JournalTreeSkeleton rows={rows} gm={isGm} announce={false} />
     </div>
   );
