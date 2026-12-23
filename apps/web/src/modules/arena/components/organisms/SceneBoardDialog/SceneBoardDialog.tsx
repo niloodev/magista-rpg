@@ -27,6 +27,7 @@ export function SceneBoardDialog({ scene, onSubmit, onClose }: SceneBoardDialogP
   return (
     <Modal
       open
+      keepsDraft
       onClose={onClose}
       title={SCENE_TEXTS.board}
       size="sm"

@@ -65,8 +65,9 @@ export function useModal({
     if (request === "close") onClose();
   };
 
+  /** An Esc the browser will not let us refuse goes on to `onNativeClose`, which reopens before asking. */
   const onCancel = (event: SyntheticEvent<HTMLDialogElement>) => {
-    if (event.target !== event.currentTarget) return;
+    if (event.target !== event.currentTarget || !event.cancelable) return;
     event.preventDefault();
     requestClose();
   };

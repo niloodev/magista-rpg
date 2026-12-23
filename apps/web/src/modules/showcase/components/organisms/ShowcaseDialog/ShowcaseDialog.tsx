@@ -36,6 +36,7 @@ export function ShowcaseDialog(props: ShowcaseDialogProps) {
   return (
     <Modal
       open
+      keepsDraft
       onClose={props.onClose}
       title={SHOWCASE_TEXTS.dialogTitle}
       description={SHOWCASE_TEXTS.dialogDescription}

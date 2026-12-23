@@ -19,6 +19,7 @@ export function AccountsDialog({ rows, onCreate, onClose }: AccountsDialogProps)
     pending,
     created,
     locked,
+    hasDraft,
     copyId,
     copied,
     onLoginChange,
@@ -31,7 +32,7 @@ export function AccountsDialog({ rows, onCreate, onClose }: AccountsDialogProps)
   return (
     <Modal
       open
-      keepsDraft
+      keepsDraft={hasDraft}
       locked={locked}
       onClose={onClose}
       title="Contas de jogador"

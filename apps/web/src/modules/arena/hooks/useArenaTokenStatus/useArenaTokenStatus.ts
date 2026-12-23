@@ -82,19 +82,21 @@ export function useArenaTokenStatus({
     const onCharacterStatus = ({ characterId, status }: IArenaCharacterStatusEvent) =>
       applyCharacterStatus(characterId, status);
     const versions = new Map<string, string>();
-    const isLate = (id: string, updatedAt: string) => {
-      if ((versions.get(id) ?? "") > updatedAt) return true;
-      versions.set(id, updatedAt);
+    const effectVersions = new Map<string, string>();
+    const isLate = (seen: Map<string, string>, id: string, updatedAt: string) => {
+      if ((seen.get(id) ?? "") > updatedAt) return true;
+      seen.set(id, updatedAt);
       return false;
     };
     const onCharacterUpdated = ({ character }: ICharacterUpdatedEvent) => {
       const { health, sanity } = character.sheet.resources;
-      if (isLate(character.id, character.updatedAt)) return;
-      applyCharacterStatus(character.id, { health, sanity });
-      applyLibraryEffects(character.id, character.sheet.effects);
+      if (!isLate(versions, character.id, character.updatedAt))
+        applyCharacterStatus(character.id, { health, sanity });
+      if (!isLate(effectVersions, character.id, character.updatedAt))
+        applyLibraryEffects(character.id, character.sheet.effects);
     };
     const onCharacterResources = ({ id, resources, updatedAt }: ICharacterResourcesEvent) => {
-      if (isLate(id, updatedAt)) return;
+      if (isLate(versions, id, updatedAt)) return;
       applyCharacterStatus(id, { health: resources.health, sanity: resources.sanity });
     };
     const onEffect = ({ sceneId, effects }: IArenaEffectEvent) => {

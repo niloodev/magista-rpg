@@ -85,6 +85,7 @@ export function useAccountsDialog({ onCreate }: Pick<AccountsDialogProps, "onCre
     pending,
     created,
     locked: pending || created !== null,
+    hasDraft: Boolean(login || email || password),
     copyId,
     copied,
     onLoginChange: (value: string) => {

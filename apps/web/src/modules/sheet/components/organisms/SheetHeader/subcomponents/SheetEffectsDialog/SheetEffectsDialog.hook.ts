@@ -19,7 +19,8 @@ export function useSheetEffectsDialog({
   onClose,
 }: Pick<SheetEffectsDialogProps, "effects" | "onSave" | "onClose">) {
   const formId = useId();
-  const [draft, setDraft] = useState<ISheetEffects>(effects);
+  const [initial] = useState<ISheetEffects>(effects);
+  const [draft, setDraft] = useState<ISheetEffects>(initial);
   const [picking, setPicking] = useState<ISheetEffectSlot | null>(null);
 
   useEffect(() => {
@@ -53,7 +54,7 @@ export function useSheetEffectsDialog({
   return {
     formId,
     rows,
-    dirty: draft !== effects,
+    dirty: draft !== initial,
     picking,
     pickingValue: (picking ? (draft[picking.kind]?.[picking.resource] ?? "auto") : "auto") as
       ArenaEffectStyle | "auto",

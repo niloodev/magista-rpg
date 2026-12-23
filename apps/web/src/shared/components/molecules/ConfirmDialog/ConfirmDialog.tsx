@@ -19,11 +19,12 @@ export function ConfirmDialog({
     <Modal
       open={open}
       onClose={onCancel}
+      locked={pending}
       title={title}
       size="sm"
       footer={
         <>
-          <Button variant="ghost" size="sm" onClick={onCancel} data-autofocus>
+          <Button variant="ghost" size="sm" onClick={onCancel} disabled={pending} data-autofocus>
             Cancelar
           </Button>
           <Button

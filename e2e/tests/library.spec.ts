@@ -240,6 +240,43 @@ test.describe("biblioteca de fichas em árvore", () => {
     expect(folders.find((folder) => folder.name === FOLDER)?.parentId).toBeNull();
   });
 
+  test("a senha gerada só sai da tela por Ok, anotei", async ({ page }) => {
+    const password = "senha-gerada-e2e";
+    await loginAs(page, GM);
+    await page.route("**/accounts", (route) =>
+      route.request().method() === "POST"
+        ? route.fulfill({
+            status: 201,
+            headers: {
+              "access-control-allow-origin": new URL(page.url()).origin,
+              "access-control-allow-credentials": "true",
+            },
+            json: {
+              message: "Conta criada",
+              payload: {
+                account: { id: "e2e-account", login: "Conta E2E", role: "PLAYER" },
+                password,
+                confirmationSent: true,
+              },
+            },
+          })
+        : route.fallback(),
+    );
+    await page.getByRole("button", { name: "Contas" }).click();
+    const accounts = page.getByRole("dialog", { name: "Contas de jogador" });
+    await accounts.getByLabel("Login").fill("Conta E2E");
+    await accounts.getByLabel("E-mail").fill("conta@e2e.test");
+    await accounts.getByRole("button", { name: "Criar conta" }).click();
+    await expect(accounts.getByText(password)).toBeVisible();
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("Escape");
+    await page.mouse.click(5, 5);
+    await expect(accounts.getByText(password)).toBeVisible();
+    await accounts.getByRole("button", { name: "Ok, anotei" }).click();
+    await page.keyboard.press("Escape");
+    await expect(page.locator("dialog[open]")).toHaveCount(0);
+  });
+
   test("busca do Mestre mostra o caminho e contas recusam login repetido", async ({ page }) => {
     await loginAs(page, GM);
     await page.getByRole("searchbox", { name: "Buscar ficha pelo nome" }).fill(SUFFIX);

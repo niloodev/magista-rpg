@@ -31,6 +31,8 @@ export function ArenaImageTokenDialog(props: ArenaImageTokenDialogProps) {
   return (
     <Modal
       open
+      keepsDraft
+      dirty
       onClose={props.onClose}
       title={ARENA_PLACEMENT_TEXTS.dropTitle(count)}
       description={ARENA_PLACEMENT_TEXTS.dropHelp(count)}

@@ -71,6 +71,21 @@ test.describe("modais de criação, edição e exclusão", () => {
     await expect(page.locator("dialog[open]")).toHaveCount(0);
   });
 
+  test("Esc repetido nunca esconde a pergunta de descartar atrás do modal", async ({ page }) => {
+    await page.locator("#sheet-tab-tracos").click();
+    await page.getByRole("button", { name: "Adicionar traço" }).click();
+    const name = page
+      .getByRole("dialog", { name: "Adicionar traço" })
+      .locator("input[id$='-name']");
+    await name.fill("Rascunho");
+    for (let press = 0; press < 5; press += 1) await page.keyboard.press("Escape");
+    const discard = page.getByRole("dialog", { name: "Descartar alterações?" });
+    if (!(await discard.isVisible())) await page.keyboard.press("Escape");
+    await expect(name).toHaveValue("Rascunho");
+    await discard.getByRole("button", { name: "Descartar", exact: true }).click({ timeout: 5_000 });
+    await expect(page.locator("dialog[open]")).toHaveCount(0);
+  });
+
   test("inventário e traços persistem após recarregar", async ({ page }) => {
     await page.locator("#sheet-tab-inventario").click();
     await page.getByRole("button", { name: "Adicionar item" }).click();

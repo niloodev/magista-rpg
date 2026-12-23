@@ -22,11 +22,12 @@ export function ImageDeleteDialog({ image, usages, onConfirm, onCancel }: ImageD
     <Modal
       open
       onClose={onCancel}
+      locked={pending}
       title={IMAGE_TEXTS.deleteImageTitle(image.name)}
       size="sm"
       footer={
         <>
-          <Button variant="ghost" size="sm" onClick={onCancel} data-autofocus>
+          <Button variant="ghost" size="sm" onClick={onCancel} disabled={pending} data-autofocus>
             {IMAGE_TEXTS.cancel}
           </Button>
           <Button
