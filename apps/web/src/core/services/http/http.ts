@@ -13,6 +13,11 @@ import type { ApiResult, IApiRequestOptions, IApiUploadOptions } from "./http.ty
 
 let keepaliveBytesInFlight = 0;
 
+/** Size of a JSON body in bytes; one already over the limit in characters is not worth encoding. */
+function bodySize(json: string): number {
+  return json.length > KEEPALIVE_MAX_BYTES ? json.length : new TextEncoder().encode(json).length;
+}
+
 /**
  * Calls the Magista API with the session cookie and returns its response envelope (with the HTTP status on failures).
  */
@@ -21,7 +26,7 @@ export async function apiRequest<T>(
   { method = "GET", body, formData, keepalive = false }: IApiRequestOptions = {},
 ): Promise<ApiResult<T>> {
   const json = body === undefined ? undefined : JSON.stringify(body);
-  const bytes = keepalive && json !== undefined ? new TextEncoder().encode(json).length : 0;
+  const bytes = keepalive && json !== undefined ? bodySize(json) : 0;
   const kept = keepalive && keepaliveBytesInFlight + bytes <= KEEPALIVE_MAX_BYTES;
   if (kept) keepaliveBytesInFlight += bytes;
   try {

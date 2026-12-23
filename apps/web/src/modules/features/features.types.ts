@@ -7,7 +7,6 @@ import type { IconName } from "@/shared/components/atoms";
 export interface FeatureSlotProps {
   characterId: string;
   traits: ISheetTrait[];
-  /** Saves pending sheet edits before the feature talks to the server. */
   /** Saves the sheet first; false when it could not be saved, so nothing is shared. */
   onBeforeShare: () => Promise<boolean>;
 }

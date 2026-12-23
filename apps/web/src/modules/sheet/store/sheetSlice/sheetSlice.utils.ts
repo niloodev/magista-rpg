@@ -23,13 +23,13 @@ export function updateEntry(
  */
 export function mergeRemoteResources(
   local: ICharacterSheet,
-  remote: ICharacterSheet,
+  remote: ICharacterSheet["resources"],
   base: ICharacterSheet["resources"] | null,
 ): ICharacterSheet {
   if (!base) return local;
   let merged = local;
   for (const key of ["health", "sanity"] as const) {
-    const current = remote.resources[key].current;
+    const current = remote[key].current;
     if (
       local.resources[key].current !== base[key].current ||
       local.resources[key].current === current
@@ -64,11 +64,39 @@ export function withRemoteCharacter(
     baseResources,
     character: {
       ...current,
-      sheet: mergeRemoteResources(sheet, character.sheet, entry.baseResources),
+      sheet: mergeRemoteResources(sheet, character.sheet.resources, entry.baseResources),
       features: character.features,
       updatedAt: character.updatedAt,
     },
   };
+}
+
+/**
+ * A save the server confirmed. When a newer version from someone else got here first, that version stays, and the
+ * health and sanity it brought replace the ones just saved (its author changed them after this save), unless they were
+ * edited again meanwhile.
+ */
+export function withSavedRevision(
+  entry: ISheetEntry,
+  character: ICharacter,
+  revision: number,
+  updatedAt: string,
+): ISheetEntry {
+  const saved: ISheetEntry = {
+    ...entry,
+    savedRevision: revision,
+    saveStatus: revision === entry.revision ? "saved" : "pending",
+    saveError: null,
+    savingResources: null,
+  };
+  if (character.updatedAt <= updatedAt || !entry.baseResources)
+    return {
+      ...saved,
+      character: { ...character, updatedAt },
+      baseResources: entry.savingResources ?? entry.baseResources,
+    };
+  const sheet = mergeRemoteResources(character.sheet, entry.baseResources, entry.savingResources);
+  return { ...saved, character: { ...character, sheet } };
 }
 
 const namesCache = new WeakMap<Record<string, ISheetEntry>, Record<string, string | null>>();
@@ -98,4 +126,9 @@ export function hasUnsavedWork(entry: ISheetEntry | undefined): boolean {
     entry.saveStatus === "saving" ||
     entry.saveStatus === "error"
   );
+}
+
+/** Ids of the sheets of this tab with edits the server does not have yet, whether they are still open or not. */
+export function unsavedSheetIds(sheets: Record<string, ISheetEntry>): string[] {
+  return Object.keys(sheets).filter((id) => hasUnsavedWork(sheets[id]));
 }

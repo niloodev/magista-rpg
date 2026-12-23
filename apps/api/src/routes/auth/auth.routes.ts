@@ -67,12 +67,12 @@ authRoutes.get("/me", requireAuth, (_req, res: AuthedResponse) => {
 authRoutes.post("/logout", requireAuth, async (_req, res: AuthedResponse) => {
   const { accountId } = res.locals.auth;
   const result = await logout(accountId);
-  disconnectAccount(accountId);
-  res.clearCookie(SESSION_COOKIE_NAME, { path: "/" });
   if (isErrorResult(result)) {
     res.status(AUTH_ERROR_STATUS[result.error]).json(result);
     return;
   }
+  disconnectAccount(accountId);
+  res.clearCookie(SESSION_COOKIE_NAME, { path: "/" });
   res.json(result);
 });
 

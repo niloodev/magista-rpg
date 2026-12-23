@@ -8,7 +8,7 @@ import {
 
 import { createSessionResumer } from "./TableSocketProvider.utils";
 
-function build(...answers: SessionCheck[]) {
+function build(...answers: SessionCheck["status"][]) {
   const deps = {
     check: vi.fn(async () => answers.shift() ?? "active"),
     connect: vi.fn(),
@@ -18,8 +18,14 @@ function build(...answers: SessionCheck[]) {
 }
 
 describe("createSessionResumer", () => {
-  beforeEach(() => void vi.useFakeTimers());
-  afterEach(() => void vi.useRealTimers());
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.spyOn(Math, "random").mockReturnValue(0.5);
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
 
   it("reconnects at once when the server dropped a connection whose session is valid", async () => {
     const { deps, resumer } = build("active");
@@ -61,6 +67,14 @@ describe("createSessionResumer", () => {
     resumer.refused();
     await vi.advanceTimersByTimeAsync(SESSION_RECHECK_DELAY_MS);
     expect(deps.connect).toHaveBeenCalledTimes(11);
+  });
+
+  it("spreads the attempts so every device does not come back at the same instant", async () => {
+    const { deps, resumer } = build();
+    vi.mocked(Math.random).mockReturnValue(0);
+    resumer.refused();
+    await vi.advanceTimersByTimeAsync(SESSION_RECHECK_DELAY_MS * 0.75);
+    expect(deps.connect).toHaveBeenCalledOnce();
   });
 
   it("does nothing after being disposed, even with a check in flight", async () => {

@@ -24,7 +24,9 @@ const character: ICharacter = {
 };
 
 const dataOf = (store: ReturnType<typeof createAppStore>) =>
-  JSON.parse(JSON.stringify(store.getState())) as Record<string, unknown>;
+  JSON.parse(
+    JSON.stringify(store.getState(), (key, value: unknown) => (key === "loadSeq" ? 0 : value)),
+  ) as Record<string, unknown>;
 
 /** A store with something of the GM in every slice. */
 function usedByGm() {
@@ -63,6 +65,17 @@ describe("session changes in the app store", () => {
     expect(store.getState().library).toBe(before.library);
     expect(store.getState().sheets).toBe(before.sheets);
     expect(store.getState().session.data?.account.login).toBe("novo nome");
+  });
+
+  it("refuses a journal answer asked by the previous account", () => {
+    const store = usedByGm();
+    const asked = store.getState().startJournalLoad();
+    store.getState().setSession(null);
+    store.getState().setSession(player);
+    const own = store.getState().startJournalLoad();
+    expect(own).not.toBe(asked);
+    store.getState().failJournalLoad(asked, "resposta do Mestre");
+    expect(store.getState().journal.library).toMatchObject({ status: "loading", error: null });
   });
 
   it("gives an unsaved draft back only to the account that wrote it", () => {

@@ -4,7 +4,12 @@ import type { AppStore } from "@/modules/shell/store/appSlice/appSlice.types";
 
 import { defaultSheetState, EMPTY_SHEET_ENTRY } from "./sheetSlice.constants";
 import type { SheetSlice } from "./sheetSlice.types";
-import { hasUnsavedWork, updateEntry, withRemoteCharacter } from "./sheetSlice.utils";
+import {
+  hasUnsavedWork,
+  updateEntry,
+  withRemoteCharacter,
+  withSavedRevision,
+} from "./sheetSlice.utils";
 
 export const createSheetSlice: StateCreator<AppStore, [], [], SheetSlice> = (set) => ({
   ...defaultSheetState,
@@ -67,21 +72,9 @@ export const createSheetSlice: StateCreator<AppStore, [], [], SheetSlice> = (set
     ),
   markSheetSaved: (characterId, revision, updatedAt) =>
     set((state) =>
-      updateEntry(state, characterId, (entry) => {
-        if (!entry.character) return null;
-        const overtaken = entry.character.updatedAt > updatedAt;
-        return {
-          ...entry,
-          character: overtaken ? entry.character : { ...entry.character, updatedAt },
-          savedRevision: revision,
-          saveStatus: revision === entry.revision ? "saved" : "pending",
-          saveError: null,
-          baseResources: overtaken
-            ? entry.baseResources
-            : (entry.savingResources ?? entry.baseResources),
-          savingResources: null,
-        };
-      }),
+      updateEntry(state, characterId, (entry) =>
+        entry.character ? withSavedRevision(entry, entry.character, revision, updatedAt) : null,
+      ),
     ),
   markSheetSaveFailed: (characterId, error) =>
     set((state) =>

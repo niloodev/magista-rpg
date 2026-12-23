@@ -63,6 +63,15 @@ describe("resource limits and GM-only merge", () => {
     expect(merged.resources.health).toEqual({ current: 25, max: 25 });
     expect(local.identity.level).toBe(1);
   });
+
+  it("does not cut a value the server already has above the maximum", () => {
+    const server = createEmptySheet();
+    server.resources.health = { current: 25, max: 20 };
+    const local = structuredClone(server);
+    expect(mergeGmOnlyFields(local, server).resources.health.current).toBe(25);
+    local.resources.health.current = 30;
+    expect(mergeGmOnlyFields(local, server).resources.health.current).toBe(25);
+  });
 });
 
 describe("characterPortrait", () => {

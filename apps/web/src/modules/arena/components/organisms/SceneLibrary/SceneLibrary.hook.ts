@@ -24,7 +24,7 @@ import {
 } from "@/modules/arena/services";
 import type { ITreeMove } from "@/modules/library/library.types";
 import type { ITreeLeafSlots } from "@/modules/library/components";
-import { useApp, useAppStoreApi } from "@/modules/shell/store";
+import { currentAccountId, useApp, useAppStoreApi } from "@/modules/shell/store";
 import { useTableSocket } from "@/modules/table/providers";
 
 import type { ISceneFormValues } from "../SceneFormDialog";
@@ -58,8 +58,9 @@ export function useSceneLibrary({
   const load = useCallback(async () => {
     const seq = ++loadSeq.current;
     store.getState().startArenaLibraryLoad();
+    const accountId = currentAccountId(store.getState());
     const result = await fetchArenaLibrary();
-    if (seq !== loadSeq.current) return;
+    if (seq !== loadSeq.current || accountId !== currentAccountId(store.getState())) return;
     if (isErrorResult(result)) store.getState().failArenaLibraryLoad(result.error);
     else store.getState().finishArenaLibraryLoad(result.payload);
   }, [store]);

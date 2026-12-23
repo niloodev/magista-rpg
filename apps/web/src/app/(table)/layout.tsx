@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { SessionGate } from "@/modules/auth/components/organisms";
 import { JournalRevealProvider } from "@/modules/journal/providers";
 import { MarkedProvider } from "@/modules/marked/providers";
+import { SheetDraftsProvider } from "@/modules/sheet/providers";
 import { RouteSkeleton } from "@/modules/shell/components";
 import { ShowcaseProvider } from "@/modules/showcase/providers";
 import { HINTS_COOKIE, parseHints, SkeletonHintsProvider } from "@/modules/shell/providers";
@@ -19,11 +20,13 @@ export default async function TableLayout({ children }: { children: ReactNode })
     <SkeletonHintsProvider initial={hints}>
       <SessionGate fallback={<RouteSkeleton />}>
         <TableSocketProvider>
-          <MarkedProvider>
-            <ShowcaseProvider>
-              <JournalRevealProvider>{children}</JournalRevealProvider>
-            </ShowcaseProvider>
-          </MarkedProvider>
+          <SheetDraftsProvider>
+            <MarkedProvider>
+              <ShowcaseProvider>
+                <JournalRevealProvider>{children}</JournalRevealProvider>
+              </ShowcaseProvider>
+            </MarkedProvider>
+          </SheetDraftsProvider>
         </TableSocketProvider>
       </SessionGate>
     </SkeletonHintsProvider>

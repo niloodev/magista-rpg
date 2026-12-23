@@ -29,7 +29,7 @@ import { portraitOf } from "@/modules/sheet/sheet.utils";
 import { toMediaUrl } from "@/core/services/http";
 import { fetchLibrary, moveLibraryItem } from "@/modules/library/services";
 import { useSkeletonHintActions } from "@/modules/shell/providers";
-import { useApp, useAppStoreApi } from "@/modules/shell/store";
+import { currentAccountId, useApp, useAppStoreApi } from "@/modules/shell/store";
 import { useTableSocket } from "@/modules/table/providers";
 
 import { NOTICE_CLASSES, NOTICE_TIMEOUT_MS } from "./CharacterLibrary.constants";
@@ -71,8 +71,10 @@ export function useCharacterLibrary({
     latestRequest.current += 1;
     const request = latestRequest.current;
     store.getState().startLibraryLoad();
+    const accountId = currentAccountId(store.getState());
     const result = await fetchLibrary(role === "GM");
     if (request !== latestRequest.current) return;
+    if (accountId !== currentAccountId(store.getState())) return;
     if (isErrorResult(result)) store.getState().failLibraryLoad(result.error);
     else store.getState().finishLibraryLoad(result.payload);
   }, [role, store]);

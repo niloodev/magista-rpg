@@ -7,7 +7,7 @@ export interface TableSocketProviderProps {
 }
 
 export interface SessionResumerDeps {
-  check: () => Promise<SessionCheck>;
+  check: () => Promise<SessionCheck["status"]>;
   connect: () => void;
   expire: () => void;
 }

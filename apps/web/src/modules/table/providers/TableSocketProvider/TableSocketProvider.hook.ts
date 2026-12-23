@@ -12,7 +12,7 @@ import {
 import { useEffect, useState } from "react";
 
 import { createTableSocket } from "@/core/services/socket";
-import { useApp } from "@/modules/shell/store";
+import { currentAccountId, useApp, useAppStoreApi } from "@/modules/shell/store";
 import { checkSession } from "@/modules/table/services";
 import {
   LATENCY_PING_TIMEOUT_MS,
@@ -27,9 +27,12 @@ import { createSessionResumer } from "./TableSocketProvider.utils";
  * Connecting on the next tick avoids opening and killing a socket during React's dev double mount.
  * When the server drops the connection (password changed or logout in another tab) or refuses the handshake, the
  * session resumer reconnects or clears the session so the gate sends the visitor to the login screen.
+ * After an interruption it only counts as connected once the session is known to be of the same account: if another one
+ * logged in through another tab, this tab starts over as that account.
  */
 export function useTableSocketProvider() {
   const [socket] = useState(() => (typeof window === "undefined" ? null : createTableSocket()));
+  const store = useAppStoreApi();
   const setConnection = useApp((state) => state.setConnection);
   const setLatency = useApp((state) => state.setLatency);
   const setMembers = useApp((state) => state.setMembers);
@@ -46,15 +49,32 @@ export function useTableSocketProvider() {
   useEffect(() => {
     if (!socket) return;
     const resumer = createSessionResumer({
-      check: checkSession,
+      check: async () => (await checkSession()).status,
       connect: () => socket.connect(),
       expire: () => setSession(null),
     });
-    const onConnect = () => {
+    let interrupted = false;
+    const onConnect = async () => {
       resumer.connected();
+      if (interrupted) {
+        const check = await checkSession();
+        if (!socket.connected) return;
+        if (
+          check.status === "active" &&
+          check.session.account.id !== currentAccountId(store.getState())
+        ) {
+          setSession(check.session);
+          window.location.reload();
+          return;
+        }
+        interrupted = false;
+      }
       setConnection("connected");
     };
-    const onDisconnect = () => setConnection("disconnected");
+    const onDisconnect = () => {
+      interrupted = true;
+      setConnection("disconnected");
+    };
     const onServerDisconnect = (reason: string) => {
       onDisconnect();
       if (reason === SERVER_DISCONNECT_REASON) resumer.dropped();
@@ -115,6 +135,7 @@ export function useTableSocketProvider() {
     };
   }, [
     socket,
+    store,
     setConnection,
     setMembers,
     pushRoll,

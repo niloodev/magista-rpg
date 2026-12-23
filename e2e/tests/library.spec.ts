@@ -6,6 +6,7 @@ import { apiAs, payloadOf } from "../support/api";
 import { dragTo, pressKeys } from "../support/drag";
 import { GM, PLAYER } from "../support/env";
 import { loginAs } from "../support/session";
+import { RECONNECT_TEST_TIMEOUT_MS, RECONNECT_TIMEOUT_MS } from "../support/connection";
 
 const SUFFIX = Date.now().toString(36);
 const NBSP = String.fromCharCode(160);
@@ -257,6 +258,7 @@ test.describe("biblioteca de fichas em árvore", () => {
   });
 
   test("ao reconectar, a lista busca o que mudou enquanto estava sem conexão", async ({ page }) => {
+    test.setTimeout(RECONNECT_TEST_TIMEOUT_MS);
     const state = { blocked: false, open: [] as WebSocketRoute[] };
     await page.routeWebSocket(/socket\.io/, (ws) => {
       if (state.blocked) {
@@ -278,7 +280,9 @@ test.describe("biblioteca de fichas em árvore", () => {
     await page.waitForTimeout(500);
     await expect(folderToggle(page, offlineFolder)).toHaveCount(0);
     state.blocked = false;
-    await expect(page.getByText("Conectado", { exact: true })).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText("Conectado", { exact: true })).toBeVisible({
+      timeout: RECONNECT_TIMEOUT_MS,
+    });
     await expect(folderToggle(page, offlineFolder)).toBeVisible();
   });
 

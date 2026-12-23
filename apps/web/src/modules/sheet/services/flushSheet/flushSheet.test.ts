@@ -1,9 +1,9 @@
 import { createEmptySheet, type ICharacter } from "@magista/shared";
 import { describe, expect, it, vi } from "vitest";
 
-import { SAVE_CONFLICT_ERROR } from "./SheetPage.constants";
-import type { SheetSaveDeps, SheetSaveSnapshot } from "./SheetPage.types";
-import { saveExclusively, saveWithReconcile } from "./SheetPage.utils";
+import { SAVE_CONFLICT_ERROR } from "./flushSheet.constants";
+import type { SheetSaveDeps, SheetSaveSnapshot } from "./flushSheet.types";
+import { saveExclusively, saveWithReconcile } from "./flushSheet.utils";
 
 const base: ICharacter = {
   id: "c1",

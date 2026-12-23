@@ -1,6 +1,11 @@
 import { expect } from "@playwright/test";
 
 import { apiAs, payloadOf } from "../support/api";
+import {
+  controlConnection,
+  RECONNECT_TEST_TIMEOUT_MS,
+  RECONNECT_TIMEOUT_MS,
+} from "../support/connection";
 import { GM, PLAYER } from "../support/env";
 import { e2eState } from "../support/fixtures";
 import { loginAs, openSheet } from "../support/session";
@@ -51,29 +56,56 @@ test.describe("ficha", () => {
 
   test("o que foi editado durante uma queda é salvo sozinho quando a conexão volta", async ({
     page,
-    context,
   }) => {
+    test.setTimeout(RECONNECT_TEST_TIMEOUT_MS);
     const { playerCharacterId } = e2eState();
+    const connection = await controlConnection(page);
     await loginAs(page, PLAYER);
-    let socketOpen: { close: () => Promise<void> } | null = null;
-    let blocked = false;
-    await page.routeWebSocket(/socket\.io/, (ws) => {
-      if (blocked) return void ws.close();
-      ws.connectToServer();
-      socketOpen = ws;
-    });
     await openSheet(page, playerCharacterId);
-    blocked = true;
-    await context.route(/\/characters\/[^/]+(\/sheet)?$/, (route) => route.abort());
-    await socketOpen!.close();
+    await connection.drop();
     await page.getByRole("textbox", { name: "Valor de Destreza" }).fill("15");
     await expect(page.getByRole("button", { name: "Tentar de novo" })).toBeVisible();
-    await context.unroute(/\/characters\/[^/]+(\/sheet)?$/);
-    blocked = false;
-    await expect(page.getByText("Mesa conectada")).toBeVisible({ timeout: 20_000 });
+    await connection.restore();
+    await expect(page.getByText("Mesa conectada")).toBeVisible({ timeout: RECONNECT_TIMEOUT_MS });
     await expect(page.getByText("Salvo", { exact: true })).toBeVisible();
     await page.reload();
     await expect(page.getByRole("textbox", { name: "Valor de Destreza" })).toHaveValue("15");
+  });
+
+  test("a edição feita durante uma queda é salva mesmo com a ficha já fechada", async ({
+    page,
+  }) => {
+    test.setTimeout(RECONNECT_TEST_TIMEOUT_MS);
+    const { playerCharacterId } = e2eState();
+    const connection = await controlConnection(page);
+    await loginAs(page, PLAYER);
+    await openSheet(page, playerCharacterId);
+    await connection.drop();
+    await page.getByRole("textbox", { name: "Valor de Carisma" }).fill("14");
+    await expect(page.getByRole("button", { name: "Tentar de novo" })).toBeVisible();
+    await page.getByRole("link", { name: "Voltar para a mesa" }).click();
+    await page.waitForURL("**/mesa");
+    const saved = page.waitForResponse(
+      (response) => response.request().method() === "PUT" && response.ok(),
+      { timeout: RECONNECT_TIMEOUT_MS },
+    );
+    await connection.restore();
+    await saved;
+    await openSheet(page, playerCharacterId);
+    await expect(page.getByRole("textbox", { name: "Valor de Carisma" })).toHaveValue("14");
+  });
+
+  test("não rola com a ficha que não conseguiu salvar", async ({ page }) => {
+    await loginAs(page, PLAYER);
+    await openSheet(page, e2eState().playerCharacterId);
+    await page.route(/\/characters\/[^/]+\/sheet$/, (route) => route.abort());
+    await page.getByRole("textbox", { name: "Valor de Força" }).fill("12");
+    await page.getByRole("button", { name: /Rolar teste de Força/ }).click();
+    await expect(page.getByText(/a ação não foi feita/)).toBeVisible();
+    await expect(page.getByRole("button", { name: "Fechar (Esc)" })).toHaveCount(0);
+    await page.unroute(/\/characters\/[^/]+\/sheet$/);
+    await page.getByRole("button", { name: "Tentar de novo" }).click();
+    await expect(page.getByText("Salvo", { exact: true })).toBeVisible();
   });
 
   test("com a mesa conectada, a ficha mostra o ping até o servidor", async ({ page }) => {

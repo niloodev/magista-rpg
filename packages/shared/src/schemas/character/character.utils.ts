@@ -60,7 +60,8 @@ export function raisesAboveMaximum(stored: ICharacterSheet, edited: ICharacterSh
 }
 
 /**
- * Applies the GM-only fields (class, level and resource maximums) of a newer server sheet onto a local draft.
+ * Applies the GM-only fields (class, level and resource maximums) of a newer server sheet onto a local draft. Current
+ * values are cut to the maximum, or to the server's own value when that one is already above it.
  */
 export function mergeGmOnlyFields(
   local: ICharacterSheet,
@@ -73,9 +74,9 @@ export function mergeGmOnlyFields(
   merged.resources.sanity.max = server.resources.sanity.max;
   for (const key of ["health", "sanity"] as const) {
     const resource = merged.resources[key];
-    if (resource.max !== null && resource.current !== null && resource.current > resource.max) {
-      resource.current = resource.max;
-    }
+    if (resource.max === null || resource.current === null) continue;
+    const limit = Math.max(resource.max, server.resources[key].current ?? 0);
+    resource.current = Math.min(resource.current, limit);
   }
   return merged;
 }

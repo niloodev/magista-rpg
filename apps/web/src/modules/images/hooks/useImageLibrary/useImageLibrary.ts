@@ -9,7 +9,7 @@ import {
   IMAGE_RELOAD_DEBOUNCE_MS,
 } from "@/modules/images/images.constants";
 import { fetchImageLibrary } from "@/modules/images/services";
-import { useApp, useAppStoreApi } from "@/modules/shell/store";
+import { currentAccountId, useApp, useAppStoreApi } from "@/modules/shell/store";
 import { useTableSocket } from "@/modules/table/providers";
 
 const loadSeqs = new WeakMap<object, number>();
@@ -22,8 +22,9 @@ async function loadImageLibrary(store: ReturnType<typeof useAppStoreApi>): Promi
   const seq = (loadSeqs.get(store) ?? 0) + 1;
   loadSeqs.set(store, seq);
   store.getState().startImageLibraryLoad();
+  const accountId = currentAccountId(store.getState());
   const result = await fetchImageLibrary();
-  if (loadSeqs.get(store) !== seq) return;
+  if (loadSeqs.get(store) !== seq || accountId !== currentAccountId(store.getState())) return;
   if (isErrorResult(result)) store.getState().failImageLibraryLoad(result.error);
   else store.getState().finishImageLibraryLoad(result.payload);
 }

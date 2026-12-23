@@ -120,6 +120,36 @@ describe("sheet slice", () => {
     });
   });
 
+  it("keeps Arena damage that arrives during a save, even with another edit pending", () => {
+    const store = loaded();
+    const { editSheet, markSheetSaving, applyRemoteCharacter, markSheetSaved } = store.getState();
+    editSheet("c1", (sheet) => void (sheet.resources.health = { current: 15, max: null }));
+    markSheetSaving("c1");
+    editSheet("c1", (sheet) => void (sheet.identity.alignmentNote = "nova"));
+    const damaged = createEmptySheet();
+    damaged.resources.health = { current: 12, max: null };
+    applyRemoteCharacter({ ...character, sheet: damaged, updatedAt: "v3" });
+    markSheetSaved("c1", 1, "v2");
+    expect(entry(store)).toMatchObject({ saveStatus: "pending", character: { updatedAt: "v3" } });
+    expect(entry(store)?.character?.sheet.resources.health.current).toBe(12);
+    applyRemoteCharacter({ ...character, sheet: damaged, updatedAt: "v3" });
+    expect(entry(store)?.character?.sheet.resources.health.current).toBe(12);
+    expect(entry(store)?.character?.sheet.identity.alignmentNote).toBe("nova");
+  });
+
+  it("keeps health edited again during the save over the remote value", () => {
+    const store = loaded();
+    const { editSheet, markSheetSaving, applyRemoteCharacter, markSheetSaved } = store.getState();
+    editSheet("c1", (sheet) => void (sheet.resources.health = { current: 15, max: null }));
+    markSheetSaving("c1");
+    editSheet("c1", (sheet) => void (sheet.resources.health.current = 14));
+    const damaged = createEmptySheet();
+    damaged.resources.health = { current: 12, max: null };
+    applyRemoteCharacter({ ...character, sheet: damaged, updatedAt: "v3" });
+    markSheetSaved("c1", 1, "v2");
+    expect(entry(store)?.character?.sheet.resources.health.current).toBe(14);
+  });
+
   it("ignores save results that belong to another character", () => {
     const store = loaded();
     store.getState().editSheet("c1", (sheet) => void (sheet.identity.alignmentNote = "a"));

@@ -1,7 +1,7 @@
 import { isErrorResult, type ICharacter } from "@magista/shared";
 
-import { SAVE_CONFLICT_ERROR, SAVE_RECONCILE_ATTEMPTS } from "./SheetPage.constants";
-import type { SaveAttemptOutcome, SheetSaveDeps } from "./SheetPage.types";
+import { SAVE_CONFLICT_ERROR, SAVE_RECONCILE_ATTEMPTS } from "./flushSheet.constants";
+import type { SaveAttemptOutcome, SheetSaveDeps } from "./flushSheet.types";
 
 /**
  * A newer version from someone else can arrive before the answer of this save. The draft kept only its GM-only

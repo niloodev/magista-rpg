@@ -11,7 +11,7 @@ import {
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { CLIENT_ID } from "@/core/services/http";
-import { fetchCharacter, levelUp, saveSheet } from "@/modules/sheet/services";
+import { fetchCharacter, flushSheet, levelUp } from "@/modules/sheet/services";
 import {
   AUTOSAVE_DEBOUNCE_MS,
   PING_FEEDBACK_MS,
@@ -19,7 +19,7 @@ import {
   SHEET_TABS,
 } from "@/modules/sheet/sheet.constants";
 import type { SheetMutator, SheetTab } from "@/modules/sheet/sheet.types";
-import { EMPTY_SHEET_ENTRY, hasUnsavedWork } from "@/modules/sheet/store";
+import { EMPTY_SHEET_ENTRY } from "@/modules/sheet/store";
 import { useSkeletonHintActions } from "@/modules/shell/providers";
 import { useApp, useAppStoreApi } from "@/modules/shell/store";
 import { useTableSocket } from "@/modules/table/providers";
@@ -27,11 +27,10 @@ import { pingEntry, requestRoll } from "@/modules/table/services";
 
 import { NO_SHEET_ROLLS, SHEET_TABS_ID, UNSAVED_ACTION_ERROR } from "./SheetPage.constants";
 import type { SheetPageProps } from "./SheetPage.types";
-import { saveExclusively, saveWithReconcile } from "./SheetPage.utils";
 
 /**
  * Loads a character, autosaves edits (debounced, one save at a time), applies remote updates and sends rolls.
- * A rejected save is reconciled once: if the server has a newer version, the GM-only fields are merged in and it retries.
+ * Leaving the tab and reconnecting with unsaved edits are handled by `SheetDraftsProvider`.
  */
 export function useSheetPage({ characterId, variant = "page" }: SheetPageProps) {
   const store = useAppStoreApi();
@@ -73,22 +72,7 @@ export function useSheetPage({ characterId, variant = "page" }: SheetPageProps) 
 
   useEffect(() => load(), [load]);
 
-  const flush = useCallback(
-    (): Promise<boolean> =>
-      saveExclusively(characterId, () =>
-        saveWithReconcile({
-          read: () => store.getState().sheets[characterId] ?? EMPTY_SHEET_ENTRY,
-          save: saveSheet,
-          fetchLatest: fetchCharacter,
-          markSaving: () => store.getState().markSheetSaving(characterId),
-          markSaved: (id, revision, updatedAt) =>
-            store.getState().markSheetSaved(id, revision, updatedAt),
-          markFailed: (id, error) => store.getState().markSheetSaveFailed(id, error),
-          applyRemote: (latest) => store.getState().applyRemoteCharacter(latest),
-        }),
-      ),
-    [store, characterId],
-  );
+  const flush = useCallback(() => flushSheet(store, characterId), [store, characterId]);
 
   useEffect(() => {
     if (sheetState.revision === sheetState.savedRevision) return;
@@ -97,25 +81,6 @@ export function useSheetPage({ characterId, variant = "page" }: SheetPageProps) 
   }, [sheetState.revision, sheetState.savedRevision, flush]);
 
   useEffect(() => () => void flush(), [flush]);
-
-  const unsaved = hasUnsavedWork(sheetState);
-
-  useEffect(() => {
-    if (!unsaved) return;
-    const onHide = () => {
-      if (document.visibilityState === "hidden") void flush();
-    };
-    const onBeforeUnload = (event: BeforeUnloadEvent) => {
-      event.preventDefault();
-      void flush();
-    };
-    document.addEventListener("visibilitychange", onHide);
-    window.addEventListener("beforeunload", onBeforeUnload);
-    return () => {
-      document.removeEventListener("visibilitychange", onHide);
-      window.removeEventListener("beforeunload", onBeforeUnload);
-    };
-  }, [unsaved, flush]);
 
   useEffect(() => {
     if (!socket) return;
@@ -127,7 +92,6 @@ export function useSheetPage({ characterId, variant = "page" }: SheetPageProps) 
       if (connectedBefore)
         void fetchCharacter(characterId).then((result) => {
           if (!isErrorResult(result)) store.getState().applyRemoteCharacter(result.payload);
-          return flush();
         });
       connectedBefore = true;
     };
@@ -137,7 +101,7 @@ export function useSheetPage({ characterId, variant = "page" }: SheetPageProps) 
       socket.off("character:updated", onUpdated);
       socket.off("connect", onReconnect);
     };
-  }, [socket, store, characterId, flush]);
+  }, [socket, store, characterId]);
 
   const character = sheetState.character?.id === characterId ? sheetState.character : null;
   const hasArt = character ? Boolean(character.artUrl) : null;

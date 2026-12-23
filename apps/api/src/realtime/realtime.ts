@@ -169,16 +169,22 @@ export function createRealtime(httpServer: HttpServer): RealtimeServer {
 /**
  * Puts a player's socket in the room of every character the GM granted to their account. Access is
  * read again after joining, so a grant revoked in between does not leave the socket in that room.
+ * When it cannot be read (database down), the connection is closed: the client reconnects by itself and tries again,
+ * instead of staying online without the updates of its sheets.
  */
 async function joinCharacterRooms(socket: RealtimeSocket): Promise<void> {
   const { accountId, role } = socket.data.member;
   const first = await characterController.listAccessibleIds({ accountId, role });
-  if (isErrorResult(first)) return;
+  if (isErrorResult(first)) {
+    socket.conn.close();
+    return;
+  }
   await socket.join(first.payload.map(characterRoom));
   const current = await characterController.listAccessibleIds({ accountId, role });
   const allowed = isErrorResult(current) ? [] : current.payload;
   for (const id of first.payload.filter((characterId) => !allowed.includes(characterId)))
     await socket.leave(characterRoom(id));
+  if (isErrorResult(current)) socket.conn.close();
 }
 
 /**

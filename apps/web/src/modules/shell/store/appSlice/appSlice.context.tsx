@@ -6,7 +6,7 @@ import { useStore } from "zustand";
 import { createAppStore } from "./appSlice";
 import type { AppStore } from "./appSlice.types";
 
-type AppStoreApi = ReturnType<typeof createAppStore>;
+export type AppStoreApi = ReturnType<typeof createAppStore>;
 
 const AppStoreContext = createContext<AppStoreApi | null>(null);
 
