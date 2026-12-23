@@ -2,11 +2,11 @@ import Link from "next/link";
 
 import {
   ARENA_BACK_FULL_LABEL,
-  ARENA_BACK_PATH,
   ARENA_MOBILE_TEXTS,
   ARENA_TITLE,
 } from "@/modules/arena/arena.constants";
 import { Icon } from "@/shared/components/atoms";
+import { TABLE_ROUTE } from "@/shared/routes";
 
 import { ArenaNotice } from "../../molecules";
 
@@ -26,7 +26,7 @@ export function ArenaMobileNotice() {
         className="relative w-full"
         action={
           <Link
-            href={ARENA_BACK_PATH}
+            href={TABLE_ROUTE}
             className="flex min-h-11 items-center gap-1.5 font-sans text-[15px] text-accent-text underline"
           >
             <Icon name="arrow-left" size={16} aria-hidden="true" />

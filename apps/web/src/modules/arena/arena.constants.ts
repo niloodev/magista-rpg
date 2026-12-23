@@ -22,8 +22,6 @@ export const ARENA_STAGE_LABEL = (scene: string, tokens: number) =>
 
 export const ARENA_BACK_LABEL = "Mesa";
 
-export const ARENA_BACK_PATH = "/mesa";
-
 export const ARENA_EMPTY_TEXTS = {
   gm: {
     title: "Nenhuma cena no ar",

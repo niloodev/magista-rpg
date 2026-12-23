@@ -4,7 +4,6 @@ import Link from "next/link";
 
 import {
   ARENA_BACK_LABEL,
-  ARENA_BACK_PATH,
   ARENA_BACK_PREFIX,
   ARENA_MEMBERS_LABEL,
   ARENA_PREVIEW_TEXTS,
@@ -12,6 +11,7 @@ import {
   ARENA_TURN_TEXTS,
 } from "@/modules/arena/arena.constants";
 import { Button, Icon, Text } from "@/shared/components/atoms";
+import { TABLE_ROUTE } from "@/shared/routes";
 
 import { ArenaConnectionStatus } from "../../molecules";
 import {
@@ -34,7 +34,7 @@ export const ArenaTopBar = memo(function ArenaTopBar({
 }: ArenaTopBarProps) {
   return (
     <header className={ARENA_TOP_BAR_CLASSES}>
-      <Link href={ARENA_BACK_PATH} className={ARENA_BACK_LINK_CLASSES}>
+      <Link href={TABLE_ROUTE} className={ARENA_BACK_LINK_CLASSES}>
         <Icon name="arrow-left" size={16} aria-hidden="true" />
         <span className="sr-only">{ARENA_BACK_PREFIX}</span>
         <span className="max-sm:sr-only">{ARENA_BACK_LABEL}</span>

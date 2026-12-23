@@ -8,8 +8,8 @@ import { useImageActions, useImageLibrary, useImageUploads } from "@/modules/ima
 import { IMAGE_TEXTS } from "@/modules/images/images.constants";
 import { useApp } from "@/modules/shell/store";
 import type { ActionMenuItem } from "@/shared/components/molecules";
+import { TABLE_ROUTE } from "@/shared/routes";
 
-import { TABLE_PATH } from "./ImageLibraryPage.constants";
 import { readLinkedImage } from "./ImageLibraryPage.utils";
 
 /**
@@ -40,7 +40,7 @@ export function useImageLibraryPage() {
   const uploads = useImageUploads();
 
   useEffect(() => {
-    if (session && !isGm) router.replace(TABLE_PATH);
+    if (session && !isGm) router.replace(TABLE_ROUTE);
   }, [session, isGm, router]);
 
   const onFolderChange = useCallback((next: string | null) => {

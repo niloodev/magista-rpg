@@ -77,7 +77,6 @@ export const JOURNAL_TEXTS = {
   closeWindow: (name: string) => `Fechar ${name}`,
   pickDocument: "Escolha um documento para ler.",
   back: "Voltar ao Jornal",
-  backToTable: "Mesa",
   offline: "Sem conexão com a mesa. Tente de novo em instantes.",
   notFound: "Este documento não está mais disponível.",
 } as const;

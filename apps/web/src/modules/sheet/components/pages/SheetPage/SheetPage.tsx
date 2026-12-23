@@ -22,6 +22,7 @@ import { SHEET_MAIN_CLASSES, SHEET_TABS_CLASSES } from "@/modules/sheet/sheet.co
 import { DiceRollOverlay, TableRollFeed } from "@/modules/table/components/organisms";
 import { Button, Text } from "@/shared/components/atoms";
 import { TabPanel, Tabs } from "@/shared/components/molecules";
+import { TABLE_ROUTE } from "@/shared/routes";
 
 import { ABILITY_EMPTY_HINTS, SHEET_LOAD_TEXTS, SHEET_RETRY_LABEL } from "./SheetPage.constants";
 import { useSheetPage } from "./SheetPage.hook";
@@ -95,7 +96,7 @@ export const SheetPage = memo(function SheetPage(props: SheetPageProps) {
           </Button>
         ) : (
           <Link
-            href="/mesa"
+            href={TABLE_ROUTE}
             className="flex min-h-11 items-center font-sans text-base text-accent-text underline"
           >
             {SHEET_LOAD_TEXTS.back}

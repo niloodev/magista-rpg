@@ -1,5 +1,3 @@
-export const LOGIN_REDIRECT_PATH = "/mesa";
-
 export const LOGIN_COPY = {
   ornament: "MESA DE RPG",
   characterLabel: "Conta",

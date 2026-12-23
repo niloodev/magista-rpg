@@ -7,6 +7,7 @@ import { POPOUT_BUTTON_TEXT } from "@/modules/shell/components";
 import { RollFeed } from "@/modules/table/components/organisms";
 import { Icon, Skeleton } from "@/shared/components/atoms";
 import { ButtonSkeleton, SkeletonRegion } from "@/shared/components/molecules";
+import { TABLE_ROUTE } from "@/shared/routes";
 
 import { SHEET_SKELETON_LABEL, SHEET_SKELETON_TITLE } from "./SheetSkeleton.constants";
 import { useSheetSkeleton } from "./SheetSkeleton.hook";
@@ -33,7 +34,7 @@ export function SheetSkeleton({ gm = false, variant = "page", art, tagged }: She
           <div className="mb-4 flex min-h-9 flex-wrap items-center gap-x-6 gap-y-2 font-sans text-sm text-muted-strong">
             {variant === "page" && (
               <Link
-                href="/mesa"
+                href={TABLE_ROUTE}
                 className="flex min-h-9 items-center gap-1.5 transition-colors hover:text-accent-text"
               >
                 <Icon name="arrow-left" size={16} /> Voltar para a mesa

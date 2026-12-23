@@ -1,3 +1,5 @@
+import { TABLE_ROUTE } from "@/shared/routes";
+
 export const CONFIRM_EMAIL_COPY = {
   title: "Confirmar e-mail",
   description: "Confirme para poder recuperar a senha da sua conta por este e-mail.",
@@ -9,4 +11,4 @@ export const CONFIRM_EMAIL_COPY = {
   invalidDescription: "Este link não vale mais ou está incompleto. Peça outro no Perfil, na mesa.",
 } as const;
 
-export const TABLE_LINK = { href: "/mesa", label: "Ir para a mesa" } as const;
+export const TABLE_LINK = { href: TABLE_ROUTE, label: "Ir para a mesa" } as const;

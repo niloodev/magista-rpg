@@ -1,9 +1,8 @@
-import Link from "next/link";
-
 import { JOURNAL_TEXTS } from "@/modules/journal/journal.constants";
-import { Icon, Text } from "@/shared/components/atoms";
+import { Text } from "@/shared/components/atoms";
+import { TableBackLink } from "@/shared/components/molecules";
 
-import { BACK_LINK_CLASSES, JOURNAL_PAGE_TEXTS, TABLE_PATH } from "./JournalPageHeader.constants";
+import { JOURNAL_PAGE_TEXTS } from "./JournalPageHeader.constants";
 import type { JournalPageHeaderProps } from "./JournalPageHeader.types";
 
 /**
@@ -21,17 +20,7 @@ export function JournalPageHeader({ inert = false }: JournalPageHeaderProps) {
           {JOURNAL_PAGE_TEXTS.description}
         </Text>
       </div>
-      {inert ? (
-        <span aria-hidden="true" className={`${BACK_LINK_CLASSES} pointer-events-none`}>
-          <Icon name="arrow-left" size={12} />
-          {JOURNAL_PAGE_TEXTS.backToTable}
-        </span>
-      ) : (
-        <Link href={TABLE_PATH} className={BACK_LINK_CLASSES}>
-          <Icon name="arrow-left" size={12} />
-          {JOURNAL_PAGE_TEXTS.backToTable}
-        </Link>
-      )}
+      <TableBackLink inert={inert} />
     </header>
   );
 }

@@ -4,5 +4,3 @@ export const ROUTE_ERROR_TEXTS = {
   retry: "Tentar de novo",
   home: "Ir para a mesa",
 } as const;
-
-export const ROUTE_ERROR_HOME_PATH = "/mesa";

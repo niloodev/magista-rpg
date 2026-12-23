@@ -1,8 +1,11 @@
+/** The table: where everyone lands after signing in and goes back to. */
+export const TABLE_ROUTE = "/mesa";
+
 export const ARENA_PATH = "/arena";
 
-export const IMAGE_LIBRARY_ROUTE = "/mesa/imagens";
+export const IMAGE_LIBRARY_ROUTE = `${TABLE_ROUTE}/imagens`;
 
-export const JOURNAL_ROUTE = "/mesa/jornal";
+export const JOURNAL_ROUTE = `${TABLE_ROUTE}/jornal`;
 
 export const SHEET_ROUTE_PREFIX = "/ficha/";
 

@@ -1,9 +1,7 @@
-import Link from "next/link";
-
 import { IMAGE_TEXTS } from "@/modules/images/images.constants";
-import { Icon, Text } from "@/shared/components/atoms";
+import { Text } from "@/shared/components/atoms";
+import { TableBackLink } from "@/shared/components/molecules";
 
-import { BACK_LINK_CLASSES, TABLE_PATH } from "./ImageLibraryHeader.constants";
 import type { ImageLibraryHeaderProps } from "./ImageLibraryHeader.types";
 
 /**
@@ -21,17 +19,7 @@ export function ImageLibraryHeader({ inert = false }: ImageLibraryHeaderProps) {
           {IMAGE_TEXTS.pageDescription}
         </Text>
       </div>
-      {inert ? (
-        <span aria-hidden="true" className={`${BACK_LINK_CLASSES} pointer-events-none`}>
-          <Icon name="arrow-left" size={12} />
-          {IMAGE_TEXTS.backToTable}
-        </span>
-      ) : (
-        <Link href={TABLE_PATH} className={BACK_LINK_CLASSES}>
-          <Icon name="arrow-left" size={12} />
-          {IMAGE_TEXTS.backToTable}
-        </Link>
-      )}
+      <TableBackLink inert={inert} />
     </header>
   );
 }

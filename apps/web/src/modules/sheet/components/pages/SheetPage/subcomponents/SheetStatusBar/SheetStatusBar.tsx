@@ -5,6 +5,7 @@ import { PopoutButton } from "@/modules/shell/components";
 import { LatencyBadge } from "@/modules/table/components/molecules";
 import { CONNECTION_LABELS } from "@/modules/table/table.constants";
 import { Icon } from "@/shared/components/atoms";
+import { TABLE_ROUTE } from "@/shared/routes";
 
 import type { SheetStatusBarProps } from "./SheetStatusBar.types";
 
@@ -19,7 +20,7 @@ export function SheetStatusBar({
     <div className="mb-4 flex min-h-9 flex-wrap items-center gap-x-6 gap-y-2 font-sans text-sm text-muted-strong">
       {variant === "page" && (
         <Link
-          href="/mesa"
+          href={TABLE_ROUTE}
           className="flex min-h-9 items-center gap-1.5 transition-colors hover:text-accent-text"
         >
           <Icon name="arrow-left" size={16} /> Voltar para a mesa

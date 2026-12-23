@@ -61,7 +61,6 @@ export const IMAGE_TEXTS = {
   title: "Biblioteca de imagens",
   pageDescription:
     "Todas as imagens enviadas à mesa. Organize em pastas, mostre aos jogadores e reaproveite em fichas, cenas e tokens.",
-  backToTable: "Voltar para a mesa",
   root: "Todas as imagens",
   upload: "Enviar imagens",
   newFolder: "Nova pasta",

@@ -29,3 +29,4 @@ export * from "./DropIndicator";
 export * from "./FolderRow";
 export * from "./FolderRowSkeleton";
 export * from "./RowControlsSkeleton";
+export * from "./TableBackLink";

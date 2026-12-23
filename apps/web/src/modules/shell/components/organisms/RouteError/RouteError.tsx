@@ -2,8 +2,9 @@
 
 import { Button } from "@/shared/components/atoms";
 import { PageNotice } from "@/shared/components/molecules";
+import { TABLE_ROUTE } from "@/shared/routes";
 
-import { ROUTE_ERROR_HOME_PATH, ROUTE_ERROR_TEXTS } from "./RouteError.constants";
+import { ROUTE_ERROR_TEXTS } from "./RouteError.constants";
 import type { RouteErrorProps } from "./RouteError.types";
 
 /**
@@ -15,7 +16,7 @@ export function RouteError({ retry }: RouteErrorProps) {
     <PageNotice alert title={ROUTE_ERROR_TEXTS.title} description={ROUTE_ERROR_TEXTS.description}>
       <Button onClick={retry}>{ROUTE_ERROR_TEXTS.retry}</Button>
       <a
-        href={ROUTE_ERROR_HOME_PATH}
+        href={TABLE_ROUTE}
         className="inline-flex min-h-11 items-center font-sans text-sm text-accent-text underline-offset-4 hover:underline"
       >
         {ROUTE_ERROR_TEXTS.home}

@@ -11,8 +11,7 @@ import {
   quickLogin,
 } from "@/modules/auth/services";
 import { useApp } from "@/modules/shell/store";
-
-import { LOGIN_REDIRECT_PATH } from "./LoginPanel.constants";
+import { TABLE_ROUTE } from "@/shared/routes";
 
 /**
  * Holds the login form state and submits it to the auth service.
@@ -41,7 +40,7 @@ export function useLoginPanel() {
     setSubmitting(true);
     const result = await login({ login: character, password }, { setSession });
     if (result.ok) {
-      router.replace(LOGIN_REDIRECT_PATH);
+      router.replace(TABLE_ROUTE);
       return;
     }
     setError(result.error);
@@ -53,7 +52,7 @@ export function useLoginPanel() {
     setSubmitting(true);
     const result = await quickLogin(role, { setSession });
     if (result.ok) {
-      router.replace(LOGIN_REDIRECT_PATH);
+      router.replace(TABLE_ROUTE);
       return;
     }
     setError(result.error);
