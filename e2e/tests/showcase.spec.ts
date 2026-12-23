@@ -34,10 +34,26 @@ async function showFromLibrary(gm: Page, imageName: string, title: string, onlyP
   await expect(dialog).toBeHidden();
 }
 
+/** The API keeps showing the image after the test, and its bar would cover the buttons of the next specs. */
+async function stopShowing(browser: Browser): Promise<void> {
+  const gm = await pageAs(browser, GM);
+  const stop = gm.getByRole("button", { name: "Parar para todos" });
+  const showing = await stop.waitFor({ timeout: 3_000 }).then(
+    () => true,
+    () => false,
+  );
+  if (showing) {
+    await stop.click();
+    await expect(stop).toBeHidden();
+  }
+  await gm.context().close();
+}
+
 test.describe.configure({ mode: "serial" });
 
 test.describe("showcase (mostrar imagem aos jogadores)", () => {
-  test.afterAll(async () => {
+  test.afterAll(async ({ browser }) => {
+    await stopShowing(browser);
     const gm = await apiAs(GM);
     await cleanImages(gm, PREFIX);
     await gm.dispose();
