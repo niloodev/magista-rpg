@@ -5,7 +5,7 @@ import { openArena, setLiveScene } from "../support/arena";
 import { GM, PLAYER } from "../support/env";
 import { cleanImages, uploadImage } from "../support/images";
 import { loginAs } from "../support/session";
-import { showFromLibrary } from "../support/showcase";
+import { showFromLibrary, stopShowing } from "../support/showcase";
 import { test } from "../support/test";
 
 interface WorldView {
@@ -37,7 +37,9 @@ test.describe("arena: Mapa Mundi", () => {
     await setWorldLive(gm, false);
   });
 
-  test.afterAll(async () => {
+  test.afterAll(async ({ browser }) => {
+    await stopShowing(browser);
+    await cleanImages(gm, SHOWN_PREFIX);
     await setLiveScene(gm, previous.activeSceneId);
     if (previous.worldLive) await setWorldLive(gm, true);
     await gm.dispose();
@@ -144,10 +146,11 @@ test.describe("arena: Mapa Mundi", () => {
     await expect(pill).toBeVisible();
     const tools = page.getByRole("region", { name: "Névoa do Mapa Mundi" });
     await tools.getByRole("checkbox", { name: "Ver como os jogadores" }).check();
+    await page.getByRole("button", { name: "Afastar", exact: true }).click();
+    await page.getByRole("button", { name: "Ajustar mapa", exact: true }).click();
     await page.getByRole("button", { name: "Atalhos do mapa" }).click();
     await page.keyboard.press("Escape");
     await pill.getByRole("button", { name: "Parar para todos" }).click();
     await expect(pill).toBeHidden();
-    await cleanImages(gm, SHOWN_PREFIX);
   });
 });

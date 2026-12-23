@@ -4,7 +4,7 @@ import { apiAs } from "../support/api";
 import { GM, PLAYER } from "../support/env";
 import { cleanImages, uploadImage } from "../support/images";
 import { loginAs } from "../support/session";
-import { showFromLibrary } from "../support/showcase";
+import { showFromLibrary, stopShowing } from "../support/showcase";
 import { test } from "../support/test";
 
 const PREFIX = `E2E Showcase ${Date.now().toString(36)}`;
@@ -14,21 +14,6 @@ async function pageAs(browser: Browser, credentials: typeof GM): Promise<Page> {
   await loginAs(page, credentials);
   await expect(page.getByText("Conectado")).toBeVisible();
   return page;
-}
-
-/** The API keeps showing the image after the test, and its bar would cover the buttons of the next specs. */
-async function stopShowing(browser: Browser): Promise<void> {
-  const gm = await pageAs(browser, GM);
-  const stop = gm.getByRole("button", { name: "Parar para todos" });
-  const showing = await stop.waitFor({ timeout: 3_000 }).then(
-    () => true,
-    () => false,
-  );
-  if (showing) {
-    await stop.click();
-    await expect(stop).toBeHidden();
-  }
-  await gm.context().close();
 }
 
 test.describe.configure({ mode: "serial" });
