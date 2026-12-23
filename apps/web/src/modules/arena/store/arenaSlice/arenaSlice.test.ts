@@ -424,3 +424,14 @@ describe("events that arrive while the Arena loads", () => {
     expect(store.getState().arena.view?.tokens[0]?.x).toBe(0);
   });
 });
+
+describe("placing tokens", () => {
+  it("changes nothing when they are already there", () => {
+    const store = loaded();
+    store.getState().placeArenaTokens([{ tokenId: "a", x: 5, y: 0 }]);
+    const before = store.getState().arena;
+    store.getState().placeArenaTokens([{ tokenId: "a", x: 5, y: 0 }]);
+    store.getState().placeArenaTokens([]);
+    expect(store.getState().arena).toBe(before);
+  });
+});

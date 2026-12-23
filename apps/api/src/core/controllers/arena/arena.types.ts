@@ -109,7 +109,8 @@ export interface IArenaEffectDelivery {
 export interface IArenaChangeOutcome {
   result: IArenaChangeResult;
   effects: IArenaEffectDelivery[];
-  statuses: IArenaStatusDelivery[];
+  /** New status of the NPC tokens; null when the change was stored but they could not be read back. */
+  statuses: IArenaStatusDelivery[] | null;
   /** Sheets that changed (their tokens follow them). */
   characters: ICharacter[];
 }

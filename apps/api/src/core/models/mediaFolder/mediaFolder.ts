@@ -72,6 +72,7 @@ const rename: IMediaFolderModels["rename"] = async (id, name) => {
 
 const remove: IMediaFolderModels["remove"] = async (id) =>
   getDatabase().$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT "id" FROM "media_folders" ORDER BY "id" FOR UPDATE`;
     await lockImageOrder(tx);
     const folder = await tx.mediaFolder.findUnique({ where: { id } });
     if (!folder) return false;
@@ -95,7 +96,7 @@ const remove: IMediaFolderModels["remove"] = async (id) =>
 const moveFolder: IMediaFolderModels["moveFolder"] = async (id, parentId, index) =>
   getDatabase().$transaction(async (tx) => {
     const rows = await tx.$queryRaw<{ id: string; parentId: string | null }[]>`
-      SELECT "id", "parentId" FROM "media_folders" FOR UPDATE`;
+      SELECT "id", "parentId" FROM "media_folders" ORDER BY "id" FOR UPDATE`;
     if (parentId && isSameOrDescendant(rows.map(toMediaFolderLink), parentId, id)) return false;
     const folder = rows.find((row) => row.id === id);
     if (!folder) return false;

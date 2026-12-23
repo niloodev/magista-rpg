@@ -84,6 +84,7 @@ const rename: IFolderModels["rename"] = async (id, name) => {
 
 const remove: IFolderModels["remove"] = async (id) =>
   getDatabase().$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT "id" FROM "character_folders" ORDER BY "id" FOR UPDATE`;
     const folder = await tx.characterFolder.findUnique({ where: { id } });
     if (!folder) return false;
     const parentId = folder.parentId;
@@ -106,7 +107,7 @@ const remove: IFolderModels["remove"] = async (id) =>
 const moveFolder: IFolderModels["moveFolder"] = async (id, parentId, index) =>
   getDatabase().$transaction(async (tx) => {
     const rows = await tx.$queryRaw<{ id: string; parentId: string | null }[]>`
-      SELECT "id", "parentId" FROM "character_folders" FOR UPDATE`;
+      SELECT "id", "parentId" FROM "character_folders" ORDER BY "id" FOR UPDATE`;
     if (parentId && isSameOrDescendant(rows.map(toFolderLink), parentId, id)) return false;
     const folder = rows.find((row) => row.id === id);
     if (!folder) return false;

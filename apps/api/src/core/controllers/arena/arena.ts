@@ -51,12 +51,7 @@ import type { IUpdateArenaTokenRow } from "@/core/models/arenaToken";
 import type { IViewer } from "../controllers.types";
 import { passTurnsOf } from "../controllers.utils";
 import { arenaErrors } from "./arena.errors";
-import type {
-  IArenaController,
-  IArenaControllerDeps,
-  IArenaStatusDelivery,
-  IArenaTokenChange,
-} from "./arena.types";
+import type { IArenaController, IArenaControllerDeps, IArenaTokenChange } from "./arena.types";
 import {
   sceneAudience,
   statusDelivery,
@@ -830,10 +825,13 @@ export function createArenaController({
       if (applied.length === 0)
         return { error: resource === "health" ? arenaErrors.noHealth : arenaErrors.noSanity };
       const appliedIds = new Set(applied.map((token) => token.id));
-      const npcRows = await tokens.listStatuses({ ids: [...changedNpcIds] });
-      const statuses: IArenaStatusDelivery[] = npcRows.map((row) =>
-        statusDelivery(row, activeSceneId),
-      );
+      const statuses = await tokens
+        .listStatuses({ ids: changed.npcIds })
+        .then((rows) => rows.map((row) => statusDelivery(row, activeSceneId)))
+        .catch((error: unknown) => {
+          console.error("applyChange statuses failed:", error);
+          return null;
+        });
       return {
         message: "Mudança aplicada",
         payload: {

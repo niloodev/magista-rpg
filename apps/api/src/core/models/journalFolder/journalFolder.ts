@@ -74,6 +74,7 @@ const rename: IJournalFolderModels["rename"] = async (id, name) => {
 
 const remove: IJournalFolderModels["remove"] = async (id) =>
   getDatabase().$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT "id" FROM "journal_folders" ORDER BY "id" FOR UPDATE`;
     const folder = await tx.journalFolder.findUnique({ where: { id } });
     if (!folder) return false;
     const parentId = folder.parentId;
@@ -96,7 +97,7 @@ const remove: IJournalFolderModels["remove"] = async (id) =>
 const moveFolder: IJournalFolderModels["moveFolder"] = async (id, parentId, index) =>
   getDatabase().$transaction(async (tx) => {
     const rows = await tx.$queryRaw<{ id: string; parentId: string | null }[]>`
-      SELECT "id", "parentId" FROM "journal_folders" FOR UPDATE`;
+      SELECT "id", "parentId" FROM "journal_folders" ORDER BY "id" FOR UPDATE`;
     if (parentId && isSameOrDescendant(rows.map(toFolderLink), parentId, id)) return false;
     const folder = rows.find((row) => row.id === id);
     if (!folder) return false;

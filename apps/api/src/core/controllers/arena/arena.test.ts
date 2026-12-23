@@ -420,6 +420,7 @@ function build(
     folders,
     assets,
     sheets,
+    resources,
     npcStatus,
     characters,
     turns,
@@ -1299,7 +1300,7 @@ describe("arena controller: apply change", () => {
         expect.objectContaining({ tokenId: T_BRUNO, amount: 5, audience: "table" }),
       ]),
     );
-    expect(result.payload.statuses.map((entry) => entry.tokenId)).toEqual([T_WOLF]);
+    expect(result.payload.statuses?.map((entry) => entry.tokenId)).toEqual([T_WOLF]);
   });
 
   it("refuses hidden tokens and other scenes for players, not for the GM", async () => {
@@ -1438,6 +1439,15 @@ describe("arena controller: apply change", () => {
       },
     ]);
     expect(await controller.characterStatusDeliveries([])).toEqual([]);
+  });
+
+  it("does not report an error after the change is stored, so nobody applies it twice", async () => {
+    const { controller, tokens, resources } = build();
+    vi.mocked(tokens.listStatuses).mockRejectedValue(new Error("down"));
+    expect(await controller.applyChange(gm, change([T_WOLF]))).toMatchObject({
+      payload: { result: { applied: [T_WOLF] }, statuses: null },
+    });
+    expect(resources.change).toHaveBeenCalledTimes(1);
   });
 
   it("tells a failed status lookup apart from nobody to tell", async () => {

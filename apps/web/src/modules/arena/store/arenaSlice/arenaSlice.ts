@@ -126,7 +126,16 @@ export const createArenaSlice: StateCreator<AppStore, [], [], ArenaSlice> = (set
       set((state) => {
         const view = state.arena.view;
         if (!view) return state;
-        const byId = new Map(moves.map((move) => [move.tokenId, move]));
+        const byId = new Map(
+          moves
+            .filter((move) =>
+              view.tokens.some(
+                (token) => token.id === move.tokenId && (token.x !== move.x || token.y !== move.y),
+              ),
+            )
+            .map((move) => [move.tokenId, move]),
+        );
+        if (byId.size === 0) return state;
         return {
           arena: {
             ...state.arena,
@@ -370,9 +379,11 @@ export const createArenaSlice: StateCreator<AppStore, [], [], ArenaSlice> = (set
       })),
     copyArenaTokens: (tokens) =>
       set((state) => ({ arena: { ...state.arena, tokenClipboard: tokens } })),
-    resetArena: () =>
+    resetArena: () => {
+      replay.stop();
       set((state) => ({
         arena: { ...defaultArenaState.arena, tokenClipboard: state.arena.tokenClipboard },
-      })),
+      }));
+    },
   };
 };

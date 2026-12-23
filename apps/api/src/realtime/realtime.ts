@@ -146,7 +146,8 @@ export function createRealtime(httpServer: HttpServer): RealtimeServer {
       onMoved: broadcastArenaTokens,
       onChanged: ({ effects, statuses, characters }) => {
         broadcastArenaEffects(effects);
-        broadcastArenaStatuses(statuses);
+        if (statuses) broadcastArenaStatuses(statuses);
+        else broadcastArenaRefresh();
         for (const character of characters) emitCharacterUpdated(character, null);
         void broadcastCharacterStatuses(characters);
       },
@@ -200,6 +201,7 @@ async function joinCharacterRooms(socket: RealtimeSocket): Promise<void> {
  */
 async function resendCharacters(socket: RealtimeSocket, characterIds: string[]): Promise<void> {
   for (const id of characterIds) {
+    if (!socket.connected) return;
     const result = await characterController.getCharacter(socket.data.member, id);
     if (!isErrorResult(result))
       socket.emit("character:updated", { character: result.payload, origin: null });
