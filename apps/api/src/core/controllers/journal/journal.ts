@@ -1,14 +1,11 @@
 import { randomUUID } from "node:crypto";
 
 import {
-  createFolderInputSchema,
   createJournalDocumentInputSchema,
   imageFitsUse,
-  isSameOrDescendant,
   journalIdSchema,
   journalRevealSchema,
   moveJournalItemInputSchema,
-  renameFolderInputSchema,
   setJournalAccessInputSchema,
   updateJournalDocumentInputSchema,
   useImageInputSchema,
@@ -21,10 +18,17 @@ import { accountModels } from "@/core/models/account";
 import { journalDocumentModels } from "@/core/models/journalDocument";
 import { journalFolderModels } from "@/core/models/journalFolder";
 
+import { createFolderActions } from "../folderActions";
 import { GM_ONLY_CHANGE, TABLE_CHANGE } from "./journal.constants";
 import { journalErrors } from "./journal.errors";
 import type { IJournalController, IJournalControllerDeps } from "./journal.types";
-import { changeOf, journalCard, toJournalDocument, toJournalSummary } from "./journal.utils";
+import {
+  changeOf,
+  journalCard,
+  toJournalDocument,
+  toJournalSummary,
+  withChange,
+} from "./journal.utils";
 
 /**
  * Builds the journal controller: documents the players find during the session, in folders. The GM writes and
@@ -220,74 +224,6 @@ export function createJournalController({
     }
   };
 
-  const move: IJournalController["move"] = async (viewer, input) => {
-    if (viewer.role !== "GM") return { error: journalErrors.gmOnly };
-    const parsed = moveJournalItemInputSchema.safeParse(input);
-    if (!parsed.success) return { error: journalErrors.invalidMove };
-    const { kind, id, parentId, index } = parsed.data;
-    try {
-      const folderList = await folders.list();
-      if (parentId && !folderList.some((folder) => folder.id === parentId))
-        return { error: journalErrors.folderNotFound };
-      if (kind === "folder") {
-        if (!folderList.some((folder) => folder.id === id))
-          return { error: journalErrors.folderNotFound };
-        if (parentId && isSameOrDescendant(folderList, parentId, id))
-          return { error: journalErrors.invalidFolderMove };
-        if (!(await folders.moveFolder(id, parentId, index)))
-          return { error: journalErrors.invalidFolderMove };
-      } else {
-        if (!(await documents.exists(id))) return { error: journalErrors.documentNotFound };
-        await folders.moveDocument(id, parentId, index);
-      }
-      return { message: "Item movido", payload: { value: null, change: TABLE_CHANGE } };
-    } catch (error) {
-      return failed("move", error);
-    }
-  };
-
-  const createFolder: IJournalController["createFolder"] = async (viewer, input) => {
-    if (viewer.role !== "GM") return { error: journalErrors.gmOnly };
-    const parsed = createFolderInputSchema.safeParse(input);
-    if (!parsed.success) return { error: journalErrors.invalidFolderName };
-    const { name, parentId } = parsed.data;
-    try {
-      if (parentId && !(await folders.findById(parentId)))
-        return { error: journalErrors.folderNotFound };
-      const value = await folders.create(name, parentId);
-      return { message: "Pasta criada", payload: { value, change: GM_ONLY_CHANGE } };
-    } catch (error) {
-      return failed("createFolder", error);
-    }
-  };
-
-  const renameFolder: IJournalController["renameFolder"] = async (viewer, id, input) => {
-    if (viewer.role !== "GM") return { error: journalErrors.gmOnly };
-    if (!isId(id)) return { error: journalErrors.folderNotFound };
-    const parsed = renameFolderInputSchema.safeParse(input);
-    if (!parsed.success) return { error: journalErrors.invalidFolderName };
-    try {
-      const value = await folders.rename(id, parsed.data.name);
-      return value
-        ? { message: "Pasta renomeada", payload: { value, change: TABLE_CHANGE } }
-        : { error: journalErrors.folderNotFound };
-    } catch (error) {
-      return failed("renameFolder", error);
-    }
-  };
-
-  const deleteFolder: IJournalController["deleteFolder"] = async (viewer, id) => {
-    if (viewer.role !== "GM") return { error: journalErrors.gmOnly };
-    if (!isId(id)) return { error: journalErrors.folderNotFound };
-    try {
-      return (await folders.remove(id))
-        ? { message: "Pasta excluída", payload: { value: { id }, change: TABLE_CHANGE } }
-        : { error: journalErrors.folderNotFound };
-    } catch (error) {
-      return failed("deleteFolder", error);
-    }
-  };
-
   const reveal: IJournalController["reveal"] = async (viewer, input) => {
     if (viewer.role !== "GM") return { error: journalErrors.gmOnly };
     const parsed = journalRevealSchema.safeParse(input);
@@ -316,6 +252,30 @@ export function createJournalController({
       return failed("reveal", error);
     }
   };
+
+  const folderActions = createFolderActions({
+    folders,
+    errors: { ...journalErrors, invalidName: journalErrors.invalidFolderName },
+    moveSchema: moveJournalItemInputSchema,
+    moveLeaf: async (id, parentId, index) => {
+      if (!(await documents.exists(id))) return journalErrors.documentNotFound;
+      await folders.moveDocument(id, parentId, index);
+      return null;
+    },
+    failed,
+  });
+
+  const createFolder: IJournalController["createFolder"] = async (viewer, input) =>
+    withChange(await folderActions.createFolder(viewer, input), GM_ONLY_CHANGE);
+
+  const renameFolder: IJournalController["renameFolder"] = async (viewer, id, input) =>
+    withChange(await folderActions.renameFolder(viewer, id, input), TABLE_CHANGE);
+
+  const deleteFolder: IJournalController["deleteFolder"] = async (viewer, id) =>
+    withChange(await folderActions.deleteFolder(viewer, id), TABLE_CHANGE);
+
+  const move: IJournalController["move"] = async (viewer, input) =>
+    withChange(await folderActions.moveItem(viewer, input), TABLE_CHANGE);
 
   return {
     list,

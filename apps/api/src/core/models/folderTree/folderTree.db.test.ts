@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { arenaSceneFolderModels } from "@/core/models/arenaSceneFolder";
+import { folderModels } from "@/core/models/folder";
 import { journalFolderModels } from "@/core/models/journalFolder";
 import { mediaFolderModels } from "@/core/models/mediaFolder";
 import { getDatabase } from "@/core/services/database";
@@ -12,7 +13,7 @@ import {
   resetDatabase,
 } from "@/tests/database";
 
-import { folderModels } from "./folder";
+import type { IFolderTreeModels } from "./folderTree.types";
 
 interface ITreeItem {
   id: string;
@@ -23,11 +24,7 @@ interface ITreeItem {
 
 interface ITreeCase {
   title: string;
-  models: Pick<
-    typeof arenaSceneFolderModels,
-    "list" | "findById" | "rename" | "remove" | "moveFolder"
-  >;
-  create: (name: string, parentId: string | null) => Promise<{ id: string }>;
+  models: IFolderTreeModels;
   createItem: (
     name: string,
     data: { folderId?: string | null; position?: number },
@@ -44,7 +41,6 @@ const CASES: ITreeCase[] = [
   {
     title: "fichas",
     models: folderModels,
-    create: (name, parentId) => folderModels.create({ name, parentId }),
     createItem: createTestCharacter,
     moveItem: folderModels.moveCharacter,
     items: () => getDatabase().character.findMany({ select, orderBy }),
@@ -52,7 +48,6 @@ const CASES: ITreeCase[] = [
   {
     title: "cenas",
     models: arenaSceneFolderModels,
-    create: arenaSceneFolderModels.create,
     createItem: createTestScene,
     moveItem: arenaSceneFolderModels.moveScene,
     items: () => getDatabase().arenaScene.findMany({ select, orderBy }),
@@ -60,7 +55,6 @@ const CASES: ITreeCase[] = [
   {
     title: "imagens",
     models: mediaFolderModels,
-    create: mediaFolderModels.create,
     createItem: createTestImage,
     moveItem: mediaFolderModels.moveImage,
     items: () => getDatabase().mediaAsset.findMany({ select, orderBy }),
@@ -68,7 +62,6 @@ const CASES: ITreeCase[] = [
   {
     title: "documentos",
     models: journalFolderModels,
-    create: journalFolderModels.create,
     createItem: createTestDocument,
     moveItem: journalFolderModels.moveDocument,
     items: () => getDatabase().journalDocument.findMany({ select, orderBy }),
@@ -89,9 +82,9 @@ describe.each(CASES)("pastas de $title no Postgres", (tree) => {
   beforeEach(resetDatabase);
 
   it("creates after the siblings, finds and renames", async () => {
-    const first = await tree.create("A", null);
-    await tree.create("B", null);
-    await tree.create("Dentro", first.id);
+    const first = await tree.models.create("A", null);
+    await tree.models.create("B", null);
+    await tree.models.create("Dentro", first.id);
     expect(await foldersIn(null)).toEqual(["0:A", "1:B"]);
     expect(await foldersIn(first.id)).toEqual(["0:Dentro"]);
     expect(await tree.models.rename(first.id, "Z")).toMatchObject({ id: first.id, name: "Z" });
@@ -100,18 +93,18 @@ describe.each(CASES)("pastas de $title no Postgres", (tree) => {
   });
 
   it("moves a folder and renumbers both levels", async () => {
-    const a = await tree.create("A", null);
-    const b = await tree.create("B", null);
-    await tree.create("C", null);
-    await tree.create("Dentro", a.id);
+    const a = await tree.models.create("A", null);
+    const b = await tree.models.create("B", null);
+    await tree.models.create("C", null);
+    await tree.models.create("Dentro", a.id);
     expect(await tree.models.moveFolder(b.id, a.id, 0)).toBe(true);
     expect(await foldersIn(null)).toEqual(["0:A", "1:C"]);
     expect(await foldersIn(a.id)).toEqual(["0:B", "1:Dentro"]);
   });
 
   it("refuses to move a folder into itself, into one inside it, or a missing one", async () => {
-    const a = await tree.create("A", null);
-    const inner = await tree.create("Dentro", a.id);
+    const a = await tree.models.create("A", null);
+    const inner = await tree.models.create("Dentro", a.id);
     expect(await tree.models.moveFolder(a.id, a.id, 0)).toBe(false);
     expect(await tree.models.moveFolder(a.id, inner.id, 0)).toBe(false);
     expect(await tree.models.moveFolder(crypto.randomUUID(), null, 0)).toBe(false);
@@ -119,8 +112,8 @@ describe.each(CASES)("pastas de $title no Postgres", (tree) => {
   });
 
   it("two crossed moves at once never make a cycle", async () => {
-    const a = await tree.create("A", null);
-    const b = await tree.create("B", null);
+    const a = await tree.models.create("A", null);
+    const b = await tree.models.create("B", null);
     const results = await Promise.all([
       tree.models.moveFolder(a.id, b.id, 0),
       tree.models.moveFolder(b.id, a.id, 0),
@@ -130,9 +123,9 @@ describe.each(CASES)("pastas de $title no Postgres", (tree) => {
   });
 
   it("deleting a folder moves what was inside to the end of its parent", async () => {
-    const a = await tree.create("A", null);
-    await tree.create("B", null);
-    await tree.create("Dentro", a.id);
+    const a = await tree.models.create("A", null);
+    await tree.models.create("B", null);
+    await tree.models.create("Dentro", a.id);
     await tree.createItem("solta", { position: 0 });
     await tree.createItem("x", { folderId: a.id, position: 0 });
     await tree.createItem("y", { folderId: a.id, position: 1 });
@@ -143,7 +136,7 @@ describe.each(CASES)("pastas de $title no Postgres", (tree) => {
   });
 
   it("moves an item between folders and inside the same one", async () => {
-    const a = await tree.create("A", null);
+    const a = await tree.models.create("A", null);
     const x = await tree.createItem("x", { position: 0 });
     await tree.createItem("y", { position: 1 });
     await tree.createItem("z", { folderId: a.id, position: 0 });
@@ -159,12 +152,24 @@ describe("casos próprios de cada árvore", () => {
   beforeEach(resetDatabase);
 
   it("reordering characters never touches the sheet version", async () => {
-    const folder = await folderModels.create({ name: "A", parentId: null });
+    const folder = await folderModels.create("A", null);
     const sheet = await createTestCharacter("x");
     await folderModels.moveCharacter(sheet.id, folder.id, 0);
     await folderModels.remove(folder.id);
     const stored = await getDatabase().character.findUniqueOrThrow({ where: { id: sheet.id } });
     expect(stored.updatedAt).toEqual(sheet.updatedAt);
+  });
+
+  it("moving a scene or a document to another folder counts as an update, reordering does not", async () => {
+    const folder = await journalFolderModels.create("A", null);
+    const document = await createTestDocument("x", { position: 0 });
+    const neighbor = await createTestDocument("y", { position: 1 });
+    await journalFolderModels.moveDocument(document.id, folder.id, 0);
+    const versionOf = async (id: string) =>
+      (await getDatabase().journalDocument.findUniqueOrThrow({ where: { id } })).updatedAt;
+    expect(await versionOf(document.id)).not.toEqual(document.updatedAt);
+    expect(await versionOf(neighbor.id)).toEqual(neighbor.updatedAt);
+    await expect(journalFolderModels.moveDocument(crypto.randomUUID(), null, 0)).rejects.toThrow();
   });
 
   it("moves several images to the top, keeping the order asked", async () => {

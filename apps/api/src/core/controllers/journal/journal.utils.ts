@@ -1,8 +1,10 @@
-import type {
-  IJournalDocument,
-  IJournalRevealed,
-  IJournalSummary,
-  IRollResult,
+import {
+  isErrorResult,
+  type ControllerResult,
+  type IJournalDocument,
+  type IJournalRevealed,
+  type IJournalSummary,
+  type IRollResult,
 } from "@magista/shared";
 
 import type {
@@ -12,6 +14,7 @@ import type {
 } from "@/core/models/journalDocument";
 
 import { JOURNAL_CARD_AUTHOR, JOURNAL_CARD_SUBTITLES } from "./journal.constants";
+import type { JournalError } from "./journal.errors";
 import type { IJournalChange } from "./journal.types";
 
 /**
@@ -82,4 +85,15 @@ export function journalCard(revealed: IJournalRevealed, id: string): IRollResult
     document: { documentId: revealed.document.id, thumbUrl: revealed.document.thumbUrl },
     ...(revealed.audience === "some" ? { restricted: true } : {}),
   };
+}
+
+/**
+ * Adds who must hear about a change to the result of a folder action; errors pass through.
+ */
+export function withChange<T>(
+  result: ControllerResult<T, JournalError>,
+  change: IJournalChange,
+): ControllerResult<{ value: T; change: IJournalChange }, JournalError> {
+  if (isErrorResult(result)) return result;
+  return { message: result.message, payload: { value: result.payload, change } };
 }

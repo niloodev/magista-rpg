@@ -14,11 +14,8 @@ import {
   canSeeTokenStatus,
   hasResource,
   clampToMap,
-  createArenaFolderInputSchema,
   createArenaSceneInputSchema,
-  isSameOrDescendant,
   moveArenaLibraryItemInputSchema,
-  renameArenaFolderInputSchema,
   createArenaTokenInputSchema,
   copyArenaTokensInputSchema,
   deleteArenaTokensInputSchema,
@@ -50,6 +47,7 @@ import type { IUpdateArenaTokenRow } from "@/core/models/arenaToken";
 
 import type { IViewer } from "../controllers.types";
 import { passTurnsOf } from "../controllers.utils";
+import { createFolderActions } from "../folderActions";
 import { arenaErrors } from "./arena.errors";
 import type { IArenaController, IArenaControllerDeps, IArenaTokenChange } from "./arena.types";
 import {
@@ -279,73 +277,6 @@ export function createArenaController({
       return { message: "Cenas carregadas", payload: { scenes: sceneList, folders: folderList } };
     } catch (error) {
       return failed("listLibrary", error);
-    }
-  };
-
-  const createFolder: IArenaController["createFolder"] = async (viewer, input) => {
-    if (viewer.role !== "GM") return { error: arenaErrors.gmOnly };
-    const parsed = createArenaFolderInputSchema.safeParse(input);
-    if (!parsed.success) return { error: arenaErrors.invalidName };
-    const { name, parentId } = parsed.data;
-    try {
-      if (parentId && !(await folders.findById(parentId)))
-        return { error: arenaErrors.folderNotFound };
-      return { message: "Pasta criada", payload: await folders.create(name, parentId) };
-    } catch (error) {
-      return failed("createFolder", error);
-    }
-  };
-
-  const renameFolder: IArenaController["renameFolder"] = async (viewer, id, input) => {
-    if (viewer.role !== "GM") return { error: arenaErrors.gmOnly };
-    if (!isId(id)) return { error: arenaErrors.folderNotFound };
-    const parsed = renameArenaFolderInputSchema.safeParse(input);
-    if (!parsed.success) return { error: arenaErrors.invalidName };
-    try {
-      const folder = await folders.rename(id, parsed.data.name);
-      return folder
-        ? { message: "Pasta renomeada", payload: folder }
-        : { error: arenaErrors.folderNotFound };
-    } catch (error) {
-      return failed("renameFolder", error);
-    }
-  };
-
-  const deleteFolder: IArenaController["deleteFolder"] = async (viewer, id) => {
-    if (viewer.role !== "GM") return { error: arenaErrors.gmOnly };
-    if (!isId(id)) return { error: arenaErrors.folderNotFound };
-    try {
-      return (await folders.remove(id))
-        ? { message: "Pasta excluída", payload: { id } }
-        : { error: arenaErrors.folderNotFound };
-    } catch (error) {
-      return failed("deleteFolder", error);
-    }
-  };
-
-  const moveLibraryItem: IArenaController["moveLibraryItem"] = async (viewer, input) => {
-    if (viewer.role !== "GM") return { error: arenaErrors.gmOnly };
-    const parsed = moveArenaLibraryItemInputSchema.safeParse(input);
-    if (!parsed.success) return { error: arenaErrors.invalidMove };
-    const { kind, id, parentId, index } = parsed.data;
-    try {
-      const folderList = await folders.list();
-      if (parentId && !folderList.some((folder) => folder.id === parentId))
-        return { error: arenaErrors.folderNotFound };
-      if (kind === "folder") {
-        if (!folderList.some((folder) => folder.id === id))
-          return { error: arenaErrors.folderNotFound };
-        if (parentId && isSameOrDescendant(folderList, parentId, id))
-          return { error: arenaErrors.invalidFolderMove };
-        if (!(await folders.moveFolder(id, parentId, index)))
-          return { error: arenaErrors.invalidFolderMove };
-      } else {
-        if (!(await scenes.findById(id))) return { error: arenaErrors.sceneNotFound };
-        await folders.moveScene(id, parentId, index);
-      }
-      return { message: "Item movido", payload: null };
-    } catch (error) {
-      return failed("moveLibraryItem", error);
     }
   };
 
@@ -895,6 +826,18 @@ export function createArenaController({
     }
   };
 
+  const { moveItem: moveLibraryItem, ...folderActions } = createFolderActions({
+    folders,
+    errors: arenaErrors,
+    moveSchema: moveArenaLibraryItemInputSchema,
+    moveLeaf: async (id, parentId, index) => {
+      if (!(await scenes.findById(id))) return arenaErrors.sceneNotFound;
+      await folders.moveScene(id, parentId, index);
+      return null;
+    },
+    failed,
+  });
+
   return {
     copyTokens,
     characterTokenChanges,
@@ -904,9 +847,7 @@ export function createArenaController({
     getView,
     listMapUrls,
     listLibrary,
-    createFolder,
-    renameFolder,
-    deleteFolder,
+    ...folderActions,
     moveLibraryItem,
     createScene,
     renameScene,

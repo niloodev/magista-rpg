@@ -21,7 +21,9 @@ function build(characterExists = true) {
   const folders: IFolderModels = {
     list: vi.fn().mockResolvedValue(tree),
     findById: vi.fn().mockImplementation(async (id) => tree.find((f) => f.id === id) ?? null),
-    create: vi.fn().mockImplementation(async (input) => ({ id: "new", position: 2, ...input })),
+    create: vi
+      .fn()
+      .mockImplementation(async (name, parentId) => ({ id: "new", position: 2, name, parentId })),
     rename: vi.fn().mockImplementation(async (id, name) => {
       const found = tree.find((folder) => folder.id === id);
       return found ? { ...found, name } : null;

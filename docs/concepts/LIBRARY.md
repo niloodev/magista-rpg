@@ -3,7 +3,9 @@ paths:
   - "apps/web/src/modules/library/**"
   - "apps/api/src/core/controllers/library/**"
   - "apps/api/src/core/controllers/account/**"
+  - "apps/api/src/core/controllers/folderActions/**"
   - "apps/api/src/core/models/folder/**"
+  - "apps/api/src/core/models/folderTree/**"
   - "apps/api/src/core/models/account/**"
   - "apps/api/src/core/controllers/accountEmail/**"
   - "apps/api/src/routes/folders/**"
@@ -26,6 +28,8 @@ Conceito: acesso por papel, contas e liberação de fichas, biblioteca com pasta
 - Ordem manual: pastas e fichas guardam `position` dentro da pasta-pai; as listas da ficha (habilidades, Reino Interior, inventário, traços) também podem ser reordenadas por drag and drop pelo jogador e pelo Mestre.
 
 ## Implementação
+
+Pastas na API: as quatro árvores (fichas, cenas, imagens e Jornal) usam a mesma implementação. `models/folderTree` (`createFolderTree`) recebe as tabelas e cuida de listar, criar, renomear, excluir e mover, com as pastas travadas durante a mudança; a ordem é gravada por SQL, sem mexer no `updatedAt` das fichas (a versão usada nos conflitos). `controllers/folderActions` (`createFolderActions`) cuida de papel, validação e recusas, e cada controller passa as próprias mensagens e como mover o seu item. Mudou aqui: rode `npm run test:db`.
 
 Biblioteca de fichas: módulo `modules/library` (organism `CharacterLibrary` na `/mesa`, `FolderTree` com dnd-kit para o Mestre, lista plana para o jogador e para a busca; `librarySlice` com dados, busca e pastas expandidas, salvas por visitante no `localStorage`). Movimentos são otimistas (`applyMove`, mesma regra do servidor) e desfeitos se a API recusar. Ficha: o `sheetSlice` guarda as fichas abertas na aba por id (`sheets[characterId]`, cada uma com carregamento, rascunho e autosave próprios; respostas de uma ficha que não foi aberta são ignoradas), e a `SheetPage` lê só a entrada do seu id, então trocar de ficha vai direto ao skeleton. Posição e pasta das fichas são gravadas por SQL direto, sem mexer no `updatedAt` usado na concorrência do autosave. Listas da ficha usam o organism genérico `shared/components/organisms/SortableList`.
 

@@ -152,13 +152,6 @@ export const arenaLibrarySchema = z.object({
   folders: z.array(arenaFolderSchema),
 });
 
-export const createArenaFolderInputSchema = z.object({
-  name: arenaNameSchema,
-  parentId: arenaIdSchema.nullable().default(null),
-});
-
-export const renameArenaFolderInputSchema = z.object({ name: arenaNameSchema });
-
 export const moveArenaLibraryItemInputSchema = z.object({
   kind: z.enum(ARENA_LIBRARY_ITEM_KINDS),
   id: arenaIdSchema,

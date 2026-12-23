@@ -1,13 +1,10 @@
 import {
-  createFolderInputSchema,
   IMAGE_LIBRARY_MAX_BYTES,
   imageFitsUse,
   imageIdSchema,
   imageNameFromFile,
-  isSameOrDescendant,
   moveImageLibraryItemInputSchema,
   moveImagesInputSchema,
-  renameFolderInputSchema,
   renameImageInputSchema,
   uploadImageQuerySchema,
 } from "@magista/shared";
@@ -18,6 +15,7 @@ import { mediaAssetModels } from "@/core/models/mediaAsset";
 import { mediaFolderModels } from "@/core/models/mediaFolder";
 import { readImageSize } from "@/core/services/media";
 
+import { createFolderActions } from "../folderActions";
 import { imageLibraryErrors } from "./imageLibrary.errors";
 import type { IImageLibraryController, IImageLibraryControllerDeps } from "./imageLibrary.types";
 
@@ -131,31 +129,6 @@ export function createImageLibraryController({
     }
   };
 
-  const move: IImageLibraryController["move"] = async (viewer, input) => {
-    if (viewer.role !== "GM") return { error: imageLibraryErrors.gmOnly };
-    const parsed = moveImageLibraryItemInputSchema.safeParse(input);
-    if (!parsed.success) return { error: imageLibraryErrors.invalidMove };
-    const { kind, id, parentId, index } = parsed.data;
-    try {
-      const folderList = await folders.list();
-      if (parentId && !folderList.some((folder) => folder.id === parentId))
-        return { error: imageLibraryErrors.folderNotFound };
-      if (kind === "folder") {
-        if (!folderList.some((folder) => folder.id === id))
-          return { error: imageLibraryErrors.folderNotFound };
-        if (parentId && isSameOrDescendant(folderList, parentId, id))
-          return { error: imageLibraryErrors.invalidFolderMove };
-        if (!(await folders.moveFolder(id, parentId, index)))
-          return { error: imageLibraryErrors.invalidFolderMove };
-      } else if (!(await folders.moveImage(id, parentId, index))) {
-        return { error: imageLibraryErrors.imageNotFound };
-      }
-      return { message: "Item movido", payload: null };
-    } catch (error) {
-      return failed("moveImage", error);
-    }
-  };
-
   const moveMany: IImageLibraryController["moveMany"] = async (viewer, input) => {
     if (viewer.role !== "GM") return { error: imageLibraryErrors.gmOnly };
     const parsed = moveImagesInputSchema.safeParse(input);
@@ -173,46 +146,14 @@ export function createImageLibraryController({
     }
   };
 
-  const createFolder: IImageLibraryController["createFolder"] = async (viewer, input) => {
-    if (viewer.role !== "GM") return { error: imageLibraryErrors.gmOnly };
-    const parsed = createFolderInputSchema.safeParse(input);
-    if (!parsed.success) return { error: imageLibraryErrors.invalidFolderName };
-    const { name, parentId } = parsed.data;
-    try {
-      if (parentId && !(await folders.findById(parentId)))
-        return { error: imageLibraryErrors.folderNotFound };
-      return { message: "Pasta criada", payload: await folders.create(name, parentId) };
-    } catch (error) {
-      return failed("createImageFolder", error);
-    }
-  };
-
-  const renameFolder: IImageLibraryController["renameFolder"] = async (viewer, id, input) => {
-    if (viewer.role !== "GM") return { error: imageLibraryErrors.gmOnly };
-    if (!isId(id)) return { error: imageLibraryErrors.folderNotFound };
-    const parsed = renameFolderInputSchema.safeParse(input);
-    if (!parsed.success) return { error: imageLibraryErrors.invalidFolderName };
-    try {
-      const folder = await folders.rename(id, parsed.data.name);
-      return folder
-        ? { message: "Pasta renomeada", payload: folder }
-        : { error: imageLibraryErrors.folderNotFound };
-    } catch (error) {
-      return failed("renameImageFolder", error);
-    }
-  };
-
-  const deleteFolder: IImageLibraryController["deleteFolder"] = async (viewer, id) => {
-    if (viewer.role !== "GM") return { error: imageLibraryErrors.gmOnly };
-    if (!isId(id)) return { error: imageLibraryErrors.folderNotFound };
-    try {
-      return (await folders.remove(id))
-        ? { message: "Pasta excluída", payload: { id } }
-        : { error: imageLibraryErrors.folderNotFound };
-    } catch (error) {
-      return failed("deleteImageFolder", error);
-    }
-  };
+  const { moveItem, ...folderActions } = createFolderActions({
+    folders,
+    errors: { ...imageLibraryErrors, invalidName: imageLibraryErrors.invalidFolderName },
+    moveSchema: moveImageLibraryItemInputSchema,
+    moveLeaf: async (id, parentId, index) =>
+      (await folders.moveImage(id, parentId, index)) ? null : imageLibraryErrors.imageNotFound,
+    failed,
+  });
 
   return {
     list,
@@ -220,11 +161,9 @@ export function createImageLibraryController({
     rename,
     usages,
     remove,
-    move,
+    move: moveItem,
     moveMany,
-    createFolder,
-    renameFolder,
-    deleteFolder,
+    ...folderActions,
   };
 }
 
