@@ -60,7 +60,7 @@ export function ImageLibrarySkeleton() {
             </div>
             <ImageGridSkeleton folders={2} />
           </div>
-          <aside className="flex min-h-48 flex-col items-center justify-center gap-3 border border-white/10 bg-black/40 p-4 text-center">
+          <aside className="hidden min-h-48 flex-col items-center justify-center gap-3 border border-white/10 bg-black/40 p-4 text-center lg:flex">
             <Icon name="images" size={28} aria-hidden="true" className="text-muted-strong" />
             <Text variant="body" className="text-muted-strong">
               {IMAGE_TEXTS.noSelection}

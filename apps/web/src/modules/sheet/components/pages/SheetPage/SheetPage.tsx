@@ -18,7 +18,7 @@ import {
   SkillsPanel,
   VitalsPanel,
 } from "@/modules/sheet/components/organisms";
-import { SHEET_MAIN_CLASSES } from "@/modules/sheet/sheet.constants";
+import { SHEET_MAIN_CLASSES, SHEET_TABS_CLASSES } from "@/modules/sheet/sheet.constants";
 import { DiceRollOverlay, TableRollFeed } from "@/modules/table/components/organisms";
 import { Button, Text } from "@/shared/components/atoms";
 import { TabPanel, Tabs } from "@/shared/components/molecules";
@@ -153,14 +153,16 @@ export const SheetPage = memo(function SheetPage(props: SheetPageProps) {
             <SheetSummaryBar character={character} derived={derived} onEdit={onEdit} />
             <div className="mt-4 grid gap-6 @min-[77rem]:grid-cols-[minmax(0,1fr)_380px]">
               <div id={panel ? undefined : "sheet-content"} className="min-w-0">
-                <Tabs
-                  items={tabItems}
-                  active={activeTab}
-                  onChange={onTabChange}
-                  label="Seções da ficha"
-                  container={panel}
-                  idPrefix={tabsIdPrefix}
-                />
+                <div className={SHEET_TABS_CLASSES}>
+                  <Tabs
+                    items={tabItems}
+                    active={activeTab}
+                    onChange={onTabChange}
+                    label="Seções da ficha"
+                    container={panel}
+                    idPrefix={tabsIdPrefix}
+                  />
+                </div>
                 <TabPanel
                   idPrefix={tabsIdPrefix}
                   tabKey="geral"

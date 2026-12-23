@@ -1,4 +1,9 @@
-import { LEVEL_UP_LOCKED_TEXT } from "@/modules/sheet/sheet.constants";
+import {
+  LEVEL_UP_LOCKED_TEXT,
+  SHEET_ART_BUTTON_TEXT,
+  SHEET_FACT_CLASSES,
+  SHEET_HEADER_CLASSES,
+} from "@/modules/sheet/sheet.constants";
 import { Icon, Skeleton } from "@/shared/components/atoms";
 import { AvatarSkeleton, ButtonSkeleton, Panel } from "@/shared/components/molecules";
 
@@ -11,22 +16,26 @@ import type { SheetHeaderSkeletonProps } from "./SheetHeaderSkeleton.types";
  */
 export function SheetHeaderSkeleton({ gm, art }: SheetHeaderSkeletonProps) {
   return (
-    <Panel
-      variant="primary"
-      className="flex flex-col gap-6 p-6 @min-[45rem]:flex-row @min-[45rem]:items-center"
-    >
-      <div className="flex flex-col items-center gap-2 self-center">
-        <AvatarSkeleton size="xl" />
-        {art && <ButtonSkeleton label="Ver arte completa" size="sm" variant="ghost" icon="image" />}
+    <Panel variant="primary" className={SHEET_HEADER_CLASSES}>
+      <div className="flex shrink-0 flex-col items-center gap-2 @min-[45rem]:self-center">
+        <AvatarSkeleton size="hero" />
+        {art && (
+          <div className="hidden @min-[45rem]:block">
+            <ButtonSkeleton label={SHEET_ART_BUTTON_TEXT} size="sm" variant="ghost" icon="image" />
+          </div>
+        )}
       </div>
-      <div className="flex min-w-0 flex-1 flex-col gap-4">
-        <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex min-w-0 flex-1 flex-col gap-1 @min-[45rem]:gap-4">
+        <div className="flex items-start justify-between gap-3 @min-[45rem]:flex-wrap">
           <div className="min-w-0">
-            <p className="font-serif text-4xl @min-[45rem]:text-5xl">
-              <Skeleton shape="text" className="w-80 max-w-full" />
+            <p className="font-serif text-2xl @min-[45rem]:text-5xl">
+              <Skeleton shape="text" className="w-44 max-w-full @min-[45rem]:w-80" />
             </p>
           </div>
-          <div className="flex basis-full flex-wrap gap-2 @min-[77rem]:basis-auto">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center bg-black/50 text-muted-strong @min-[45rem]:hidden">
+            <Icon name="ellipsis-vertical" size={18} />
+          </span>
+          <div className="hidden basis-full flex-wrap gap-2 @min-[45rem]:flex @min-[77rem]:basis-auto">
             <ButtonSkeleton label="Editar identidade" size="sm" icon="pen-line" />
             <ButtonSkeleton label="Animações" size="sm" icon="wand-sparkles" />
             {gm && <ButtonSkeleton label="Imagens" size="sm" icon="image" />}
@@ -45,14 +54,12 @@ export function SheetHeaderSkeleton({ gm, art }: SheetHeaderSkeletonProps) {
             )}
           </div>
         </div>
-        <div className="grid grid-cols-2 gap-3 @min-[61rem]:grid-cols-4">
+        <div className={SHEET_FACT_CLASSES.list}>
           {HEADER_FACT_LABELS.map((label) => (
-            <div key={label} className="border border-white/10 bg-black/30 px-4 py-3">
-              <p className="font-sans text-xs font-semibold tracking-[0.12em] text-label uppercase">
-                {label}
-              </p>
-              <p className="mt-1 font-sans text-base">
-                <Skeleton shape="text" className="w-24 max-w-full" />
+            <div key={label} className={SHEET_FACT_CLASSES.item}>
+              <p className={SHEET_FACT_CLASSES.label}>{label}</p>
+              <p className={SHEET_FACT_CLASSES.value}>
+                <Skeleton shape="text" className="w-14 max-w-full @min-[45rem]:w-24" />
               </p>
             </div>
           ))}

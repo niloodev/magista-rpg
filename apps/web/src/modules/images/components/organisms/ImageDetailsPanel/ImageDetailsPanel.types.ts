@@ -7,4 +7,8 @@ export interface ImageDetailsPanelProps {
   folders: IFolder[];
   actions: ImageActions;
   onShowcase: (image: ILibraryImage) => void;
+  /** Narrow layout: the modal shows for a single image, not while several are being selected. */
+  modalOpen: boolean;
+  /** Closes the modal of the narrow layout. */
+  onClose: () => void;
 }

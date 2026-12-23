@@ -2,45 +2,40 @@ import { RESOURCE_TONES, ROLL_BAR_TONES } from "@/modules/sheet/components/molec
 import { Icon, Skeleton } from "@/shared/components/atoms";
 import { Panel, SectionHeader } from "@/shared/components/molecules";
 
-import { RESOURCE_SKELETONS, ROLL_BAR_SKELETONS } from "../../SheetSkeleton.constants";
+import { RESOURCE_MAX_SKELETONS, ROLL_BAR_SKELETONS } from "../../SheetSkeleton.constants";
 import { CheckboxSkeleton } from "../CheckboxSkeleton";
 
 /**
- * Placeholder of `VitalsPanel`: resource bars, the four roll bars and the movement line.
+ * Placeholder of `VitalsPanel`: the maximums, the four roll bars and the armor and movement line.
  */
 export function VitalsSkeleton() {
   return (
     <Panel variant="inner" className="p-5">
       <SectionHeader title="Principal" icon="shield" as="p" />
-      <div className="space-y-5">
-        {RESOURCE_SKELETONS.map(({ label, tone }) => {
+      <div className="grid gap-2 @min-[37rem]:grid-cols-2">
+        {RESOURCE_MAX_SKELETONS.map(({ label, tone }) => {
           const styles = RESOURCE_TONES[tone];
-          const field = `flex h-10 w-16 items-center justify-center border bg-black/50 text-base ${styles.input}`;
           return (
-            <div key={label} className="space-y-2">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className={`flex items-center gap-2 ${styles.label}`}>
-                  <Icon name={styles.icon} size={18} />
-                  <span className="font-sans text-sm font-bold tracking-wider uppercase">
-                    {label}
-                  </span>
+            <div
+              key={label}
+              className="flex min-h-14 items-center justify-between gap-3 border border-white/10 bg-black/30 px-4 py-2"
+            >
+              <span className={`flex min-w-0 items-center gap-2 ${styles.label}`}>
+                <Icon name={styles.icon} size={18} className="shrink-0" />
+                <span className="font-sans text-xs font-bold tracking-wider uppercase">
+                  {label}
                 </span>
-                <span className="flex items-center gap-2">
-                  <span className={field}>
-                    <Skeleton shape="text" className="w-[1.4em]" />
-                  </span>
-                  <span className="text-muted-strong">/</span>
-                  <span className={field}>
-                    <Skeleton shape="text" className="w-[1.4em]" />
-                  </span>
-                </span>
-              </div>
-              <div className={`h-3 w-full border bg-black/60 ${styles.track}`} />
+              </span>
+              <span
+                className={`flex h-10 w-16 shrink-0 items-center justify-center border bg-black/50 text-base ${styles.input}`}
+              >
+                <Skeleton shape="text" className="w-[1.4em]" />
+              </span>
             </div>
           );
         })}
       </div>
-      <div className="mt-6 grid gap-2 @min-[37rem]:grid-cols-2">
+      <div className="mt-2 grid gap-2 @min-[37rem]:grid-cols-2">
         {ROLL_BAR_SKELETONS.map(({ label, tone }) => {
           const styles = ROLL_BAR_TONES[tone];
           return (
@@ -66,9 +61,7 @@ export function VitalsSkeleton() {
       </div>
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4 font-sans text-sm text-muted-strong">
         <span>
-          Deslocamento: <Skeleton shape="text" className="w-6" /> · CA{" "}
-          <Skeleton shape="text" className="w-4" /> (itens <Skeleton shape="text" className="w-4" />
-          )
+          CA dos itens: <Skeleton shape="text" className="w-6" />
         </span>
         <CheckboxSkeleton label="Deslocamento bônus" />
       </div>

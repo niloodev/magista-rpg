@@ -15,6 +15,11 @@ export const RESOURCE_SKELETONS: { label: string; tone: ResourceTone }[] = [
   { label: "Sanidade", tone: "sanity" },
 ];
 
+export const RESOURCE_MAX_SKELETONS: { label: string; tone: ResourceTone }[] = [
+  { label: "Vida máxima", tone: "health" },
+  { label: "Sanidade máxima", tone: "sanity" },
+];
+
 export const ROLL_BAR_SKELETONS: { label: string; tone: RollBarTone }[] = [
   { label: "Iniciativa", tone: "ruby" },
   { label: "Dano Base", tone: "teal" },

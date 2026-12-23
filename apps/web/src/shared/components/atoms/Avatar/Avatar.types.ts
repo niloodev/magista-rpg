@@ -1,4 +1,4 @@
-export type AvatarSize = "xs" | "sm" | "md" | "lg" | "xl";
+export type AvatarSize = "xs" | "sm" | "md" | "lg" | "xl" | "hero";
 
 /** `figure`: an isometric token, drawn whole without a frame. */
 export type AvatarShape = "square" | "circle" | "figure";

@@ -1,7 +1,13 @@
 "use client";
 
 import { CharacterLibrarySkeleton } from "@/modules/library/components";
-import { TABLE_TITLES } from "@/modules/table/table.constants";
+import {
+  ARENA_NAV_VISIBILITY,
+  TABLE_HEADER_CLASSES,
+  TABLE_NAV_CLASSES,
+  TABLE_NAV_ITEM_CLASSES,
+  TABLE_TITLES,
+} from "@/modules/table/table.constants";
 import { Skeleton, skeletonSample, Text } from "@/shared/components/atoms";
 import { ButtonSkeleton, SkeletonRegion } from "@/shared/components/molecules";
 
@@ -22,7 +28,7 @@ export function TableSkeleton({ known = false, gm = false, loginLength = 10 }: T
       <h1 className="sr-only">{known && gm ? TABLE_TITLES.gm : TABLE_TITLES.player}</h1>
       <SkeletonRegion label={TABLE_SKELETON_LABEL}>
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-8">
-          <div className="flex items-end justify-between gap-4 border-b border-border pb-4">
+          <div className={TABLE_HEADER_CLASSES}>
             <div className="min-w-0 break-words">
               <Text variant="micro">
                 {known ? (
@@ -41,21 +47,28 @@ export function TableSkeleton({ known = false, gm = false, loginLength = 10 }: T
                 <Skeleton shape="glyphs">{skeletonSample(loginLength)}</Skeleton>
               </p>
             </div>
-            <div className="flex shrink-0 gap-2">
+            <div className={TABLE_NAV_CLASSES}>
               <ButtonSkeleton
                 label="Arena"
                 variant="primary"
                 size="sm"
                 icon="swords"
                 iconSize={12}
-                labelClassName="max-sm:sr-only"
+                className={ARENA_NAV_VISIBILITY.wide}
+              />
+              <ButtonSkeleton
+                label="Arena"
+                size="sm"
+                icon="swords"
+                iconSize={12}
+                className={`${TABLE_NAV_ITEM_CLASSES} ${ARENA_NAV_VISIBILITY.narrow}`}
               />
               <ButtonSkeleton
                 label="Jornal"
                 size="sm"
                 icon="book-open-text"
                 iconSize={12}
-                labelClassName="max-sm:sr-only"
+                className={TABLE_NAV_ITEM_CLASSES}
               />
               {known && gm && (
                 <ButtonSkeleton
@@ -63,7 +76,7 @@ export function TableSkeleton({ known = false, gm = false, loginLength = 10 }: T
                   size="sm"
                   icon="images"
                   iconSize={12}
-                  labelClassName="max-sm:sr-only"
+                  className={TABLE_NAV_ITEM_CLASSES}
                 />
               )}
               <ButtonSkeleton
@@ -71,14 +84,14 @@ export function TableSkeleton({ known = false, gm = false, loginLength = 10 }: T
                 size="sm"
                 icon="user"
                 iconSize={12}
-                labelClassName="max-sm:sr-only"
+                className={TABLE_NAV_ITEM_CLASSES}
               />
               <ButtonSkeleton
                 label="Sair"
                 size="sm"
                 icon="log-out"
                 iconSize={12}
-                labelClassName="max-sm:sr-only"
+                className={TABLE_NAV_ITEM_CLASSES}
               />
             </div>
           </div>

@@ -13,16 +13,15 @@ import {
   viewUrlOf,
 } from "@/modules/images/images.utils";
 
-import type { ImageDetailsPanelProps } from "./ImageDetailsPanel.types";
+import type { ImageDetailsProps } from "./ImageDetails.types";
 
 /**
  * Details of the selected image: URLs, readable facts and the places that use it (loaded when it has any).
  */
-export function useImageDetailsPanel({ image, folders, actions }: ImageDetailsPanelProps) {
+export function useImageDetails({ image, folders, actions }: ImageDetailsProps) {
   const usages = useImageUsages(image);
 
   const facts = useMemo(() => {
-    if (!image) return [];
     const path = folderCrumbs(folders, image.folderId)
       .map((crumb) => crumb.name)
       .join(" / ");
@@ -38,11 +37,11 @@ export function useImageDetailsPanel({ image, folders, actions }: ImageDetailsPa
   return {
     usages,
     facts,
-    fullUrl: toMediaUrl(image?.url ?? null),
-    previewUrl: toMediaUrl(image ? viewUrlOf(image) : null),
-    thumbUrl: toMediaUrl(image?.thumbUrl ?? null),
-    rename: () => image && actions.open({ type: "renameImage", image }),
-    move: () => image && actions.open({ type: "moveImages", images: [image] }),
-    remove: () => image && actions.open({ type: "deleteImage", image }),
+    fullUrl: toMediaUrl(image.url),
+    previewUrl: toMediaUrl(viewUrlOf(image)),
+    thumbUrl: toMediaUrl(image.thumbUrl),
+    rename: () => actions.open({ type: "renameImage", image }),
+    move: () => actions.open({ type: "moveImages", images: [image] }),
+    remove: () => actions.open({ type: "deleteImage", image }),
   };
 }

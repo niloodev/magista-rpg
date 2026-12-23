@@ -162,3 +162,47 @@ test.describe("ficha", () => {
     await api.dispose();
   });
 });
+
+test.describe("ficha: dano e cura", () => {
+  test("o jogador digita o dano e a cura, e a conta respeita o zero", async ({ page }) => {
+    await loginAs(page, PLAYER);
+    await openSheet(page, e2eState().playerCharacterId);
+    const current = page.getByRole("textbox", { name: "Sanidade atual" });
+    await current.fill("5");
+    const open = page.getByRole("button", { name: "Dano ou cura em Sanidade", exact: true });
+    await open.click();
+    const dialog = page.getByRole("dialog", { name: "Dano ou cura em Sanidade" });
+    await dialog.getByLabel("Quanto").fill("2");
+    await expect(dialog.getByText("fica 3")).toBeVisible();
+    await page.keyboard.press("Enter");
+    await expect(dialog).toHaveCount(0);
+    await expect(current).toHaveValue("3");
+    await open.click();
+    await dialog.getByLabel("Quanto").fill("1");
+    await dialog.getByRole("button", { name: "Cura" }).click();
+    await expect(current).toHaveValue("4");
+    await open.click();
+    await dialog.getByLabel("Quanto").fill("99");
+    await dialog.getByRole("button", { name: "Dano" }).click();
+    await expect(current).toHaveValue("0");
+    await expect(page.getByText("Salvo", { exact: true })).toBeVisible();
+  });
+
+  test("no celular, vida e abas ficam à mão ao rolar e as ações estão no menu", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await loginAs(page, PLAYER);
+    await openSheet(page, e2eState().playerCharacterId);
+    await page.mouse.move(195, 600);
+    await page.mouse.wheel(0, 1500);
+    await expect(page.getByRole("tab", { name: "Inventário" })).toBeInViewport();
+    await page.getByRole("button", { name: /^Vida .*Dano ou cura em Vida$/ }).click();
+    await expect(page.getByRole("dialog", { name: "Dano ou cura em Vida" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await page.mouse.wheel(0, -3000);
+    await page.getByRole("button", { name: /^Ações de/ }).click();
+    await page.getByRole("menuitem", { name: "Editar identidade" }).click();
+    await expect(page.getByRole("dialog", { name: "Editar identidade" })).toBeVisible();
+  });
+});

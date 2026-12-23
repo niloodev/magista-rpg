@@ -77,7 +77,9 @@ export function CombatSkeleton() {
               ))}
             </div>
           </div>
-          <StepperSkeleton size="lg" tone="teal" />
+          <div className="@min-[45rem]:hidden">
+            <StepperSkeleton size="lg" tone="teal" />
+          </div>
         </div>
         <ul className="px-4">
           {OPENING_ACTIONS.map((action) => (

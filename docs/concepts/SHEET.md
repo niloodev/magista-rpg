@@ -21,7 +21,11 @@ Conceito: tela da ficha, autosave e conflitos, imagens do personagem, inventári
 
 ## Layout
 
-Cabeçalho (identidade) → barra de resumo fixa a partir de `md` (Vida e Sanidade com +/-, CA, BP, deslocamento, Aberturas) → abas Ficha · Habilidades · Inventário · Traços (· Rolagens abaixo de `xl`) → feed de rolagens fixo à direita em `xl`. Cada rolagem própria toca a animação de dados antes de aparecer no feed.
+Cabeçalho (identidade) → barra de resumo sempre fixa no topo (Vida e Sanidade atuais; na ficha larga também CA, BP, deslocamento e Aberturas) → abas Ficha · Habilidades · Inventário · Traços (· Rolagens abaixo de `xl`) → feed de rolagens fixo à direita em `xl`. Cada rolagem própria toca a animação de dados antes de aparecer no feed.
+
+- **Dano ou cura** (`QuickResource` e `ResourceChangeDialog`): o botão dourado de espadas ao lado do número (ou, na ficha estreita, o próprio valor na barra) abre um modal pequeno com o campo "Quanto" já em foco, atalhos 1, 5 e 10 e os botões "Dano" (também no Enter) e "Cura", cada um com o valor que vai ficar embaixo ("fica 7"). A conta é a mesma da Arena (`applyResourceChange`: o dano para em 0, a cura no máximo). O valor exato se acerta ali ou no +/- da barra larga.
+- **Ficha estreita** (menos de 45rem de contêiner: celular e janelas da Arena): cabeçalho em uma linha (retrato de 64px, nome, fatos em texto corrido e as ações no menu ⋮), barra de resumo de altura fixa com Vida e Sanidade, e as abas presas logo abaixo dela (`SHEET_SUMMARY_CLASSES` e `SHEET_TABS_CLASSES`, os mesmos no skeleton). CA, BP e deslocamento rolam com a página.
+- **Sem dado repetido**: valores atuais ficam só na barra de resumo; "Principal" traz os máximos (`ResourceMax`), as rolagens e a CA dos itens. As Aberturas se ajustam na barra (ficha larga) ou no painel Combate (ficha estreita), nunca nos dois.
 
 ## Salvamento e conflitos
 

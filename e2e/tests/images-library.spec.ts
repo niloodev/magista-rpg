@@ -107,6 +107,20 @@ test.describe("biblioteca de imagens", () => {
     await expect(dialog.getByRole("button", { name: "Excluir" })).toBeDisabled();
   });
 
+  test("em tela estreita, os detalhes da imagem abrem num modal", async ({ page }) => {
+    const gm = await apiAs(GM);
+    const image = await uploadImage(gm, `${PREFIX} estreita.png`);
+    await gm.dispose();
+    await page.setViewportSize({ width: 800, height: 900 });
+    await openLibrary(page);
+    await page.getByRole("searchbox", { name: "Buscar imagem por nome" }).fill(image.name);
+    await page.getByRole("button", { name: image.name, exact: true }).click();
+    const details = page.getByRole("dialog", { name: "Detalhes da imagem" });
+    await expect(details.getByRole("button", { name: "Mostrar aos jogadores" })).toBeVisible();
+    await details.getByRole("button", { name: "Fechar" }).click();
+    await expect(details).toHaveCount(0);
+  });
+
   test("o jogador não acessa a biblioteca", async ({ page }) => {
     await loginAs(page, PLAYER);
     await expect(page.getByRole("link", { name: "Imagens" })).toHaveCount(0);

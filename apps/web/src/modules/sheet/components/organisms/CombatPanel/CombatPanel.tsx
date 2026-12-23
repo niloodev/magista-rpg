@@ -48,15 +48,17 @@ export const CombatPanel = memo(function CombatPanel(props: SheetSectionProps) {
               )}
             </div>
           </div>
-          <Stepper
-            size="lg"
-            tone="teal"
-            label="Aberturas"
-            value={openings}
-            min={0}
-            max={999}
-            onValueChange={setOpenings}
-          />
+          <div className="@min-[45rem]:hidden">
+            <Stepper
+              size="lg"
+              tone="teal"
+              label="Aberturas"
+              value={openings}
+              min={0}
+              max={999}
+              onValueChange={setOpenings}
+            />
+          </div>
         </div>
         <ul className="px-4">
           {OPENING_ACTIONS.map((action) => (

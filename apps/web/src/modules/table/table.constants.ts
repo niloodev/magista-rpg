@@ -130,3 +130,16 @@ export const ROLL_KIND_ICONS: Record<RollResultKind, IconName> = {
   showcase: "presentation",
   journal: "book-open-text",
 };
+
+/** Header navigation: a full row of icon over label on phones, a row of small buttons otherwise. */
+export const TABLE_NAV_CLASSES =
+  "flex shrink-0 gap-2 max-sm:grid max-sm:w-full max-sm:grid-flow-col max-sm:auto-cols-fr max-sm:gap-1.5";
+
+export const TABLE_NAV_ITEM_CLASSES =
+  "max-sm:h-14 max-sm:min-w-0 max-sm:flex-col max-sm:gap-1 max-sm:px-1 max-sm:tracking-normal max-sm:normal-case max-sm:[&_svg]:size-[18px]";
+
+/** The Arena only opens from 1024px: below that its button loses the highlight. */
+export const ARENA_NAV_VISIBILITY = { wide: "max-lg:hidden", narrow: "lg:hidden" } as const;
+
+export const TABLE_HEADER_CLASSES =
+  "flex flex-wrap items-end justify-between gap-4 border-b border-border pb-4 sm:flex-nowrap";

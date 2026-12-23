@@ -6,6 +6,7 @@ export * from "./ItemForm";
 export * from "./OpeningAction";
 export * from "./QuickResource";
 export * from "./ResourceBar";
+export * from "./ResourceMax";
 export * from "./RollBar";
 export * from "./StatCircle";
 export * from "./SummaryStat";

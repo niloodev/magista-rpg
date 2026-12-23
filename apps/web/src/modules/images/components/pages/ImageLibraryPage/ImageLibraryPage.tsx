@@ -54,6 +54,8 @@ export function ImageLibraryPage() {
             folders={library.folders}
             actions={actions}
             onShowcase={openShowcase}
+            modalOpen={selectionCount === 1}
+            onClose={clearSelection}
           />
         </div>
       </div>

@@ -1,6 +1,6 @@
 import { memo } from "react";
 
-import { ResourceBar, RollBar } from "@/modules/sheet/components/molecules";
+import { ResourceMax, RollBar } from "@/modules/sheet/components/molecules";
 import type { SheetSectionProps } from "@/modules/sheet/sheet.types";
 import { Checkbox } from "@/shared/components/atoms";
 import { Panel, SectionHeader } from "@/shared/components/molecules";
@@ -15,23 +15,23 @@ export const VitalsPanel = memo(function VitalsPanel({
   return (
     <Panel variant="inner" className="p-5">
       <SectionHeader title="Principal" icon="shield" />
-      <div className="space-y-5">
-        <ResourceBar
-          label="Vida"
+      <div className="grid gap-2 @min-[37rem]:grid-cols-2">
+        <ResourceMax
+          label="Vida máxima"
           tone="health"
-          maxLocked={!isGm}
-          resource={sheet.resources.health}
-          onChange={(resource) => onEdit((draft) => void (draft.resources.health = resource))}
+          locked={!isGm}
+          value={sheet.resources.health.max}
+          onChange={(max) => onEdit((draft) => void (draft.resources.health.max = max))}
         />
-        <ResourceBar
-          label="Sanidade"
+        <ResourceMax
+          label="Sanidade máxima"
           tone="sanity"
-          maxLocked={!isGm}
-          resource={sheet.resources.sanity}
-          onChange={(resource) => onEdit((draft) => void (draft.resources.sanity = resource))}
+          locked={!isGm}
+          value={sheet.resources.sanity.max}
+          onChange={(max) => onEdit((draft) => void (draft.resources.sanity.max = max))}
         />
       </div>
-      <div className="mt-6 grid gap-2 @min-[37rem]:grid-cols-2">
+      <div className="mt-2 grid gap-2 @min-[37rem]:grid-cols-2">
         <RollBar
           label="Iniciativa"
           expression={derived.initiative}
@@ -57,8 +57,7 @@ export const VitalsPanel = memo(function VitalsPanel({
       </div>
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4 font-sans text-sm text-muted-strong">
         <span>
-          Deslocamento: <span className="text-foreground">{derived.movementMeters}m</span> · CA{" "}
-          {derived.armorClass} (itens +{derived.armorBonus})
+          CA dos itens: <span className="text-foreground">+{derived.armorBonus}</span>
         </span>
         <Checkbox
           checked={sheet.combat.movementBonus}

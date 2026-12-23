@@ -45,7 +45,7 @@ export function Tabs<K extends string>(props: TabsProps<K>) {
             onPointerLeave={hideTooltip}
             onFocus={onFocus(item.label)}
             onBlur={hideTooltip}
-            className={`flex min-w-0 flex-1 cursor-pointer items-center justify-center gap-1 border-b-2 px-1 font-sans text-xs font-semibold transition-colors ${variant} ${selected ? "border-primary text-foreground" : "border-transparent text-muted-strong hover:border-white/20 hover:text-foreground"} ${item.className ?? ""}`}
+            className={`flex min-w-0 cursor-pointer items-center justify-center gap-1 border-b-2 px-1 font-sans text-xs font-semibold transition-colors ${variant} ${selected ? "border-primary text-foreground" : "border-transparent text-muted-strong hover:border-white/20 hover:text-foreground"} ${item.className ?? ""}`}
           >
             {item.portrait !== undefined ? (
               <Avatar

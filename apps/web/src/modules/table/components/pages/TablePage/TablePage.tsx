@@ -8,7 +8,13 @@ import { JOURNAL_ROUTE } from "@/modules/journal/journal.constants";
 import { CharacterLibrary } from "@/modules/library/components";
 import { ProfileDialog } from "@/modules/profile/components";
 import { PresencePanel, TableRollFeed } from "@/modules/table/components/organisms";
-import { TABLE_TITLES } from "@/modules/table/table.constants";
+import {
+  ARENA_NAV_VISIBILITY,
+  TABLE_HEADER_CLASSES,
+  TABLE_NAV_CLASSES,
+  TABLE_NAV_ITEM_CLASSES,
+  TABLE_TITLES,
+} from "@/modules/table/table.constants";
 import { Button, Icon, Text } from "@/shared/components/atoms";
 
 import { ARENA_LINK_CLASSES, IMAGES_LINK_CLASSES } from "./TablePage.constants";
@@ -31,44 +37,62 @@ export function TablePage() {
   return (
     <main className="min-h-screen bg-void-900 px-4 py-10">
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-8">
-        <header className="flex items-end justify-between gap-4 border-b border-border pb-4">
+        <header className={TABLE_HEADER_CLASSES}>
           <div className="min-w-0 break-words">
             <Text variant="micro">{isGm ? TABLE_TITLES.gm : TABLE_TITLES.player}</Text>
             <Text variant="h2" as="h1">
               {displayName}
             </Text>
           </div>
-          <div className="flex shrink-0 gap-2">
-            <Link href={ARENA_PATH} className={ARENA_LINK_CLASSES}>
+          <div className={TABLE_NAV_CLASSES}>
+            <Link
+              href={ARENA_PATH}
+              className={`${ARENA_LINK_CLASSES} ${ARENA_NAV_VISIBILITY.wide}`}
+            >
               <Icon name="swords" size={12} />
-              <span className="max-sm:sr-only">Arena</span>
+              <span>Arena</span>
             </Link>
-            <Link href={JOURNAL_ROUTE} className={IMAGES_LINK_CLASSES}>
+            <Link
+              href={ARENA_PATH}
+              className={`${IMAGES_LINK_CLASSES} ${TABLE_NAV_ITEM_CLASSES} ${ARENA_NAV_VISIBILITY.narrow}`}
+            >
+              <Icon name="swords" size={12} />
+              <span>Arena</span>
+            </Link>
+            <Link
+              href={JOURNAL_ROUTE}
+              className={`${IMAGES_LINK_CLASSES} ${TABLE_NAV_ITEM_CLASSES}`}
+            >
               <Icon name="book-open-text" size={12} />
-              <span className="max-sm:sr-only">Jornal</span>
+              <span>Jornal</span>
             </Link>
             {isGm && (
-              <Link href={IMAGE_LIBRARY_ROUTE} className={IMAGES_LINK_CLASSES}>
+              <Link
+                href={IMAGE_LIBRARY_ROUTE}
+                className={`${IMAGES_LINK_CLASSES} ${TABLE_NAV_ITEM_CLASSES}`}
+              >
                 <Icon name="images" size={12} />
-                <span className="max-sm:sr-only">Imagens</span>
+                <span>Imagens</span>
               </Link>
             )}
             <Button
               variant="secondary"
               size="sm"
+              className={TABLE_NAV_ITEM_CLASSES}
               onClick={onOpenProfile}
               icon={<Icon name="user" size={12} />}
             >
-              <span className="max-sm:sr-only">Perfil</span>
+              <span>Perfil</span>
             </Button>
             <Button
               variant="secondary"
               size="sm"
+              className={TABLE_NAV_ITEM_CLASSES}
               onClick={onLogout}
               loading={leaving}
               icon={<Icon name="log-out" size={12} />}
             >
-              <span className="max-sm:sr-only">Sair</span>
+              <span>Sair</span>
             </Button>
           </div>
         </header>

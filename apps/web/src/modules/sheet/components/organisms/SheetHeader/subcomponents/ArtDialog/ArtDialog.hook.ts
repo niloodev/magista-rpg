@@ -1,16 +1,16 @@
 "use client";
 
-import { useRef, type MouseEvent } from "react";
+import type { MouseEvent } from "react";
+
+import type { ArtDialogProps } from "./ArtDialog.types";
 
 /**
- * Opens and closes the native modal dialog (Esc and backdrop click close it).
+ * Closes the native modal dialog (Esc and backdrop click do too).
  */
-export function useArtDialog() {
-  const dialogRef = useRef<HTMLDialogElement | null>(null);
-  const open = () => dialogRef.current?.showModal();
+export function useArtDialog({ dialogRef }: ArtDialogProps) {
   const close = () => dialogRef.current?.close();
   const onBackdropClick = (event: MouseEvent<HTMLDialogElement>) => {
     if (event.target === event.currentTarget) close();
   };
-  return { dialogRef, open, close, onBackdropClick };
+  return { close, onBackdropClick };
 }
