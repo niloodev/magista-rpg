@@ -27,6 +27,7 @@ export function NameDialog({
     error,
     pending,
     images,
+    dirty,
     onNameChange,
     onImageChange,
     setFolderValue,
@@ -37,6 +38,8 @@ export function NameDialog({
   return (
     <Modal
       open
+      keepsDraft={withImages}
+      dirty={dirty}
       onClose={onClose}
       title={title}
       size={withImages ? "md" : "sm"}

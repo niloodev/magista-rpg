@@ -13,7 +13,11 @@ import type { ImageDeleteDialogProps } from "./ImageDeleteDialog.types";
  * deleted until it is swapped there; the focus starts on Cancelar.
  */
 export function ImageDeleteDialog({ image, usages, onConfirm, onCancel }: ImageDeleteDialogProps) {
-  const { inUse, canDelete } = useImageDeleteDialog({ image, usages });
+  const { inUse, canDelete, pending, confirm } = useImageDeleteDialog({
+    image,
+    usages,
+    onConfirm,
+  });
   return (
     <Modal
       open
@@ -28,7 +32,8 @@ export function ImageDeleteDialog({ image, usages, onConfirm, onCancel }: ImageD
           <Button
             variant="destructive"
             size="sm"
-            onClick={onConfirm}
+            onClick={confirm}
+            loading={pending}
             disabled={!canDelete}
             icon={<Icon name="trash-2" size={14} />}
           >

@@ -38,6 +38,6 @@ export function useMarkedShare(characterId: string) {
     confirming,
     requestStop: () => setConfirming(true),
     cancelStop: () => setConfirming(false),
-    confirmStop: () => void confirmStop(),
+    confirmStop,
   };
 }

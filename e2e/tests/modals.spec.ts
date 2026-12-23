@@ -32,6 +32,13 @@ test.describe("modais de criação, edição e exclusão", () => {
     await page.getByRole("button", { name: "Editar Golpe E2E" }).click();
     await page.locator("dialog[open] input[id$='-name']").fill("Descartado");
     await page.keyboard.press("Escape");
+    const discard = page.getByRole("dialog", { name: "Descartar alterações?" });
+    await expect(discard.getByRole("button", { name: "Continuar editando" })).toBeFocused();
+    await discard.getByRole("button", { name: "Continuar editando" }).click();
+    await expect(page.locator("dialog[open] input[id$='-name']")).toHaveValue("Descartado");
+    await page.mouse.click(5, 5);
+    await discard.getByRole("button", { name: "Descartar", exact: true }).click();
+    await expect(page.locator("dialog[open]")).toHaveCount(0);
     await expect(page.getByRole("heading", { name: "Golpe E2E" })).toBeVisible();
 
     await page.getByRole("button", { name: "Editar Golpe E2E" }).click();
@@ -45,6 +52,23 @@ test.describe("modais de criação, edição e exclusão", () => {
     await expect(confirm.getByRole("button", { name: "Cancelar" })).toBeFocused();
     await confirm.getByRole("button", { name: "Excluir" }).click();
     await expect(page.getByRole("heading", { name: "Golpe Editado" })).toHaveCount(0);
+  });
+
+  test("soltar o mouse fora do modal ao selecionar um texto não fecha", async ({ page }) => {
+    await page.locator("#sheet-tab-tracos").click();
+    await page.getByRole("button", { name: "Adicionar traço" }).click();
+    const dialog = page.getByRole("dialog", { name: "Adicionar traço" });
+    const name = dialog.locator("input[id$='-name']");
+    await name.fill("Texto selecionado");
+    const box = (await name.boundingBox())!;
+    await page.mouse.move(box.x + 40, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(5, 5, { steps: 4 });
+    await page.mouse.up();
+    await expect(page.locator("dialog[open]")).toHaveCount(1);
+    await expect(name).toHaveValue("Texto selecionado");
+    await dialog.getByRole("button", { name: "Cancelar" }).click();
+    await expect(page.locator("dialog[open]")).toHaveCount(0);
   });
 
   test("inventário e traços persistem após recarregar", async ({ page }) => {

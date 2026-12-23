@@ -2,6 +2,7 @@
 
 import { Button, Icon } from "@/shared/components/atoms";
 import { Modal } from "@/shared/components/molecules/Modal";
+import { usePendingAction } from "@/shared/hooks";
 
 import type { ConfirmDialogProps } from "./ConfirmDialog.types";
 
@@ -13,6 +14,7 @@ export function ConfirmDialog({
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
+  const { pending, run } = usePendingAction(onConfirm);
   return (
     <Modal
       open={open}
@@ -27,7 +29,8 @@ export function ConfirmDialog({
           <Button
             variant="destructive"
             size="sm"
-            onClick={onConfirm}
+            onClick={run}
+            loading={pending}
             icon={<Icon name="trash-2" size={14} />}
           >
             {confirmLabel}

@@ -86,13 +86,13 @@ export function useJournalTree({ onOpen, selectedId = null }: JournalTreeProps) 
 
   const confirmDelete = async () => {
     const current = dialog;
-    setDialog(null);
     const result =
       current?.type === "deleteDocument"
         ? await deleteJournalDocument(current.document.id)
         : current?.type === "deleteFolder"
           ? await deleteJournalFolder(current.folder.id)
           : null;
+    setDialog((open) => (open === current ? null : open));
     if (result && isErrorResult(result)) {
       setNotice(result.error);
       void reload();
@@ -135,7 +135,7 @@ export function useJournalTree({ onOpen, selectedId = null }: JournalTreeProps) 
     onRevealed: () => setNotice(JOURNAL_TEXTS.revealed),
     submitFolder,
     deleting,
-    confirmDelete: () => void confirmDelete(),
+    confirmDelete,
     retry: () => void reload(),
   };
 }

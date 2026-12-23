@@ -197,7 +197,6 @@ export function useSceneLibrary({
 
   const confirmDelete = async () => {
     const current = dialog;
-    setDialog(null);
     if (current?.type === "deleteScene") {
       const result = await deleteArenaScene(current.scene.id);
       if (isErrorResult(result)) fail(result.error);
@@ -205,6 +204,7 @@ export function useSceneLibrary({
       const result = await deleteArenaFolder(current.folder.id);
       if (isErrorResult(result)) fail(result.error);
     }
+    setDialog((open) => (open === current ? null : open));
   };
 
   return {
@@ -231,7 +231,7 @@ export function useSceneLibrary({
     submitRename,
     submitMap,
     submitBoard,
-    confirmDelete: () => void confirmDelete(),
+    confirmDelete,
     retry: () => void load(),
   };
 }

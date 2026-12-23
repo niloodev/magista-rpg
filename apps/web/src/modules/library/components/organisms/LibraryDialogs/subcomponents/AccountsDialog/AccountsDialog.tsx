@@ -18,6 +18,8 @@ export function AccountsDialog({ rows, onCreate, onClose }: AccountsDialogProps)
     fieldErrors,
     pending,
     created,
+    locked,
+    copyId,
     copied,
     onLoginChange,
     onEmailChange,
@@ -29,12 +31,14 @@ export function AccountsDialog({ rows, onCreate, onClose }: AccountsDialogProps)
   return (
     <Modal
       open
+      keepsDraft
+      locked={locked}
       onClose={onClose}
       title="Contas de jogador"
       description="Crie contas e depois libere fichas para elas pelo menu de cada ficha."
       size="md"
       footer={
-        <Button variant="ghost" size="sm" onClick={onClose}>
+        <Button variant="ghost" size="sm" onClick={onClose} disabled={locked}>
           Fechar
         </Button>
       }
@@ -66,6 +70,7 @@ export function AccountsDialog({ rows, onCreate, onClose }: AccountsDialogProps)
             </dl>
             <div className="flex flex-wrap gap-2">
               <Button
+                id={copyId}
                 variant="secondary"
                 size="sm"
                 onClick={copyCredentials}

@@ -142,6 +142,7 @@ export function useCharacterImagesDialog({
   return {
     formId,
     drafts,
+    dirty: CHARACTER_IMAGE_KINDS.some((kind) => drafts[kind].picked || drafts[kind].removed),
     formError,
     pending,
     currentUrlOf,

@@ -1,3 +1,5 @@
+import { usePendingAction } from "@/shared/hooks";
+
 import type { ImageDeleteDialogProps } from "./ImageDeleteDialog.types";
 
 /**
@@ -7,7 +9,9 @@ import type { ImageDeleteDialogProps } from "./ImageDeleteDialog.types";
 export function useImageDeleteDialog({
   image,
   usages,
-}: Pick<ImageDeleteDialogProps, "image" | "usages">) {
+  onConfirm,
+}: Pick<ImageDeleteDialogProps, "image" | "usages" | "onConfirm">) {
+  const { pending, run } = usePendingAction(onConfirm);
   const inUse = usages.status === "ready" ? usages.usages.length > 0 : image.usageCount > 0;
-  return { inUse, canDelete: !inUse && usages.status === "ready" };
+  return { inUse, canDelete: !inUse && usages.status === "ready", pending, confirm: run };
 }

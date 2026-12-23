@@ -7,6 +7,13 @@ export const MODAL_SIZES: Record<ModalSize, string> = {
   xl: "w-[min(96vw,1120px)]",
 };
 
+export const MODAL_DISCARD_TEXTS = {
+  title: "Descartar alterações?",
+  message: "O que você mudou aqui ainda não foi salvo e será perdido.",
+  keep: "Continuar editando",
+  discard: "Descartar",
+};
+
 export const AUTOFOCUS_SELECTOR = "[data-autofocus]";
 
 export const FIELD_SELECTOR = "input:not([type=hidden]), select, textarea";

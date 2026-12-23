@@ -60,6 +60,7 @@ export function useNameDialog({
     error,
     pending,
     images,
+    dirty: Object.values(images).some(Boolean),
     onNameChange,
     onImageChange,
     setFolderValue,

@@ -20,12 +20,14 @@ const ArenaEffectPickerDialog = dynamic(() =>
  * attacks with the effect on "Automático", each picked in the effect picker with its live example.
  */
 export function SheetEffectsDialog(props: SheetEffectsDialogProps) {
-  const { formId, rows, picking, pickingValue, openPicker, closePicker, choose, submit } =
+  const { formId, rows, dirty, picking, pickingValue, openPicker, closePicker, choose, submit } =
     useSheetEffectsDialog(props);
   return (
     <>
       <Modal
         open
+        keepsDraft
+        dirty={dirty}
         onClose={props.onClose}
         title={SHEET_EFFECTS_TEXTS.title}
         description={SHEET_EFFECTS_TEXTS.description(props.characterName)}

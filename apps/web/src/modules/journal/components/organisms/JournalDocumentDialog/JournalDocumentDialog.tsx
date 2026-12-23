@@ -22,6 +22,7 @@ export function JournalDocumentDialog(props: JournalDocumentDialogProps) {
     body,
     gmNotes,
     picked,
+    dirty,
     currentImagePath,
     removeImage,
     nameError,
@@ -39,6 +40,8 @@ export function JournalDocumentDialog(props: JournalDocumentDialogProps) {
   return (
     <Modal
       open
+      keepsDraft
+      dirty={dirty}
       onClose={props.onClose}
       title={editing ? JOURNAL_TEXTS.editTitle : JOURNAL_TEXTS.newDocument}
       size="lg"

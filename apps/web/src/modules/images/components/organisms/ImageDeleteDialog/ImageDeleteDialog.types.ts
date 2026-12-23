@@ -5,6 +5,6 @@ import type { ImageUsagesState } from "@/modules/images/images.types";
 export interface ImageDeleteDialogProps {
   image: ILibraryImage;
   usages: ImageUsagesState;
-  onConfirm: () => void;
+  onConfirm: () => void | Promise<void>;
   onCancel: () => void;
 }

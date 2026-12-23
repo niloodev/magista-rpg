@@ -40,6 +40,12 @@
     scrollbar-color: rgba(245, 138, 168, 0.75) rgba(255, 255, 255, 0.06);
   }
 
+  @media (pointer: coarse) {
+    html:has(dialog[open]) {
+      overflow: hidden;
+    }
+  }
+
   ::selection {
     background: rgba(218, 32, 84, 0.45);
   }

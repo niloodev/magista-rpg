@@ -19,6 +19,7 @@ export function EditorModal({
   return (
     <Modal
       open={open}
+      keepsDraft
       onClose={onClose}
       size={size}
       title={creating ? `Adicionar ${entityLabel}` : `Editar ${entityLabel}`}

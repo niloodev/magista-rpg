@@ -80,6 +80,8 @@ export function ArenaTokenSettingsDialog({
   return (
     <Modal
       open
+      keepsDraft
+      dirty={picked !== null || imageRemoved}
       onClose={onClose}
       title={ARENA_STATUS_TEXTS.settingsTitle}
       description={ARENA_STATUS_TEXTS.settingsDescription(target.token.name)}

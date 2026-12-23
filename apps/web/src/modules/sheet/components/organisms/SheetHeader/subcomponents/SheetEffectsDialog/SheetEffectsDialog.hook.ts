@@ -53,6 +53,7 @@ export function useSheetEffectsDialog({
   return {
     formId,
     rows,
+    dirty: draft !== effects,
     picking,
     pickingValue: (picking ? (draft[picking.kind]?.[picking.resource] ?? "auto") : "auto") as
       ArenaEffectStyle | "auto",

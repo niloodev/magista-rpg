@@ -119,6 +119,7 @@ export function useJournalDocumentDialog({ mode, onClose }: JournalDocumentDialo
     body,
     gmNotes,
     picked,
+    dirty: picked !== null || removeImage,
     currentImagePath: saved?.image?.thumbUrl ?? saved?.image?.url ?? null,
     removeImage,
     nameError,

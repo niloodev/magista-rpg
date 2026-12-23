@@ -154,7 +154,7 @@ export function useImageActions({
     dismissNotice: () => setNotice(null),
     submitName,
     submitMove,
-    confirmDelete: () => void confirmDelete(),
+    confirmDelete,
     folderMenu,
     imageItems,
   };

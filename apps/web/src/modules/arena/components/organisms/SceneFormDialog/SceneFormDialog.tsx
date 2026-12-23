@@ -35,6 +35,8 @@ export function SceneFormDialog({
   return (
     <Modal
       open
+      keepsDraft
+      dirty={picked !== null}
       onClose={onClose}
       title={title}
       size={withMap ? "md" : "sm"}

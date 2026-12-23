@@ -35,6 +35,8 @@ export function NpcTokenDialog({ onSubmit, onClose }: NpcTokenDialogProps) {
   return (
     <Modal
       open
+      keepsDraft
+      dirty={picked !== null}
       onClose={onClose}
       title={ARENA_PLACEMENT_TEXTS.npcTitle}
       size="md"

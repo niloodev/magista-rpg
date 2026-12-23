@@ -8,7 +8,8 @@ import type { AccountFieldErrors, AccountsDialogProps } from "./AccountsDialog.t
 import { firstInvalidAccountField, validateNewAccount } from "./AccountsDialog.utils";
 
 /**
- * New account form plus the one-time display of the created credentials (with copy to clipboard).
+ * New account form plus the one-time display of the created credentials (with copy to clipboard). The modal stays
+ * locked while the password shows: it cannot be read again.
  */
 export function useAccountsDialog({ onCreate }: Pick<AccountsDialogProps, "onCreate">) {
   const formId = useId();
@@ -20,6 +21,11 @@ export function useAccountsDialog({ onCreate }: Pick<AccountsDialogProps, "onCre
   const [pending, setPending] = useState(false);
   const [created, setCreated] = useState<ICreatedAccount | null>(null);
   const [copied, setCopied] = useState(false);
+  const copyId = `${formId}-copy`;
+
+  useEffect(() => {
+    if (created) document.getElementById(copyId)?.focus();
+  }, [created, copyId]);
 
   useEffect(() => {
     if (!copied) return;
@@ -78,6 +84,8 @@ export function useAccountsDialog({ onCreate }: Pick<AccountsDialogProps, "onCre
     fieldErrors,
     pending,
     created,
+    locked: pending || created !== null,
+    copyId,
     copied,
     onLoginChange: (value: string) => {
       setLogin(value);

@@ -12,6 +12,7 @@ export function CharacterImagesDialog(props: CharacterImagesDialogProps) {
   const {
     formId,
     drafts,
+    dirty,
     formError,
     pending,
     style,
@@ -32,6 +33,8 @@ export function CharacterImagesDialog(props: CharacterImagesDialogProps) {
   return (
     <Modal
       open
+      keepsDraft
+      dirty={dirty}
       onClose={props.onClose}
       title="Imagens"
       description={`Avatar, arte e token de ${props.characterName}.`}
