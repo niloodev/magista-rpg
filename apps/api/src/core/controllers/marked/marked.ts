@@ -209,10 +209,15 @@ export function createMarkedController({
     const proposal = pending;
     if (!proposal || isExpired(proposal)) return null;
     if (viewer.role === "GM") return structuredClone(proposal);
-    const access = await Promise.all(
-      proposalCharacterIds(proposal).map((id) => characters.hasAccess(id, viewer.accountId)),
-    );
-    return access.includes(true) && pending === proposal ? structuredClone(proposal) : null;
+    try {
+      const access = await Promise.all(
+        proposalCharacterIds(proposal).map((id) => characters.hasAccess(id, viewer.accountId)),
+      );
+      return access.includes(true) && pending === proposal ? structuredClone(proposal) : null;
+    } catch (error) {
+      failed("markedPendingFor", error);
+      return null;
+    }
   };
 
   const current: IMarkedController["current"] = async (viewer) => {

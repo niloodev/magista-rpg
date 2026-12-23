@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
 import { SESSION_HINT_KEY, sessionHint, useSkeletonHintActions } from "@/modules/shell/providers";
+import { fetchSession } from "@/modules/auth/services";
 import { useApp } from "@/modules/shell/store";
 
 import { SESSION_GATE_REDIRECT_PATH } from "./SessionGate.constants";
@@ -11,7 +12,7 @@ import { SESSION_GATE_REDIRECT_PATH } from "./SessionGate.constants";
 /**
  * Redirects anonymous visitors to the login screen once the session has loaded,
  * remembers in the hints cookie the last role and the login *length* (never the login) so the next loading
- * skeleton matches the screen, and forgets every hint when the session is anonymous (shared browsers).
+ * skeleton matches the screen, offers to try again when the session could not be checked, and forgets every hint when the session is anonymous (shared browsers).
  */
 export function useSessionGate() {
   const router = useRouter();
@@ -20,6 +21,8 @@ export function useSessionGate() {
   const anonymous = session.status === "ready" && session.data === null;
   const role = session.data?.account.role ?? null;
   const login = session.data?.account.login ?? "";
+  const setSession = useApp((state) => state.setSession);
+  const setSessionStatus = useApp((state) => state.setSessionStatus);
   const { setHint, clearHints } = useSkeletonHintActions();
 
   useEffect(() => {
@@ -31,5 +34,7 @@ export function useSessionGate() {
     else if (anonymous) clearHints();
   }, [role, login, anonymous, setHint, clearHints]);
 
-  return { authenticated };
+  const onRetry = () => void fetchSession({ setSession, setSessionStatus });
+
+  return { authenticated, failed: session.status === "error", onRetry };
 }

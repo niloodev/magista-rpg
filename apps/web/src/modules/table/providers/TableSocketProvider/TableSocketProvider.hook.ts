@@ -13,20 +13,20 @@ import { useEffect, useState } from "react";
 
 import { createTableSocket } from "@/core/services/socket";
 import { useApp } from "@/modules/shell/store";
-import { hasActiveSession } from "@/modules/table/services";
+import { checkSession } from "@/modules/table/services";
 import {
   LATENCY_PING_TIMEOUT_MS,
   PENDING_ROLL_GRACE_MS,
   SERVER_DISCONNECT_REASON,
-  SESSION_RECHECK_DELAY_MS,
 } from "@/modules/table/table.constants";
+
+import { createSessionResumer } from "./TableSocketProvider.utils";
 
 /**
  * Opens one realtime connection for the table and mirrors presence, roll history and new rolls into the store.
  * Connecting on the next tick avoids opening and killing a socket during React's dev double mount.
- * When the server drops the connection (password changed or logout in another tab), it reconnects if this browser
- * still has a valid session (checking again once, since the renewed cookie may arrive after the drop) and otherwise
- * clears the session so the gate sends the visitor to the login screen.
+ * When the server drops the connection (password changed or logout in another tab) or refuses the handshake, the
+ * session resumer reconnects or clears the session so the gate sends the visitor to the login screen.
  */
 export function useTableSocketProvider() {
   const [socket] = useState(() => (typeof window === "undefined" ? null : createTableSocket()));
@@ -45,28 +45,27 @@ export function useTableSocketProvider() {
 
   useEffect(() => {
     if (!socket) return;
-    let recheckTimer = 0;
-    let disposed = false;
-    const onConnect = () => setConnection("connected");
-    const onDisconnect = () => setConnection("disconnected");
-    const resume = async (retry: boolean) => {
-      const active = await hasActiveSession();
-      if (disposed) return;
-      if (active) {
-        socket.connect();
-        return;
-      }
-      if (retry)
-        recheckTimer = window.setTimeout(() => void resume(false), SESSION_RECHECK_DELAY_MS);
-      else setSession(null);
+    const resumer = createSessionResumer({
+      check: checkSession,
+      connect: () => socket.connect(),
+      expire: () => setSession(null),
+    });
+    const onConnect = () => {
+      resumer.connected();
+      setConnection("connected");
     };
+    const onDisconnect = () => setConnection("disconnected");
     const onServerDisconnect = (reason: string) => {
       onDisconnect();
-      if (reason === SERVER_DISCONNECT_REASON) void resume(true);
+      if (reason === SERVER_DISCONNECT_REASON) resumer.dropped();
+    };
+    const onConnectError = () => {
+      onDisconnect();
+      if (!socket.active) resumer.refused();
     };
     socket.on("connect", onConnect);
     socket.on("disconnect", onServerDisconnect);
-    socket.on("connect_error", onDisconnect);
+    socket.on("connect_error", onConnectError);
     socket.on("presence:update", setMembers);
     const pendingTimers = new Map<string, number>();
     const onResult = (roll: IRollResult) => {
@@ -102,7 +101,7 @@ export function useTableSocketProvider() {
     return () => {
       socket.off("connect", onConnect);
       socket.off("disconnect", onServerDisconnect);
-      socket.off("connect_error", onDisconnect);
+      socket.off("connect_error", onConnectError);
       socket.off("presence:update", setMembers);
       socket.off("roll:result", onResult);
       socket.off("roll:pending", onPending);
@@ -111,8 +110,7 @@ export function useTableSocketProvider() {
       socket.off("character:images", onImages);
       socket.off("character:features", onFeatures);
       window.clearTimeout(connectTimer);
-      window.clearTimeout(recheckTimer);
-      disposed = true;
+      resumer.dispose();
       socket.disconnect();
     };
   }, [

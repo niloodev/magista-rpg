@@ -1,13 +1,14 @@
 import { isErrorResult } from "@magista/shared";
 import { parse } from "cookie";
 
-import { authenticate } from "@/core/controllers/auth";
+import { authenticate, authErrors } from "@/core/controllers/auth";
 import { SESSION_COOKIE_NAME, verifySessionToken } from "@/core/services/auth";
 
 import type { RealtimeSocket } from "./realtime.types";
 
 /**
- * Socket.IO middleware that authenticates the handshake through the session cookie.
+ * Socket.IO middleware that authenticates the handshake through the session cookie. Refuses with "unauthorized" when
+ * there is no valid session and with "unavailable" when it could not be checked (database down).
  */
 export async function authenticateSocket(
   socket: RealtimeSocket,
@@ -22,7 +23,7 @@ export async function authenticateSocket(
   }
   const result = await authenticate(payload);
   if (isErrorResult(result)) {
-    next(new Error("unauthorized"));
+    next(new Error(result.error === authErrors.sessionNotFound ? "unauthorized" : "unavailable"));
     return;
   }
   const { account } = result.payload.session;

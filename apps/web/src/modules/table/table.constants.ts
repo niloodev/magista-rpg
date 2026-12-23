@@ -72,6 +72,8 @@ export const SERVER_DISCONNECT_REASON = "io server disconnect";
 
 export const SESSION_RECHECK_DELAY_MS = 1500;
 
+export const SESSION_RECHECK_MAX_DELAY_MS = 30_000;
+
 export const CONNECTION_LABELS: Record<ConnectionStatus, { label: string; dot: string }> = {
   connecting: { label: "Conectando à mesa", dot: "bg-ruby-400 animate-pulse" },
   connected: { label: "Mesa conectada", dot: "bg-teal-500 shadow-[0_0_8px_rgba(20,184,166,0.8)]" },

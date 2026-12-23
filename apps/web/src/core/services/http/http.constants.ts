@@ -5,6 +5,8 @@ export const NETWORK_ERROR = "Não foi possível conectar ao servidor.";
 /** Browsers refuse keepalive requests whose bodies add up to more than 64 KiB; this leaves some room. */
 export const KEEPALIVE_MAX_BYTES = 60_000;
 
+export const UNAUTHORIZED_STATUS = 401;
+
 export const UPLOAD_ABORTED_ERROR = "Envio cancelado.";
 
 export const CLIENT_ID =

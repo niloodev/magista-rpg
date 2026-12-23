@@ -1,4 +1,4 @@
-import { CLIENT_ID_HEADER, type ControllerResult } from "@magista/shared";
+import { CLIENT_ID_HEADER, isErrorResult, type ControllerResult } from "@magista/shared";
 
 import { versionedUrl } from "@/core/services/version";
 
@@ -9,17 +9,17 @@ import {
   NETWORK_ERROR,
   UPLOAD_ABORTED_ERROR,
 } from "./http.constants";
-import type { IApiRequestOptions, IApiUploadOptions } from "./http.types";
+import type { ApiResult, IApiRequestOptions, IApiUploadOptions } from "./http.types";
 
 let keepaliveBytesInFlight = 0;
 
 /**
- * Calls the Magista API with the session cookie and returns its response envelope.
+ * Calls the Magista API with the session cookie and returns its response envelope (with the HTTP status on failures).
  */
 export async function apiRequest<T>(
   path: string,
   { method = "GET", body, formData, keepalive = false }: IApiRequestOptions = {},
-): Promise<ControllerResult<T>> {
+): Promise<ApiResult<T>> {
   const json = body === undefined ? undefined : JSON.stringify(body);
   const bytes = keepalive && json !== undefined ? new TextEncoder().encode(json).length : 0;
   const kept = keepalive && keepaliveBytesInFlight + bytes <= KEEPALIVE_MAX_BYTES;
@@ -34,9 +34,10 @@ export async function apiRequest<T>(
       body: formData ?? json,
       ...(kept ? { keepalive: true } : {}),
     });
-    return (await response.json()) as ControllerResult<T>;
+    const result = (await response.json()) as ControllerResult<T>;
+    return isErrorResult(result) ? { ...result, status: response.status } : result;
   } catch {
-    return { error: NETWORK_ERROR };
+    return { error: NETWORK_ERROR, status: null };
   } finally {
     if (kept) keepaliveBytesInFlight -= bytes;
   }

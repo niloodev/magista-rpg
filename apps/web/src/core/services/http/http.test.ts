@@ -19,7 +19,14 @@ describe("apiRequest", () => {
   it("returns the envelope and turns a network failure into an error", async () => {
     await expect(apiRequest("/x")).resolves.toEqual({ message: "ok", payload: 1 });
     fetchMock.mockRejectedValueOnce(new TypeError("offline"));
-    await expect(apiRequest("/x")).resolves.toEqual({ error: NETWORK_ERROR });
+    await expect(apiRequest("/x")).resolves.toEqual({ error: NETWORK_ERROR, status: null });
+  });
+
+  it("tells the HTTP status of a refusal apart from an unreadable answer", async () => {
+    fetchMock.mockResolvedValueOnce(new Response('{"error":"Sessão expirada"}', { status: 401 }));
+    await expect(apiRequest("/x")).resolves.toEqual({ error: "Sessão expirada", status: 401 });
+    fetchMock.mockResolvedValueOnce(new Response("<h1>Bad gateway</h1>", { status: 502 }));
+    await expect(apiRequest("/x")).resolves.toEqual({ error: NETWORK_ERROR, status: null });
   });
 
   it("only asks for keepalive when requested and when the body fits the browser limit", async () => {

@@ -5,6 +5,7 @@ import type { IMarkedShareModels } from "@/core/models/markedShare";
 
 import { createMarkedController } from "./marked";
 import { markedErrors } from "./marked.errors";
+import type { IMarkedControllerDeps } from "./marked.types";
 
 const A = "6f1c0b2e-8a43-4c4e-9b8d-2f3a1c5d7e90";
 const B = "7a2d1c3f-9b54-4d5f-8c9e-3a4b2d6e8f01";
@@ -70,23 +71,24 @@ function build(options: { offline?: string[]; plain?: string[]; time?: { value: 
     }),
   };
   const time = options.time ?? { value: 0 };
+  const characters = {
+    findById: vi.fn(async (id) => roster.find((entry) => entry.id === id) ?? null),
+    hasAccess: vi.fn(async (id, accountId) => access[accountId]?.includes(id) ?? false),
+    listByFeature: vi.fn(async () =>
+      roster
+        .filter((entry) => entry.features.includes("marked"))
+        .map((entry) => ({ id: entry.id, name: entry.name, portraitUrl: null })),
+    ),
+  } satisfies IMarkedControllerDeps["characters"];
   const controller = createMarkedController({
-    characters: {
-      findById: vi.fn(async (id) => roster.find((entry) => entry.id === id) ?? null),
-      hasAccess: vi.fn(async (id, accountId) => access[accountId]?.includes(id) ?? false),
-      listByFeature: vi.fn(async () =>
-        roster
-          .filter((entry) => entry.features.includes("marked"))
-          .map((entry) => ({ id: entry.id, name: entry.name, portraitUrl: null })),
-      ),
-    },
+    characters,
     shares,
     isAttended: async (id) => !options.offline?.includes(id),
     createId: () => PROPOSAL,
     now: () => new Date(time.value),
     timeoutMs: 60_000,
   });
-  return { controller, shares, time };
+  return { controller, characters, shares, time };
 }
 
 const proposeAsAlice = (controller: ReturnType<typeof build>["controller"]) =>
@@ -253,6 +255,13 @@ describe("marked controller", () => {
     expect(await controller.pendingFor(gm)).toMatchObject({ id: PROPOSAL });
     expect(await controller.pendingFor(bob)).toMatchObject({ id: PROPOSAL });
     expect(await controller.pendingFor({ accountId: "nobody", role: "PLAYER" })).toBeNull();
+  });
+
+  it("shows no pending proposal instead of failing when the access cannot be read", async () => {
+    const { controller, characters } = build();
+    await proposeAsAlice(controller);
+    vi.mocked(characters.hasAccess).mockRejectedValue(new Error("banco fora"));
+    await expect(controller.pendingFor(bob)).resolves.toBeNull();
   });
 
   it("resolves as cancelled when the share cannot be stored", async () => {

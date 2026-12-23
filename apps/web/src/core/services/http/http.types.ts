@@ -1,3 +1,13 @@
+import type { BaseError, BaseResponse } from "@magista/shared";
+
+/** Failure of a call: `status` is the HTTP status, or null when there was no readable answer (network, proxy). */
+export interface IApiError extends BaseError {
+  status: number | null;
+}
+
+/** The API envelope plus the HTTP status on failures. */
+export type ApiResult<T> = BaseResponse<T> | IApiError;
+
 export type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
 export interface IApiRequestOptions {
