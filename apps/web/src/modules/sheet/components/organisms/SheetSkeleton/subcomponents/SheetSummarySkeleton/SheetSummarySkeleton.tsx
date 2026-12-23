@@ -45,9 +45,8 @@ export function SheetSummarySkeleton() {
               >
                 <div className="flex min-h-11 items-center justify-between gap-2 border border-gold-400/40 bg-black/40 px-2 @min-[45rem]:hidden">
                   <span
-                    className={`flex items-center gap-1.5 font-sans text-xs font-bold uppercase ${styles.label}`}
+                    className={`min-w-0 truncate font-sans text-xs font-bold uppercase ${styles.label}`}
                   >
-                    <Icon name={styles.icon} size={14} />
                     {label}
                   </span>
                   <span className="flex items-center gap-1.5 font-serif text-lg">
