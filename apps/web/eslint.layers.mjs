@@ -21,6 +21,12 @@ const restrict = (group, message) => ({
   "no-restricted-imports": ["error", { patterns: [{ group, message }] }],
 });
 
+/** What the app store may not take from a module: everything but its `store`. */
+const OUTSIDE_STORE = ["components", "hooks", "providers", "services"].flatMap((layer) => [
+  `@/modules/*/${layer}`,
+  `@/modules/*/${layer}/**`,
+]);
+
 const inside = (name) => [`@/modules/${name}`, `@/modules/${name}/**`];
 
 /**
@@ -51,9 +57,6 @@ export const layerRules = [
   })),
   {
     files: ["src/modules/shell/store/appSlice/**"],
-    rules: restrict(
-      ["@/app/**", "@/modules/*/{components,hooks,providers,services}/**"],
-      "O store só compõe os slices dos módulos.",
-    ),
+    rules: restrict(["@/app/**", ...OUTSIDE_STORE], "O store só compõe os slices dos módulos."),
   },
 ];

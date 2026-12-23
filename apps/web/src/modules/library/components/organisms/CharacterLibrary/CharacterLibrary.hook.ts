@@ -10,7 +10,17 @@ import {
   useState,
 } from "react";
 
+import {
+  characterPortrait,
+  isErrorResult,
+  matchesSearch,
+  type ICharacterSummary,
+  type IFolder,
+  type IMoveLibraryItemInput,
+} from "@magista/shared";
+
 import type { INotice } from "@/shared/components/molecules";
+import type { ITreeLeafSlots } from "@/shared/components/organisms";
 import { useLibraryShapeHint } from "@/modules/library/hooks";
 import {
   EXPANDED_STORAGE_KEY,
@@ -25,6 +35,7 @@ import { useSkeletonHintActions } from "@/modules/shell/providers";
 import { useApp, useAppStoreApi } from "@/modules/shell/store";
 import { useTableSocket } from "@/modules/shell/realtime";
 import { useStoredFolders } from "@/shared/hooks";
+import type { ITreeMove } from "@/shared/tree";
 
 import { NOTICE_TIMEOUT_MS } from "./CharacterLibrary.constants";
 import {
@@ -37,16 +48,6 @@ import {
 } from "./CharacterLibrary.utils";
 import type { CharacterLibraryProps } from "./CharacterLibrary.types";
 import { CharacterTreeLeaf, type ICharacterRowItem } from "./subcomponents";
-import type { ITreeMove } from "@/shared/tree";
-import type { ITreeLeafSlots } from "@/shared/components/organisms";
-import {
-  isErrorResult,
-  matchesSearch,
-  type ICharacterSummary,
-  type IFolder,
-  type IMoveLibraryItemInput,
-  characterPortrait,
-} from "@magista/shared";
 
 /**
  * Loads the character library (and reloads it when the server says it changed), owns search,

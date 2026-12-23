@@ -1,7 +1,7 @@
 import { EMPTY_FOLDER_TEXT } from "@/modules/library/library.constants";
+import { FolderRowSkeleton } from "@/shared/components/molecules";
 
 import { CharacterRowSkeleton } from "../../../CharacterRowSkeleton";
-import { FolderRowSkeleton } from "@/shared/components/molecules";
 import type { TreeShapeSkeletonProps } from "./TreeShapeSkeleton.types";
 
 /**

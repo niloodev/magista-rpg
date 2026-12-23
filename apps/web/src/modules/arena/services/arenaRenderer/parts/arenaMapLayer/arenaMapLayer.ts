@@ -21,11 +21,11 @@ import type { ArenaTokenViews } from "../arenaTokenViews";
 export class ArenaMapLayer {
   private mapUrl: string | null | undefined = undefined;
   scene: IArenaRenderScene | null = null;
-  mapTexture: Texture | null = null;
+  private mapTexture: Texture | null = null;
   private sceneVersion = 0;
   /** The world map texture, kept while the renderer lives (switching back to the world map uploads nothing). */
   private worldTexture: Promise<ILoadedTexture<Texture> | null> | null = null;
-  worldLoaded: ILoadedTexture<Texture> | null = null;
+  private worldLoaded: ILoadedTexture<Texture> | null = null;
 
   constructor(
     private readonly board: ArenaBoard,

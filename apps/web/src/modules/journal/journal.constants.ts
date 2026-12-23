@@ -1,9 +1,3 @@
-/** Route of the Arena (documents can open in floating windows there). */
-export const ARENA_ROUTE = "/arena";
-
-/** Popout windows (`/janela/...`) never open the spotlight: the main tab already does. */
-export const POPOUT_ROUTE_PREFIX = "/janela/";
-
 export const JOURNAL_FOLDERS_STORAGE_KEY = "magista:journal:folders";
 
 /** Skeleton hint (`magista-hints` cookie): rows at the first level of the tree on the last visit. */

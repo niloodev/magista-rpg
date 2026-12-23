@@ -2,7 +2,9 @@
 paths:
   - "apps/web/src/modules/library/**"
   - "apps/web/src/shared/tree/**"
-  - "apps/web/src/shared/components/organisms/FolderTree/**"
+  - "apps/web/src/shared/components/organisms/{FolderTree,TreeSearchResults}/**"
+  - "apps/web/src/shared/components/molecules/{FolderRow,FolderRowSkeleton,RowControlsSkeleton,DropIndicator,DragPreview}/**"
+  - "apps/web/src/shared/hooks/useStoredFolders/**"
   - "apps/api/src/core/controllers/library/**"
   - "apps/api/src/core/controllers/account/**"
   - "apps/api/src/core/controllers/folderActions/**"
@@ -10,6 +12,7 @@ paths:
   - "apps/api/src/core/models/folderTree/**"
   - "apps/api/src/core/models/account/**"
   - "apps/api/src/core/controllers/accountEmail/**"
+  - "apps/api/src/realtime/broadcasts/libraries/**"
   - "apps/api/src/routes/folders/**"
   - "apps/api/src/routes/library/**"
   - "apps/api/src/routes/accounts/**"

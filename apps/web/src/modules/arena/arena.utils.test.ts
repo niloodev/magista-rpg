@@ -1,6 +1,8 @@
 import { WORLD_PARTY_ID, type IArenaToken, type IArenaView } from "@magista/shared";
 import { describe, expect, it, vi } from "vitest";
 
+import { ARENA_EFFECT_CATALOG } from "@/shared/arenaEffects";
+
 import {
   pickAttacker,
   createTokenHolds,
@@ -36,7 +38,6 @@ import {
   readChangePreference,
   saveChangePreference,
 } from "./arena.utils";
-import { ARENA_EFFECT_CATALOG } from "@/shared/arenaEffects";
 
 function token(id: string, characterId: string | null): IArenaToken {
   return {

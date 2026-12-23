@@ -172,7 +172,7 @@ export class ArenaInput {
     this.board.app.canvas.style.cursor = "grabbing";
   }
 
-  onStageDown = (event: FederatedPointerEvent): void => {
+  private onStageDown = (event: FederatedPointerEvent): void => {
     this.trackPointer(event);
     if (this.pinch) return;
     if (this.wantsPan(event)) {
@@ -198,7 +198,7 @@ export class ArenaInput {
     };
   };
 
-  onPointerMove = (event: FederatedPointerEvent): void => {
+  private onPointerMove = (event: FederatedPointerEvent): void => {
     this.lastClient = { x: event.client.x, y: event.client.y };
     if (this.fog.brush) {
       this.fog.brushClient = this.lastClient;
@@ -271,7 +271,7 @@ export class ArenaInput {
     }
   };
 
-  onPointerUp = (event: FederatedPointerEvent): void => {
+  private onPointerUp = (event: FederatedPointerEvent): void => {
     this.longPress.stop();
     this.pointers.delete(event.pointerId);
     if (this.fog.paint && this.fog.paint.pointerId === event.pointerId) {
@@ -332,13 +332,13 @@ export class ArenaInput {
     }
   };
 
-  onPointerCancel = (event: FederatedPointerEvent): void => {
+  private onPointerCancel = (event: FederatedPointerEvent): void => {
     this.pointers.delete(event.pointerId);
     if (this.pointers.size < 2) this.pinch = null;
     this.cancelGesture();
   };
 
-  onHandleDown = (event: FederatedPointerEvent): void => {
+  private onHandleDown = (event: FederatedPointerEvent): void => {
     event.stopPropagation();
     this.trackPointer(event);
     if (this.pinch || event.button !== 0) return;
@@ -427,7 +427,7 @@ export class ArenaInput {
         : "";
   }
 
-  onKeyDown = (event: KeyboardEvent): void => {
+  private onKeyDown = (event: KeyboardEvent): void => {
     if (event.code !== "Space" || event.repeat || isEditableTarget(event.target)) return;
     if (
       !this.board.host.contains(document.activeElement) &&
@@ -439,20 +439,20 @@ export class ArenaInput {
     if (!this.pan) this.board.app.canvas.style.cursor = "grab";
   };
 
-  onKeyUp = (event: KeyboardEvent): void => {
+  private onKeyUp = (event: KeyboardEvent): void => {
     if (event.code !== "Space") return;
     this.spaceHeld = false;
     if (!this.pan) this.restoreCursor();
   };
 
-  onWindowBlur = (): void => {
+  private onWindowBlur = (): void => {
     this.spaceHeld = false;
     this.pointers.clear();
     this.pinch = null;
     this.cancelGesture();
   };
 
-  onWheel = (event: WheelEvent): void => {
+  private onWheel = (event: WheelEvent): void => {
     event.preventDefault();
     this.board.cameraTween = null;
     const rect = this.board.app.canvas.getBoundingClientRect();
@@ -492,7 +492,7 @@ export class ArenaInput {
     canvas.addEventListener("touchcancel", release);
   }
 
-  preventMenu = (event: Event): void => {
+  private preventMenu = (event: Event): void => {
     event.preventDefault();
   };
 

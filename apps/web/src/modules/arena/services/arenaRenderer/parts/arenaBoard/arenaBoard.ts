@@ -47,7 +47,7 @@ export class ArenaBoard {
   selection = new Set<string>();
   drag: IDragState | null = null;
   frame = 0;
-  saveTimer = 0;
+  private saveTimer = 0;
   loadingMap = false;
   destroyed = false;
   effectSeed = 1;
@@ -57,7 +57,7 @@ export class ArenaBoard {
   /** Tokens set while the clouds close over the old map; they show once the new map is under the clouds. */
   heldTokens: IArenaRenderToken[] | null = null;
   cameraTween: ICameraTween | null = null;
-  wakeTimer = 0;
+  private wakeTimer = 0;
 
   constructor(
     readonly app: Application,
@@ -168,7 +168,7 @@ export class ArenaBoard {
    * Saves the camera of the scene on screen. Never while a map loads or the camera flies: the camera then still
    * frames the previous map while `sceneId` already names the next one (it is saved once the flight lands).
    */
-  saveCamera(): void {
+  private saveCamera(): void {
     if (this.loadingMap || this.cameraTween) return;
     const key = this.storageKey();
     if (!key) return;

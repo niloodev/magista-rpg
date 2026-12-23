@@ -26,7 +26,7 @@ import type { ArenaMapLayer } from "../arenaMapLayer";
  * animations, and the world map texture.
  */
 export class ArenaWarmUp {
-  warmTimer = 0;
+  private warmTimer = 0;
   private warmedWorld = false;
   private warmedEffects: Promise<void> | null = null;
 
@@ -43,7 +43,7 @@ export class ArenaWarmUp {
    * party token (drawing them once off screen; the compiled programs are cached) and decodes and uploads the world
    * map, so the first flight to the world map does not stall in the middle.
    */
-  warmUp = (): void => {
+  private warmUp = (): void => {
     window.clearTimeout(this.warmTimer);
     if (this.board.destroyed || this.warmedWorld) return;
     this.warmedWorld = true;

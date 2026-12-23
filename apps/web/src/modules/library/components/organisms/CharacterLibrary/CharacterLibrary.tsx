@@ -7,6 +7,7 @@ import { LIBRARY_SIDEBAR_FRAME, LIBRARY_TITLES } from "@/modules/library/library
 import { folderSummary } from "@/modules/library/library.utils";
 import { Skeleton } from "@/shared/components/atoms";
 import { Notice, NoticeRegion, Panel, SectionHeader } from "@/shared/components/molecules";
+import { FolderTree } from "@/shared/components/organisms";
 
 import { LibraryDialogs } from "../LibraryDialogs";
 import {
@@ -17,7 +18,6 @@ import {
 } from "./CharacterLibrary.constants";
 import { useCharacterLibrary } from "./CharacterLibrary.hook";
 import type { CharacterLibraryProps } from "./CharacterLibrary.types";
-import { FolderTree } from "@/shared/components/organisms";
 import { CharacterRowList, LibraryEmptyTree, LibraryToolbar } from "./subcomponents";
 
 export const CharacterLibrary = memo(function CharacterLibrary({

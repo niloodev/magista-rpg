@@ -1,6 +1,3 @@
-/** Popout windows (`/janela/...`) never open the viewer: the main tab already does. */
-export const POPOUT_ROUTE_PREFIX = "/janela/";
-
 export const SHOWCASE_ZOOM = { min: 1, max: 8, step: 1.4, double: 2.5, wheel: 0.0015 } as const;
 
 export const SHOWCASE_TEXTS = {

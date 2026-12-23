@@ -3,9 +3,9 @@
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
-import { POPOUT_ROUTE_PREFIX } from "@/modules/showcase/showcase.constants";
 import { useApp, useAppStoreApi } from "@/modules/shell/store";
 import { useTableSocket } from "@/modules/shell/realtime";
+import { POPOUT_ROUTE_PREFIX } from "@/shared/routes";
 
 /**
  * Wires the showcase events of this tab: images the GM shows open the viewer (popout windows only open it from

@@ -10,7 +10,7 @@ import type { ArenaTokenPainter } from "../arenaTokenPainter";
  * does.
  */
 export class ArenaPortraits {
-  readonly portraits = new Map<string, Promise<Texture | null>>();
+  private readonly portraits = new Map<string, Promise<Texture | null>>();
 
   constructor(
     private readonly board: ArenaBoard,

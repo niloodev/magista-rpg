@@ -24,7 +24,7 @@ import type { ITokenView, ArenaBoard } from "../arenaBoard";
  */
 export class ArenaFxStage {
   fading: { effect: IArenaEffectPlayer; start: number }[] = [];
-  fxTextures: ArenaFxTextures | null = null;
+  private fxTextures: ArenaFxTextures | null = null;
   shockwaves: ArenaShockwaves | null = null;
   fxScreen: ArenaFxScreen | null = null;
   /** Real animations that arrived during the warm-up, played once it has cleaned up after itself. */

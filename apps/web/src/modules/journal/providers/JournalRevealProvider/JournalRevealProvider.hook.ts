@@ -4,9 +4,9 @@ import type { IJournalRevealed } from "@magista/shared";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
-import { POPOUT_ROUTE_PREFIX } from "@/modules/journal/journal.constants";
 import { useApp, useAppStoreApi } from "@/modules/shell/store";
 import { useTableSocket } from "@/modules/shell/realtime";
+import { POPOUT_ROUTE_PREFIX } from "@/shared/routes";
 
 /**
  * Opens the documents the GM reveals to this account in the spotlight (popout windows never do: the main tab

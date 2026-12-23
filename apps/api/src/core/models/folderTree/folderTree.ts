@@ -10,6 +10,12 @@ import type {
   IFolderTreeModels,
 } from "./folderTree.types";
 
+/** The rows inside a folder, or at the top level, written so that the index of the column is used. */
+const inside = (column: "parentId" | "folderId", folderId: string | null): Prisma.Sql => {
+  const name = Prisma.raw(`"${column}"`);
+  return folderId ? Prisma.sql`${name} = ${folderId}::uuid` : Prisma.sql`${name} IS NULL`;
+};
+
 /**
  * Data access of an ordered tree of folders with leaves, shared by the sheets, scenes, images and journal. The
  * order is written with plain SQL, so reordering never changes the `updatedAt` of a leaf (the version of a sheet).
@@ -33,14 +39,14 @@ export function createFolderTree(config: IFolderTreeConfig): IFolderTree {
 
   const folderIdsIn = async (tx: FolderTreeTx, parentId: string | null): Promise<string[]> => {
     const rows = await tx.$queryRaw<{ id: string }[]>`
-      SELECT "id" FROM ${folders} WHERE "parentId" IS NOT DISTINCT FROM ${parentId}::uuid
+      SELECT "id" FROM ${folders} WHERE ${inside("parentId", parentId)}
       ORDER BY "position", "name"`;
     return rows.map((row) => row.id);
   };
 
   const leafIdsIn = async (tx: FolderTreeTx, folderId: string | null): Promise<string[]> => {
     const rows = await tx.$queryRaw<{ id: string }[]>`
-      SELECT "id" FROM ${leaves} WHERE "folderId" IS NOT DISTINCT FROM ${folderId}::uuid
+      SELECT "id" FROM ${leaves} WHERE ${inside("folderId", folderId)}
       ORDER BY ${leafOrder}`;
     return rows.map((row) => row.id);
   };
@@ -63,7 +69,7 @@ export function createFolderTree(config: IFolderTreeConfig): IFolderTree {
     const [folder] = await getDatabase().$queryRaw<IFolder[]>`
       INSERT INTO ${folders} ("id", "name", "parentId", "position", "updatedAt")
       SELECT ${crypto.randomUUID()}::uuid, ${name}, ${parentId}::uuid, COALESCE(MAX("position"), -1) + 1, ${new Date()}
-      FROM ${folders} WHERE "parentId" IS NOT DISTINCT FROM ${parentId}::uuid
+      FROM ${folders} WHERE ${inside("parentId", parentId)}
       RETURNING "id", "name", "parentId", "position"`;
     if (!folder) throw new Error("A pasta não foi criada");
     return folder;
