@@ -12,7 +12,7 @@ import { presenceLoadingRows } from "@/modules/table/table.utils";
 import { TABLE_LOGOUT_REDIRECT_PATH } from "./TablePage.constants";
 
 /**
- * Exposes identity, live presence, rolls, the profile dialog and the logout action (the character library loads itself).
+ * Exposes identity, live presence, the profile dialog and the logout action (the character library loads itself).
  * Remembers how many people were online (skeleton hint), and forgets every hint on logout.
  */
 export function useTablePage() {
@@ -21,8 +21,6 @@ export function useTablePage() {
   const setSession = useApp((state) => state.setSession);
   const connection = useApp((state) => state.table.connection);
   const members = useApp((state) => state.table.members);
-  const rolls = useApp((state) => state.table.rolls);
-  const rollsLoaded = useApp((state) => state.table.rollsLoaded);
   const [leaving, setLeaving] = useState(false);
   const [logoutError, setLogoutError] = useState<string | null>(null);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -60,8 +58,6 @@ export function useTablePage() {
     status: connection,
     members,
     presenceLoadingRows: presenceRows,
-    rolls,
-    rollsLoading: !rollsLoaded && connection !== "disconnected",
     leaving,
     logoutError,
     onLogout,

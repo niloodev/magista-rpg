@@ -1,5 +1,7 @@
 "use client";
 
+import { memo } from "react";
+
 import { formatWeight } from "@magista/shared";
 
 import { ItemForm } from "@/modules/sheet/components/molecules";
@@ -18,7 +20,7 @@ import { SortableList } from "@/shared/components/organisms";
 import { useInventoryPanel } from "./InventoryPanel.hook";
 import { InventoryEntry } from "./subcomponents";
 
-export function InventoryPanel(props: SheetSectionProps) {
+export const InventoryPanel = memo(function InventoryPanel(props: SheetSectionProps) {
   const { sheet, derived, onPing, pingedId } = props;
   const { items, maxWeightGrams } = sheet.inventory;
   const { editor, openCreate, current, percent, overweight, moveItem, itemName, setMaxWeight } =
@@ -129,4 +131,4 @@ export function InventoryPanel(props: SheetSectionProps) {
       />
     </Panel>
   );
-}
+});

@@ -7,7 +7,7 @@ import { IMAGE_LIBRARY_ROUTE } from "@/modules/images/images.constants";
 import { JOURNAL_ROUTE } from "@/modules/journal/journal.constants";
 import { CharacterLibrary } from "@/modules/library/components";
 import { ProfileDialog } from "@/modules/profile/components";
-import { PresencePanel, RollFeed } from "@/modules/table/components/organisms";
+import { PresencePanel, TableRollFeed } from "@/modules/table/components/organisms";
 import { TABLE_TITLES } from "@/modules/table/table.constants";
 import { Button, Icon, Text } from "@/shared/components/atoms";
 
@@ -21,8 +21,6 @@ export function TablePage() {
     status,
     members,
     presenceLoadingRows,
-    rolls,
-    rollsLoading,
     leaving,
     logoutError,
     onLogout,
@@ -84,7 +82,7 @@ export function TablePage() {
             <CharacterLibrary className="relative z-10" />
             <PresencePanel status={status} members={members} loadingRows={presenceLoadingRows} />
           </div>
-          <RollFeed rolls={rolls} loading={rollsLoading} className="max-h-[75vh]" />
+          <TableRollFeed className="max-h-[75vh]" />
         </div>
       </div>
       <ProfileDialog open={profileOpen} onClose={onCloseProfile} />

@@ -6,7 +6,7 @@ import {
   ARENA_ROLLS_TEXTS,
   ARENA_ROLLS_WIDTH,
 } from "@/modules/arena/arena.constants";
-import { RollFeed } from "@/modules/table/components/organisms";
+import { TableRollFeed } from "@/modules/table/components/organisms";
 import { ResizeHandle, TabPanel, Tabs } from "@/shared/components/molecules";
 
 import { ArenaPanelToggle, DockedTabPanels } from "../../molecules";
@@ -24,9 +24,6 @@ import { rollsPanelTabs } from "./ArenaRollsPanel.utils";
  */
 export function ArenaRollsPanel({
   open,
-  rolls,
-  pending,
-  loading,
   onOpenChange,
   width,
   onResize,
@@ -35,10 +32,8 @@ export function ArenaRollsPanel({
 }: ArenaRollsPanelProps) {
   const tabs = rollsPanelTabs(docked);
   const feed = (
-    <RollFeed
-      rolls={rolls}
-      pending={pending}
-      loading={loading}
+    <TableRollFeed
+      withPending
       className="h-full min-w-0 flex-1 border-0 bg-transparent"
       emptyHint={ARENA_ROLLS_TEXTS.emptyHint}
       headless

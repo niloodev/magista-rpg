@@ -20,7 +20,7 @@ import {
   VitalsPanel,
 } from "@/modules/sheet/components/organisms";
 import { SHEET_MAIN_CLASSES } from "@/modules/sheet/sheet.constants";
-import { DiceRollOverlay, RollFeed } from "@/modules/table/components/organisms";
+import { DiceRollOverlay, TableRollFeed } from "@/modules/table/components/organisms";
 import { Button, Text } from "@/shared/components/atoms";
 import { TabPanel, Tabs } from "@/shared/components/molecules";
 
@@ -38,8 +38,6 @@ export const SheetPage = memo(function SheetPage(props: SheetPageProps) {
     derived,
     saveStatus,
     saveError,
-    rolls,
-    rollsLoading,
     connection,
     rollError,
     activeTab,
@@ -216,7 +214,7 @@ export const SheetPage = memo(function SheetPage(props: SheetPageProps) {
                     active={isActive("rolagens")}
                     className="pt-6 @min-[77rem]:hidden"
                   >
-                    <RollFeed rolls={rolls} loading={rollsLoading} />
+                    <TableRollFeed />
                   </TabPanel>
                 )}
               </div>
@@ -225,7 +223,7 @@ export const SheetPage = memo(function SheetPage(props: SheetPageProps) {
                   aria-label="Rolagens da mesa"
                   className="hidden @min-[77rem]:sticky @min-[77rem]:top-28 @min-[77rem]:block @min-[77rem]:h-[calc(100vh-8rem)]"
                 >
-                  <RollFeed rolls={rolls} loading={rollsLoading} className="h-full" />
+                  <TableRollFeed className="h-full" />
                 </aside>
               )}
             </div>

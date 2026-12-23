@@ -163,9 +163,6 @@ export function ArenaPage() {
     viewingSceneId,
     onPreviewScene,
     onGoLive,
-    rolls,
-    pendingRolls,
-    rollsLoading,
     onTokenMenu,
     tokenMenu,
     changeMenu,
@@ -213,9 +210,6 @@ export function ArenaPage() {
         />
         <ArenaRollsPanel
           open={rollsOpen}
-          rolls={rolls}
-          pending={pendingRolls}
-          loading={rollsLoading}
           onOpenChange={onRollsOpen}
           width={rollsWidth}
           onResize={onRollsResize}

@@ -1,10 +1,17 @@
+import { memo } from "react";
+
 import { ATTRIBUTE_KEYS, ATTRIBUTE_LABELS } from "@magista/shared";
 
 import { AttributeCard } from "@/modules/sheet/components/molecules";
 import type { SheetSectionProps } from "@/modules/sheet/sheet.types";
 import { Panel, SectionHeader } from "@/shared/components/molecules";
 
-export function AttributesPanel({ sheet, derived, onEdit, onRoll }: SheetSectionProps) {
+export const AttributesPanel = memo(function AttributesPanel({
+  sheet,
+  derived,
+  onEdit,
+  onRoll,
+}: SheetSectionProps) {
   return (
     <Panel variant="inner" className="p-5">
       <SectionHeader title="Atributos" icon="sparkles" />
@@ -30,4 +37,4 @@ export function AttributesPanel({ sheet, derived, onEdit, onRoll }: SheetSection
       </div>
     </Panel>
   );
-}
+});

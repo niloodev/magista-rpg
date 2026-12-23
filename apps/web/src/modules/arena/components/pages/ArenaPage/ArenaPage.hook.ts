@@ -113,9 +113,6 @@ export function useArenaPage() {
   );
   const namesById = useApp(useShallow((state) => sheetNames(state.sheets)));
   const libraryCharacters = useApp((state) => state.library.characters);
-  const rolls = useApp((state) => state.table.rolls);
-  const pendingRolls = useApp((state) => state.table.pendingRolls);
-  const rollsLoaded = useApp((state) => state.table.rollsLoaded);
   const [sidebar, setSidebar] = useState<IArenaSidebarState>(readSidebarState);
   const desktop = useIsDesktopViewport();
   const viewportWidth = useViewportWidth();
@@ -557,6 +554,7 @@ export function useArenaPage() {
   });
   const onPlaceCharacter = useStableCallback(placement.placeCharacter);
   const onPlaceImage = useStableCallback(placement.dropLibraryImage);
+  const onDrop = useStableCallback((moves: IMoveArenaTokenInput[]) => void commitMoves(moves));
   const onDropCharacter = useStableCallback(placement.dropCharacter);
   const onNewNpc = useStableCallback(placement.openNpcDialog);
   const onDropFiles = useStableCallback(placement.dropImages);
@@ -794,7 +792,7 @@ export function useArenaPage() {
     onCloseProfile: () => setProfileOpen(false),
     onRetry: () => void load(),
     onSelect,
-    onDrop: (moves: IMoveArenaTokenInput[]) => void commitMoves(moves),
+    onDrop,
     onResize,
     selection:
       selectedTokens.length > 0
@@ -916,9 +914,6 @@ export function useArenaPage() {
     viewingSceneId,
     onPreviewScene,
     onGoLive: onGoLiveStable,
-    rolls,
-    pendingRolls,
-    rollsLoading: !rollsLoaded && connection !== "disconnected",
     onZoomIn,
     onZoomOut,
     onFit,

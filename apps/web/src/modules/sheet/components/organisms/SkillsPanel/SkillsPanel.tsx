@@ -1,3 +1,5 @@
+import { memo } from "react";
+
 import { ATTRIBUTE_LABELS, SKILLS } from "@magista/shared";
 
 import type { SheetSectionProps } from "@/modules/sheet/sheet.types";
@@ -6,7 +8,12 @@ import { Panel, SectionHeader } from "@/shared/components/molecules";
 
 import { SkillRow } from "./subcomponents";
 
-export function SkillsPanel({ sheet, derived, onEdit, onRoll }: SheetSectionProps) {
+export const SkillsPanel = memo(function SkillsPanel({
+  sheet,
+  derived,
+  onEdit,
+  onRoll,
+}: SheetSectionProps) {
   return (
     <Panel variant="inner" className="p-5">
       <SectionHeader title="Perícias" icon="search" />
@@ -31,4 +38,4 @@ export function SkillsPanel({ sheet, derived, onEdit, onRoll }: SheetSectionProp
       </ul>
     </Panel>
   );
-}
+});

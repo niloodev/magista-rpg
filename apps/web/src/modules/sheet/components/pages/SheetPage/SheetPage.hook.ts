@@ -25,8 +25,9 @@ import { useSkeletonHintActions } from "@/modules/shell/providers";
 import { useApp, useAppStoreApi } from "@/modules/shell/store";
 import { useTableSocket } from "@/modules/table/providers";
 import { pingEntry, requestRoll } from "@/modules/table/services";
+import { useStableCallback } from "@/shared/hooks";
 
-import { NO_SHEET_ROLLS, SHEET_TABS_ID, UNSAVED_ACTION_ERROR } from "./SheetPage.constants";
+import { SHEET_TABS_ID, UNSAVED_ACTION_ERROR } from "./SheetPage.constants";
 import type { SheetPageProps } from "./SheetPage.types";
 
 /**
@@ -47,8 +48,6 @@ export function useSheetPage({ characterId, variant = "page" }: SheetPageProps) 
       ? entry
       : EMPTY_SHEET_ENTRY;
   });
-  const rolls = useApp((state) => (variant === "panel" ? NO_SHEET_ROLLS : state.table.rolls));
-  const rollsLoaded = useApp((state) => variant === "panel" || state.table.rollsLoaded);
   const { setHint } = useSkeletonHintActions();
   const connection = useApp((state) => state.table.connection);
   const [rollError, setRollError] = useState<string | null>(null);
@@ -126,39 +125,33 @@ export function useSheetPage({ characterId, variant = "page" }: SheetPageProps) 
     [store, characterId],
   );
 
-  const onRoll = useCallback(
-    async (roll: IRollKind) => {
-      if (!(await flush())) {
-        setRollError(UNSAVED_ACTION_ERROR);
-        return;
-      }
-      const result = await requestRoll({ socket, request: { characterId, roll } });
-      if (result.ok) {
-        setRollError(null);
-        setActiveRoll(result.roll);
-        return;
-      }
-      setRollError(result.error);
-    },
-    [characterId, flush, socket],
-  );
-
-  const onPing = useCallback(
-    async (entry: IPingEntry) => {
-      if (!(await flush())) {
-        setRollError(UNSAVED_ACTION_ERROR);
-        return;
-      }
-      const result = await pingEntry({ socket, request: { characterId, entry } });
-      if (!result.ok) {
-        setRollError(result.error);
-        return;
-      }
+  const onRoll = useStableCallback(async (roll: IRollKind) => {
+    if (!(await flush())) {
+      setRollError(UNSAVED_ACTION_ERROR);
+      return;
+    }
+    const result = await requestRoll({ socket, request: { characterId, roll } });
+    if (result.ok) {
       setRollError(null);
-      setPingedId(entry.id);
-    },
-    [characterId, flush, socket],
-  );
+      setActiveRoll(result.roll);
+      return;
+    }
+    setRollError(result.error);
+  });
+
+  const onPing = useStableCallback(async (entry: IPingEntry) => {
+    if (!(await flush())) {
+      setRollError(UNSAVED_ACTION_ERROR);
+      return;
+    }
+    const result = await pingEntry({ socket, request: { characterId, entry } });
+    if (!result.ok) {
+      setRollError(result.error);
+      return;
+    }
+    setRollError(null);
+    setPingedId(entry.id);
+  });
 
   useEffect(() => {
     if (pingedId === null) return;
@@ -201,8 +194,6 @@ export function useSheetPage({ characterId, variant = "page" }: SheetPageProps) 
     derived,
     saveStatus: sheetState.saveStatus,
     saveError: sheetState.saveError,
-    rolls,
-    rollsLoading: !rollsLoaded && connection !== "disconnected",
     connection,
     rollError,
     activeTab,
@@ -220,8 +211,8 @@ export function useSheetPage({ characterId, variant = "page" }: SheetPageProps) 
     onCloseRoll: () => setActiveRoll(null),
     onTabChange: setActiveTab,
     onEdit,
-    onRoll: (roll: IRollKind) => void onRoll(roll),
-    onPing: (entry: IPingEntry) => void onPing(entry),
+    onRoll,
+    onPing,
     pingedId,
     flush,
     onRetrySave: () => void flush(),

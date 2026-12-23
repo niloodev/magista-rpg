@@ -1,5 +1,7 @@
 "use client";
 
+import { memo } from "react";
+
 import { AbilityForm } from "@/modules/sheet/components/molecules";
 import { Button, Icon, Text } from "@/shared/components/atoms";
 import { ConfirmDialog, EditorModal, Panel, SectionHeader } from "@/shared/components/molecules";
@@ -9,7 +11,7 @@ import { useAbilitiesPanel } from "./AbilitiesPanel.hook";
 import type { AbilitiesPanelProps } from "./AbilitiesPanel.types";
 import { AbilityEntry } from "./subcomponents";
 
-export function AbilitiesPanel(props: AbilitiesPanelProps) {
+export const AbilitiesPanel = memo(function AbilitiesPanel(props: AbilitiesPanelProps) {
   const { sheet, derived, onRoll, list, title, entityLabel, icon, emptyLabel } = props;
   const { editor, openCreate, moveAbility, abilityName } = useAbilitiesPanel(props);
   const entries = sheet[list];
@@ -80,4 +82,4 @@ export function AbilitiesPanel(props: AbilitiesPanelProps) {
       />
     </Panel>
   );
-}
+});

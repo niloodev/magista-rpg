@@ -1,5 +1,7 @@
 "use client";
 
+import { memo } from "react";
+
 import { OPENING_ACTIONS } from "@magista/shared";
 
 import { BlockCard, OpeningAction } from "@/modules/sheet/components/molecules";
@@ -9,7 +11,7 @@ import { Panel, SectionHeader, Stepper } from "@/shared/components/molecules";
 
 import { useCombatPanel } from "./CombatPanel.hook";
 
-export function CombatPanel(props: SheetSectionProps) {
+export const CombatPanel = memo(function CombatPanel(props: SheetSectionProps) {
   const { blocks, openings, spend, setOpenings, pingedId } = useCombatPanel(props);
   return (
     <Panel variant="inner" className="p-5">
@@ -73,4 +75,4 @@ export function CombatPanel(props: SheetSectionProps) {
       </div>
     </Panel>
   );
-}
+});

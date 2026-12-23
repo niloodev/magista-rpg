@@ -1,7 +1,7 @@
 "use client";
 
 import { APP_VERSION } from "@/core/services/version";
-import { ArenaSkeleton } from "@/modules/arena/components";
+import { ArenaSkeleton } from "@/modules/arena/components/organisms/ArenaSkeleton";
 import { ARENA_ASSETS, ARENA_ASSET_TEXTS } from "@/modules/arena/arena.constants";
 import { ImageLibrarySkeleton } from "@/modules/images/components/organisms/ImageLibrarySkeleton";
 import { JournalPageSkeleton } from "@/modules/journal/components/organisms/JournalPageSkeleton";

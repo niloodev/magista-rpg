@@ -1,9 +1,17 @@
+import { memo } from "react";
+
 import { ResourceBar, RollBar } from "@/modules/sheet/components/molecules";
 import type { SheetSectionProps } from "@/modules/sheet/sheet.types";
 import { Checkbox } from "@/shared/components/atoms";
 import { Panel, SectionHeader } from "@/shared/components/molecules";
 
-export function VitalsPanel({ sheet, derived, onEdit, onRoll, isGm }: SheetSectionProps) {
+export const VitalsPanel = memo(function VitalsPanel({
+  sheet,
+  derived,
+  onEdit,
+  onRoll,
+  isGm,
+}: SheetSectionProps) {
   return (
     <Panel variant="inner" className="p-5">
       <SectionHeader title="Principal" icon="shield" />
@@ -62,4 +70,4 @@ export function VitalsPanel({ sheet, derived, onEdit, onRoll, isGm }: SheetSecti
       </div>
     </Panel>
   );
-}
+});

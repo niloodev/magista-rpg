@@ -1,5 +1,7 @@
 "use client";
 
+import { memo } from "react";
+
 import { TraitForm } from "@/modules/sheet/components/molecules";
 import { Button, Icon, Text } from "@/shared/components/atoms";
 import { ConfirmDialog, EditorModal, Panel, SectionHeader } from "@/shared/components/molecules";
@@ -9,7 +11,13 @@ import { useTraitsPanel } from "./TraitsPanel.hook";
 import type { TraitsPanelProps } from "./TraitsPanel.types";
 import { TraitEntry } from "./subcomponents";
 
-export function TraitsPanel({ sheet, onEdit, onPing, pingedId, addon }: TraitsPanelProps) {
+export const TraitsPanel = memo(function TraitsPanel({
+  sheet,
+  onEdit,
+  onPing,
+  pingedId,
+  addon,
+}: TraitsPanelProps) {
   const { editor, openCreate, moveTrait, traitName } = useTraitsPanel(onEdit);
   return (
     <Panel variant="inner" className="p-5">
@@ -78,4 +86,4 @@ export function TraitsPanel({ sheet, onEdit, onPing, pingedId, addon }: TraitsPa
       />
     </Panel>
   );
-}
+});
