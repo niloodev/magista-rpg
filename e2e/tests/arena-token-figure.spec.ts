@@ -12,7 +12,6 @@ import {
   setLiveScene,
 } from "../support/arena";
 import { GM, PLAYER } from "../support/env";
-import { e2eState } from "../support/fixtures";
 import { cleanImages, dropImageFile, imageField, uploadImage } from "../support/images";
 import { loginAs } from "../support/session";
 
@@ -209,9 +208,9 @@ test.describe("arena: token isométrico, menu do token, copiar e colar", () => {
   test("o Mestre escolhe o token isométrico e esconde o nome pelo modal Imagens da ficha", async ({
     page,
   }) => {
-    const { otherCharacterId } = e2eState();
-    const { name } = await payloadOf<{ name: string }>(
-      await gm.get(`/characters/${otherCharacterId}`),
+    const name = `${LIBRARY_PREFIX} Ficha`;
+    const { id: characterId } = await payloadOf<{ id: string }>(
+      await gm.post("/characters", { data: { name, folderId: null } }),
     );
     try {
       await loginAs(page, GM);
@@ -229,21 +228,18 @@ test.describe("arena: token isométrico, menu do token, copiar e colar", () => {
             figureUrl: string | null;
             tokenStyle: string;
             showTokenName: boolean;
-          }>(await gm.get(`/characters/${otherCharacterId}`));
+          }>(await gm.get(`/characters/${characterId}`));
           return [Boolean(character.figureUrl), character.tokenStyle, character.showTokenName];
         })
         .toEqual([true, "figure", false]);
       const placed = await payloadOf<{ token: FigureToken }>(
         await gm.post(`/arena/scenes/${sceneId}/tokens`, {
-          data: { characterId: otherCharacterId },
+          data: { characterId },
         }),
       );
       expect(placed.token).toMatchObject({ style: "figure", showName: false });
     } finally {
-      await gm.put(`/characters/${otherCharacterId}/token`, {
-        data: { style: "portrait", showName: true },
-      });
-      await gm.delete(`/characters/${otherCharacterId}/images/figure`);
+      await gm.delete(`/characters/${characterId}`);
     }
   });
 });

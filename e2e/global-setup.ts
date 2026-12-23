@@ -3,15 +3,19 @@ import { dirname } from "node:path";
 
 import { apiAs, payloadOf, type CharacterSummary } from "./support/api";
 import { GM, PLAYER } from "./support/env";
+import { cleanImages } from "./support/images";
 import { STATE_FILE } from "./support/state";
 
 const EMPTY_ATTRIBUTE = { value: null, proficient: false };
 
 /**
- * Resets the seed test character (never the real players) to a known sheet and records the ids the specs need.
+ * Resets the seed test character (never the real players) to a known sheet, removes the images left by earlier runs
+ * (the API refuses to delete an image used moments ago, so a spec cannot always clean its own) and records the ids the
+ * specs need. `otherCharacterId` is a real sheet: specs may read it or place its token, never change it.
  */
 export default async function globalSetup(): Promise<void> {
   const gm = await apiAs(GM);
+  await cleanImages(gm, "E2E ");
   const characters = await payloadOf<CharacterSummary[]>(await gm.get("/characters"));
   const player = characters.find(
     (character) => character.name.toLowerCase() === PLAYER.login.toLowerCase(),

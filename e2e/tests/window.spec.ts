@@ -1,20 +1,12 @@
 import { expect, test } from "@playwright/test";
 
-import { apiAs, payloadOf, type CharacterSummary } from "../support/api";
 import { GM, PLAYER } from "../support/env";
+import { e2eState } from "../support/fixtures";
 import { loginAs, openSheet } from "../support/session";
-
-async function playerCharacterId(): Promise<string> {
-  const player = await apiAs(PLAYER);
-  const [character] = await payloadOf<CharacterSummary[]>(await player.get("/characters"));
-  await player.dispose();
-  if (!character) throw new Error("O jogador do seed não tem ficha liberada.");
-  return character.id;
-}
 
 test.describe("ficha em janela", () => {
   test("abre a ficha numa janela própria, sem a moldura da página", async ({ page }) => {
-    const id = await playerCharacterId();
+    const { playerCharacterId: id } = e2eState();
     await loginAs(page, PLAYER);
     await openSheet(page, id);
     const popupPromise = page.waitForEvent("popup");
@@ -29,7 +21,7 @@ test.describe("ficha em janela", () => {
   });
 
   test("edição na janela aparece na aba principal em tempo real", async ({ page }) => {
-    const id = await playerCharacterId();
+    const { playerCharacterId: id } = e2eState();
     await loginAs(page, PLAYER);
     await openSheet(page, id);
     const popupPromise = page.waitForEvent("popup");
@@ -49,7 +41,7 @@ test.describe("ficha em janela", () => {
   test("a biblioteca abre a ficha em janela pela linha, para Mestre e jogador", async ({
     page,
   }) => {
-    const id = await playerCharacterId();
+    const { playerCharacterId: id } = e2eState();
     for (const account of [GM, PLAYER]) {
       await loginAs(page, account);
       const button = page
