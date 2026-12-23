@@ -74,7 +74,7 @@ Sem Classe, Arcanista, Vanguardista, Caçador, Médium, Rúnico, Liturgista, Fad
 
 ## Subida de nível (só o Mestre)
 
-- Feita pelo modal "Subir de nível" da ficha (botão bloqueado para jogadores). O servidor rola **Dado de Vida** (tabela da classe ± mod CON) e **Dado de Sanidade** (`13 + 1d7 + mod SAB`), soma os resultados na Vida máxima e na Sanidade máxima (e opcionalmente nas atuais) e sobe o nível em 1 (máximo 99). Regras em `buildLevelUpSpec` / `applyLevelUp` (shared), endpoint `POST /characters/:id/level-up`.
+- Feita pelo modal "Subir de nível" da ficha (para jogadores, no lugar do botão há o texto "O Mestre sobe o nível."). O servidor rola **Dado de Vida** (tabela da classe ± mod CON) e **Dado de Sanidade** (`13 + 1d7 + mod SAB`), soma os resultados na Vida máxima e na Sanidade máxima (e opcionalmente nas atuais) e sobe o nível em 1 (máximo 99). Regras em `buildLevelUpSpec` / `applyLevelUp` (shared), endpoint `POST /characters/:id/level-up`.
 - **Campos só do Mestre**: classe, nível, Vida máxima e Sanidade máxima. O servidor recusa (403) qualquer salvamento de jogador que altere esses campos (`touchesGmOnlyFields`).
 
 ## Perícias (21)

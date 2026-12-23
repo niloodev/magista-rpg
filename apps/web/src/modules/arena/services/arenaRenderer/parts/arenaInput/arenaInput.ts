@@ -60,6 +60,7 @@ export class ArenaInput {
       if (!this.board.tokens.has(tokenId)) return;
       this.cancelGesture();
       this.swallowNextMenu();
+      this.swallowRelease();
       this.board.options.callbacks.onTokenMenu(tokenId, client);
     },
   );
@@ -474,6 +475,21 @@ export class ArenaInput {
     };
     window.addEventListener("contextmenu", swallow, true);
     window.setTimeout(() => window.removeEventListener("contextmenu", swallow, true), 600);
+  }
+
+  /**
+   * Stops the mouse events the browser makes up when the finger of a long press lifts: they would take the focus out
+   * of the menu that just opened.
+   */
+  private swallowRelease(): void {
+    const { canvas } = this.board.app;
+    const release = (event: TouchEvent) => {
+      if (event.type === "touchend" && event.cancelable) event.preventDefault();
+      canvas.removeEventListener("touchend", release);
+      canvas.removeEventListener("touchcancel", release);
+    };
+    canvas.addEventListener("touchend", release, { passive: false });
+    canvas.addEventListener("touchcancel", release);
   }
 
   preventMenu = (event: Event): void => {

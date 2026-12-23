@@ -18,6 +18,9 @@ const readWorld = async (api: APIRequestContext, preview = false) =>
 const setWorldLive = async (gm: APIRequestContext, live: boolean) =>
   payloadOf(await gm.put("/arena/world/live", { data: { live } }));
 
+/** Two Arenas open at once, both drawn without a GPU. */
+const TWO_ARENAS_TIMEOUT_MS = 90_000;
+
 test.describe("arena: Mapa Mundi", () => {
   let gm: APIRequestContext;
   let player: APIRequestContext;
@@ -40,6 +43,7 @@ test.describe("arena: Mapa Mundi", () => {
   test("o Mestre abre o Mapa Mundi em prévia e coloca no ar; o jogador move o token do grupo", async ({
     browser,
   }) => {
+    test.setTimeout(TWO_ARENAS_TIMEOUT_MS);
     const gmPage = await (await browser.newContext()).newPage();
     await loginAs(gmPage, GM);
     await openArena(gmPage);

@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type APIRequestContext } from "@playwright/test";
+import { expect, type APIRequestContext, type Page } from "@playwright/test";
 
 import { apiAs, payloadOf } from "../support/api";
 import {
@@ -25,6 +25,15 @@ const SCENE = "Arena de teste";
 const ROLLS_PANEL = 340;
 
 const SIDEBAR = 360;
+
+/** Middle of the map between the two open panels, where "Meus tokens" centers a token. */
+function mapCenter(page: Page): { x: number; y: number } {
+  const viewport = page.viewportSize() ?? { width: 1440, height: 900 };
+  return {
+    x: ROLLS_PANEL + (viewport.width - ROLLS_PANEL - SIDEBAR) / 2,
+    y: 56 + (viewport.height - 56) / 2,
+  };
+}
 
 test.describe("arena", () => {
   let gm: APIRequestContext;
@@ -152,11 +161,7 @@ test.describe("arena", () => {
     await openArena(page);
     const before = (await readArena(gm, sceneId)).tokens.find((token) => token.id === own.id);
     await page.getByRole("navigation", { name: "Meus tokens" }).getByRole("button").click();
-    const viewport = page.viewportSize() ?? { width: 1440, height: 900 };
-    const center = {
-      x: ROLLS_PANEL + (viewport.width - ROLLS_PANEL - SIDEBAR) / 2,
-      y: 56 + (viewport.height - 56) / 2,
-    };
+    const center = mapCenter(page);
     await page.mouse.move(center.x, center.y);
     await page.mouse.down();
     await page.mouse.move(center.x + 60, center.y + 40, { steps: 6 });
@@ -167,6 +172,54 @@ test.describe("arena", () => {
         async () => (await readArena(gm, sceneId)).tokens.find((token) => token.id === own.id)?.x,
       )
       .toBeGreaterThan((before?.x ?? 0) + 20);
+  });
+
+  test("no toque, segurar o token abre o menu com o foco nele e arrastar move o token", async ({
+    page,
+  }) => {
+    await loginAs(page, PLAYER);
+    await openArena(page);
+    await page.getByRole("navigation", { name: "Meus tokens" }).getByRole("button").click();
+    const center = mapCenter(page);
+    const session = await page.context().newCDPSession(page);
+    const touch = (type: "touchStart" | "touchMove" | "touchEnd", x = center.x) =>
+      session.send("Input.dispatchTouchEvent", {
+        type,
+        touchPoints: type === "touchEnd" ? [] : [{ x, y: center.y }],
+      });
+
+    await touch("touchStart");
+    const menu = page.getByRole("menu", { name: /^Ações de/ });
+    await expect(menu).toBeVisible();
+    await touch("touchEnd");
+    await page.waitForTimeout(300);
+    await expect(menu.getByRole("menuitem").first()).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(menu).toHaveCount(0);
+
+    const stored = async () =>
+      (await readArena(gm, sceneId)).tokens.find((token) => token.id === own.id)?.x ?? 0;
+    const before = await stored();
+    await touch("touchStart");
+    for (let step = 1; step <= 6; step += 1) await touch("touchMove", center.x - step * 15);
+    await touch("touchEnd");
+    await expect.poll(stored).toBeLessThan(before - 20);
+    await expect(menu).toHaveCount(0);
+  });
+
+  test("numa tela estreita a Arena mostra um painel lateral por vez", async ({ page }) => {
+    await page.setViewportSize({ width: 1100, height: 800 });
+    await loginAs(page, PLAYER);
+    await openArena(page);
+    const rolls = page.getByRole("complementary", { name: "Rolagens da mesa" });
+    const sidebar = page.getByRole("complementary", { name: "Barra lateral da Arena" });
+    await expect(sidebar).toBeVisible();
+    await expect(rolls).toHaveCount(0);
+    await page.getByRole("button", { name: "Abrir rolagens" }).click();
+    await expect(rolls).toBeVisible();
+    await expect(sidebar).toHaveCount(0);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await expect(rolls).toBeVisible();
   });
 
   test("o Mestre vê os ocultos e a cena sai do ar ao vivo para o jogador", async ({ browser }) => {

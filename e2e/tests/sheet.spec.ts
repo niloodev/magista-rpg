@@ -103,6 +103,8 @@ test.describe("ficha", () => {
     await page.getByRole("button", { name: /Rolar teste de Força/ }).click();
     await expect(page.getByText(/a ação não foi feita/)).toBeVisible();
     await expect(page.getByRole("button", { name: "Fechar (Esc)" })).toHaveCount(0);
+    await page.getByRole("button", { name: "Fechar aviso" }).click();
+    await expect(page.getByText(/a ação não foi feita/)).toHaveCount(0);
     await page.unroute(/\/characters\/[^/]+\/sheet$/);
     await page.getByRole("button", { name: "Tentar de novo" }).click();
     await expect(page.getByText("Salvo", { exact: true })).toBeVisible();
