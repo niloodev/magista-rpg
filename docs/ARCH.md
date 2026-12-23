@@ -68,6 +68,7 @@ Toda unidade é uma pasta e só é acessada pelo seu `index.ts`.
 | `X.context.tsx`  | Context + provider + accessor com guarda (stores)                                                                       |
 | `X.test.ts`      | Testes (Vitest) ao lado da unidade                                                                                      |
 | `subcomponents/` | Filhos usados só por este pai, mesma anatomia, com barrel próprio                                                       |
+| `parts/`         | Partes de uma unidade grande (controller, serviço, hook), usadas só por ela, cada uma na sua pasta                      |
 | `index.ts`       | API pública: `export * from "./X"; export type ...`                                                                     |
 
 Nomes: componentes/pages/providers em `PascalCase/`; hooks, services e slices em `camelCase/`; arquivos de domínio em minúsculo (`account.ts`, `account.types.ts`). Interfaces de domínio com prefixo `I` (`IAccount`, `IAccountModels`, `IAuthController`), constantes em `UPPER_SNAKE`, catálogos `xErrors`, slices `createXSlice` e `defaultXState`.
