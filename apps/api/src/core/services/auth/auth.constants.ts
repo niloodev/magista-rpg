@@ -4,6 +4,13 @@ export { SESSION_COOKIE_NAME };
 
 export const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7;
 
+/** Remembers, for months, which browser already signed in to an account (it opens nothing by itself). */
+export const DEVICE_COOKIE_NAME = "magista_device";
+
+export const DEVICE_TTL_SECONDS = 60 * 60 * 24 * 180;
+
+export const DEVICE_TOKEN_AUDIENCE = "device";
+
 export const PASSWORD_ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789";
 
 export const PASSWORD_LENGTH = 10;

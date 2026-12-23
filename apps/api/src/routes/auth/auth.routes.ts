@@ -1,5 +1,7 @@
+import { randomUUID } from "node:crypto";
+
 import { isErrorResult } from "@magista/shared";
-import { Router, type CookieOptions } from "express";
+import { Router, type CookieOptions, type Request, type Response } from "express";
 
 import { accountEmailController } from "@/core/controllers/accountEmail";
 import {
@@ -9,7 +11,15 @@ import {
   logout,
   quickLogin,
 } from "@/core/controllers/auth";
-import { SESSION_COOKIE_NAME, SESSION_TTL_SECONDS } from "@/core/services/auth";
+import { toLoginKey } from "@/core/models/account";
+import {
+  DEVICE_COOKIE_NAME,
+  DEVICE_TTL_SECONDS,
+  SESSION_COOKIE_NAME,
+  SESSION_TTL_SECONDS,
+  signDeviceToken,
+  verifyDeviceToken,
+} from "@/core/services/auth";
 import { getEnv } from "@/core/services/env";
 import {
   confirmationEmailRateLimit,
@@ -36,6 +46,19 @@ function sessionCookieOptions(): CookieOptions {
   };
 }
 
+/**
+ * Marks this browser as used by the account, so strangers sharing the IP cannot lock its player out of the login.
+ */
+function rememberDevice(req: Request, res: Response, accountLogin: string): void {
+  const current: unknown = req.cookies?.[DEVICE_COOKIE_NAME];
+  const login = toLoginKey(accountLogin);
+  if (typeof current === "string" && verifyDeviceToken(current)?.login === login) return;
+  res.cookie(DEVICE_COOKIE_NAME, signDeviceToken({ id: randomUUID(), login }), {
+    ...sessionCookieOptions(),
+    maxAge: DEVICE_TTL_SECONDS * 1000,
+  });
+}
+
 export const authRoutes = Router();
 
 authRoutes.post("/login", loginIpRateLimit, loginRateLimit, async (req, res) => {
@@ -45,6 +68,7 @@ authRoutes.post("/login", loginIpRateLimit, loginRateLimit, async (req, res) => 
     return;
   }
   res.cookie(SESSION_COOKIE_NAME, result.payload.token, sessionCookieOptions());
+  rememberDevice(req, res, result.payload.session.account.login);
   res.json({ message: result.message, payload: result.payload.session });
 });
 
@@ -56,11 +80,13 @@ if (isQuickLoginEnabled()) {
       return;
     }
     res.cookie(SESSION_COOKIE_NAME, result.payload.token, sessionCookieOptions());
+    rememberDevice(req, res, result.payload.session.account.login);
     res.json({ message: result.message, payload: result.payload.session });
   });
 }
 
-authRoutes.get("/me", requireAuth, (_req, res: AuthedResponse) => {
+authRoutes.get("/me", requireAuth, (req, res: AuthedResponse) => {
+  rememberDevice(req, res, res.locals.auth.session.account.login);
   res.json({ message: "Sessão ativa", payload: res.locals.auth.session });
 });
 

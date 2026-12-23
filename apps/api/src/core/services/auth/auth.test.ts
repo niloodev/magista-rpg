@@ -7,8 +7,10 @@ import {
   generateAccountToken,
   hashAccountToken,
   hashPassword,
+  signDeviceToken,
   signSessionToken,
   verifyAgainstDummy,
+  verifyDeviceToken,
   verifyPassword,
   verifySessionToken,
 } from "./auth";
@@ -30,6 +32,14 @@ describe("auth service", () => {
     expect(verifySessionToken(jwt.sign({ sub: "acc", ver: 0 }, "y".repeat(40)))).toBeNull();
     const none = jwt.sign({ sub: "acc", ver: 0 }, "", { algorithm: "none" });
     expect(verifySessionToken(none)).toBeNull();
+  });
+
+  it("never takes a device token for a session, nor the other way around", () => {
+    const device = signDeviceToken({ id: "d1", login: "lyra" });
+    expect(verifyDeviceToken(device)).toEqual({ id: "d1", login: "lyra" });
+    expect(verifySessionToken(device)).toBeNull();
+    expect(verifyDeviceToken(signSessionToken({ sub: "acc", ver: 0 }))).toBeNull();
+    expect(verifyDeviceToken(`${device}x`)).toBeNull();
   });
 
   it("creates unique link tokens in the shared format and stores only their digest", () => {

@@ -5,7 +5,7 @@ import helmet from "helmet";
 
 import { getEnv } from "@/core/services/env";
 import { MEDIA_ROUTE } from "@/core/services/media";
-import { apiRateLimit, errorHandler, notFoundHandler } from "@/middlewares";
+import { apiRateLimit, errorHandler, mediaRateLimit, notFoundHandler } from "@/middlewares";
 import {
   accountRoutes,
   arenaRoutes,
@@ -27,12 +27,12 @@ export function createApp(): Express {
   app.disable("x-powered-by");
   app.set("trust proxy", getEnv().TRUST_PROXY);
   app.use(helmet({ crossOriginResourcePolicy: { policy: "same-site" } }));
-  app.use(apiRateLimit);
   app.use(cors({ origin: getEnv().WEB_ORIGIN, credentials: true }));
-  app.use(MEDIA_ROUTE, mediaRoutes);
-  app.use(express.json({ limit: "1mb" }));
-  app.use(cookieParser());
   app.use("/health", healthRoutes);
+  app.use(cookieParser());
+  app.use(MEDIA_ROUTE, mediaRateLimit, mediaRoutes);
+  app.use(apiRateLimit);
+  app.use(express.json({ limit: "1mb" }));
   app.use("/auth", authRoutes);
   app.use("/characters", characterRoutes);
   app.use("/folders", folderRoutes);

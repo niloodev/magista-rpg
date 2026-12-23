@@ -24,6 +24,10 @@ export const WRONG_PASSWORD_STATUS = 403;
 
 export const API_WINDOW_MS = 60 * 1000;
 
+/** Per signed-in account, known browser or, for strangers, IP. */
 export const API_MAX_REQUESTS = 600;
+
+/** Images have their own ceiling: opening a scene asks for hundreds at once. */
+export const MEDIA_MAX_REQUESTS = 3000;
 
 export const RATE_LIMIT_ERROR = "Muitas tentativas. Aguarde alguns minutos e tente de novo.";

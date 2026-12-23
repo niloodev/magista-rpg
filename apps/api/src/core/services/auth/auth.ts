@@ -7,13 +7,15 @@ import { getEnv } from "@/core/services/env";
 
 import {
   ACCOUNT_TOKEN_BYTES,
+  DEVICE_TOKEN_AUDIENCE,
+  DEVICE_TTL_SECONDS,
   DUMMY_PASSWORD_HASH,
   JWT_ALGORITHM,
   PASSWORD_ALPHABET,
   PASSWORD_LENGTH,
   SESSION_TTL_SECONDS,
 } from "./auth.constants";
-import type { ISessionTokenPayload } from "./auth.types";
+import type { IKnownDevice, ISessionTokenPayload } from "./auth.types";
 
 /**
  * Hashes a plain password with argon2id.
@@ -50,7 +52,36 @@ export function verifySessionToken(token: string): ISessionTokenPayload | null {
   try {
     const decoded = jwt.verify(token, getEnv().JWT_SECRET, { algorithms: [JWT_ALGORITHM] });
     if (typeof decoded === "string" || typeof decoded.sub !== "string") return null;
+    if (decoded.aud !== undefined) return null;
     return { sub: decoded.sub, ver: typeof decoded.ver === "number" ? decoded.ver : -1 };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Signs the token that marks a browser as already used by a login. It is not a session: it only keeps strangers from
+ * using up the sign-in attempts of whoever plays on that browser.
+ */
+export function signDeviceToken({ id, login }: IKnownDevice): string {
+  return jwt.sign({ sub: login, jti: id }, getEnv().JWT_SECRET, {
+    algorithm: JWT_ALGORITHM,
+    audience: DEVICE_TOKEN_AUDIENCE,
+    expiresIn: DEVICE_TTL_SECONDS,
+  });
+}
+
+/**
+ * Reads a device token, or null when invalid, expired or of another kind.
+ */
+export function verifyDeviceToken(token: string): IKnownDevice | null {
+  try {
+    const decoded = jwt.verify(token, getEnv().JWT_SECRET, {
+      algorithms: [JWT_ALGORITHM],
+      audience: DEVICE_TOKEN_AUDIENCE,
+    });
+    if (typeof decoded === "string" || !decoded.sub || !decoded.jti) return null;
+    return { id: decoded.jti, login: decoded.sub };
   } catch {
     return null;
   }
