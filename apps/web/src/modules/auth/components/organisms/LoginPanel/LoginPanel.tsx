@@ -28,7 +28,7 @@ export function LoginPanel() {
   return (
     <Panel variant="glass" brackets className="w-full">
       <div className="relative z-10 px-9 pt-10 pb-8">
-        <h1 className="sr-only">Magista: acesso à ficha do jogador</h1>
+        <h1 className="sr-only">Magista: entrar na mesa</h1>
         <div className="-mt-2 flex justify-center">
           <Image
             src="/logo.webp"

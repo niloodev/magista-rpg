@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page, type Route } from "@playwright/test";
 
 import { openArena } from "../support/arena";
 import { API_URL, PLAYER } from "../support/env";
@@ -55,6 +55,53 @@ test.describe("telas de erro", () => {
     await page.goto(`/ficha/${playerCharacterId}`);
     await page.getByRole("link", { name: "Ir para a mesa" }).click();
     await expect(page.getByText("Conectado", { exact: true })).toBeVisible();
+  });
+
+  test("falha ao salvar aparece à vista, longe do topo, e Tentar de novo salva", async ({
+    page,
+  }) => {
+    const { playerCharacterId } = e2eState();
+    await loginAs(page, PLAYER);
+    await page.goto(`/ficha/${playerCharacterId}`);
+    await expect(page.locator("#sheet-tab-geral")).toBeVisible();
+    await expect(page).toHaveTitle(/^(?!Ficha).+ · Magista$/);
+    const url = `${API_URL}/characters/${playerCharacterId}/**`;
+    const offline = (route: Route) =>
+      route.request().method() === "GET" ? route.fallback() : route.abort();
+    await page.route(url, offline);
+    await page.getByRole("button", { name: "Aumentar Aberturas" }).first().click();
+    const retry = page.getByRole("alert").getByRole("button", { name: "Tentar de novo" });
+    await expect(retry).toBeVisible();
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight / 2));
+    await expect(retry).toBeInViewport();
+    await page.unroute(url, offline);
+    await retry.click();
+    await expect(retry).toHaveCount(0);
+    await expect(page.getByText("Salvo")).toBeVisible();
+    await page.getByRole("button", { name: "Diminuir Aberturas" }).first().click();
+    await expect(page.getByText("Salvo")).toBeVisible();
+  });
+
+  test("ficha e biblioteca que não carregam voltam com Tentar de novo", async ({ page }) => {
+    const { playerCharacterId } = e2eState();
+    await loginAs(page, PLAYER);
+    const fail = (route: Route) => route.abort();
+    const sheetUrl = `${API_URL}/characters/${playerCharacterId}`;
+    await page.route(sheetUrl, fail);
+    await page.goto(`/ficha/${playerCharacterId}`);
+    await expect(page.getByRole("link", { name: "Voltar para a mesa" })).toBeVisible();
+    await page.unroute(sheetUrl, fail);
+    await page.getByRole("button", { name: "Tentar de novo" }).click();
+    await expect(page.locator("#sheet-tab-geral")).toBeVisible();
+
+    const libraryUrl = `${API_URL}/library`;
+    await page.route(libraryUrl, fail);
+    await page.goto("/mesa");
+    const retry = page.getByRole("alert").getByRole("button", { name: "Tentar de novo" });
+    await expect(retry).toBeVisible();
+    await page.unroute(libraryUrl, fail);
+    await retry.click();
+    await expect(page.getByRole("list", { name: "Suas fichas" })).toBeVisible();
   });
 
   test("um endereço que não existe leva de volta para a mesa", async ({ page }) => {

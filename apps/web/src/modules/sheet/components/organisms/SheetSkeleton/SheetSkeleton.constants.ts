@@ -4,7 +4,7 @@ import type { ResourceTone, RollBarTone } from "@/modules/sheet/components/molec
 
 export const SHEET_SKELETON_LABEL = "Carregando ficha...";
 
-export const SHEET_SKELETON_TITLE = "Ficha do jogador";
+export const SHEET_SKELETON_TITLE = "Ficha do personagem";
 
 export const HEADER_FACT_LABELS = ["Classe", "Nível", "Alinhamento", "Variação"] as const;
 

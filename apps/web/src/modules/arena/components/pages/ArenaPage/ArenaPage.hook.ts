@@ -745,6 +745,7 @@ export function useArenaPage() {
         title: fillMode === "hide" ? WORLD_TEXTS.confirmHideTitle : WORLD_TEXTS.confirmRevealTitle,
         message:
           fillMode === "hide" ? WORLD_TEXTS.confirmHideMessage : WORLD_TEXTS.confirmRevealMessage,
+        icon: fillMode === "hide" ? ("eye-off" as const) : ("eye" as const),
         confirmLabel: fillMode === "hide" ? WORLD_TEXTS.hideAll : WORLD_TEXTS.revealAll,
       }
     : null;

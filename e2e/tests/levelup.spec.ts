@@ -11,7 +11,8 @@ test.describe("subida de nível", () => {
     const { playerCharacterId } = e2eState();
     await loginAs(page, PLAYER);
     await openSheet(page, playerCharacterId);
-    await expect(page.getByRole("button", { name: "Subir de nível" })).toBeDisabled();
+    await expect(page.getByText("O Mestre sobe o nível.")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Subir de nível" })).toHaveCount(0);
     await expect(page.getByRole("textbox", { name: "Vida máxima" })).toBeDisabled();
     await page.getByRole("button", { name: "Editar identidade" }).click();
     await expect(page.locator("dialog[open] select[id$='-class']")).toBeDisabled();

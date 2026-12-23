@@ -25,6 +25,7 @@ export function MarkedSharedTrait({ characterId }: MarkedSharedTraitProps) {
         title={MARKED_TEXTS.stopConfirmTitle}
         message={MARKED_TEXTS.stopConfirmMessage}
         confirmLabel={STOP_LABEL}
+        icon="x"
         onConfirm={confirmStop}
         onCancel={cancelStop}
       />

@@ -74,3 +74,5 @@ export const SHEET_MAIN_CLASSES: Record<SheetVariant, string> = {
   window: "relative isolate min-h-screen bg-void-900 px-4 pb-10",
   panel: "relative bg-void-900 px-4 pb-6",
 };
+
+export const LEVEL_UP_LOCKED_TEXT = "O Mestre sobe o nível.";

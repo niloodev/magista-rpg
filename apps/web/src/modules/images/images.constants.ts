@@ -129,7 +129,7 @@ export const IMAGE_TEXTS = {
     count === 1 ? "1 imagem selecionada" : `${count} imagens selecionadas`,
   clearSelection: "Limpar seleção",
   pickerTitle: (use: string) => `Escolher ${use} da biblioteca`,
-  pickerDescription: "Clique numa imagem para escolher; duplo clique usa na hora.",
+  pickerDescription: "Toque ou clique numa imagem para escolher; duplo clique usa na hora.",
   usePicked: "Usar imagem",
   fromLibrary: "Escolher da biblioteca",
   pickedFromLibrary: (name: string) => `Da biblioteca: ${name}`,

@@ -59,6 +59,10 @@ Imagens: o Mestre envia **avatar** (rosto, retratos e futuro token da Arena) e *
 - **Nova ficha**: o modal ganha os campos Avatar e Arte (opcionais) abaixo de nome e pasta. Se um envio falhar, a ficha fica criada e o modal "Imagens" abre com o erro.
 - **Modal "Imagens"** (`CharacterImagesDialog`): uma caixa `bg-black/30` por imagem com o campo e a descrição do uso; nada é enviado até "Salvar imagens". Aberto pelo item "Imagens" do menu da ficha (biblioteca) e pelo botão `secondary sm` "Imagens" no cabeçalho da ficha, só para o Mestre (o skeleton do cabeçalho do Mestre tem o mesmo botão).
 
+## Erros à vista
+
+Falha ao salvar ou ao rolar aparece no `SheetAlerts`, preso à base da área visível (o clique que falhou pode estar longe do topo): salvar traz "Tentar de novo", rolar traz "Fechar aviso". A ficha que não carrega mostra "Tentar de novo" e o caminho de volta (na janela, "Fechar janela"). O título da aba do navegador vira "Nome · Magista".
+
 ## Ficha em janela (popout)
 
 Janelas (popout): `core/services/windows` (`openPopout({ kind, id })`, registro `POPOUT_ROUTES`) abre uma tela numa janela própria do navegador, nomeada por item (abrir de novo foca a mesma janela; com popup bloqueado cai para nova aba). Hoje só a ficha: rota `(table)/janela/ficha/[characterId]` com `SheetPage variant="window"` (sem "Voltar para a mesa" nem o botão de janela; `SheetSkeleton` e `RouteSkeleton` seguem a variante). Botão `PopoutButton` (`modules/shell/components`) na barra de status da ficha e em cada linha da biblioteca. Cada janela tem socket e `CLIENT_ID` próprios, então edições aparecem nas outras pelo `character:updated`. Novos tipos de janela entram em `POPOUT_ROUTES`. Dentro da Arena a ficha também abre em janelas flutuantes (ver "Fichas na Arena" abaixo).

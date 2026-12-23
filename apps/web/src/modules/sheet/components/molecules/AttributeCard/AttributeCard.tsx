@@ -1,6 +1,6 @@
 import { formatSigned } from "@/modules/sheet/sheet.utils";
 import { Checkbox, Icon } from "@/shared/components/atoms";
-import { Stepper } from "@/shared/components/molecules";
+import { Stepper, HintTrigger } from "@/shared/components/molecules";
 
 import type { AttributeCardProps } from "./AttributeCard.types";
 
@@ -46,12 +46,12 @@ export function AttributeCard({
         label={`Valor de ${name}`}
       />
       <div className="flex w-full items-center justify-between gap-2 border-t border-white/10 pt-2">
-        <span
-          className="font-sans text-sm text-muted-strong"
-          title="Classe de Dificuldade do atributo"
+        <HintTrigger
+          text={`Classe de Dificuldade do atributo: ${derived.dc}`}
+          className="min-h-8 font-sans text-sm text-muted-strong"
         >
           CD <span className="font-serif text-lg text-foreground">{derived.dc}</span>
-        </span>
+        </HintTrigger>
         <Checkbox
           checked={proficient}
           onCheckedChange={onProficientChange}

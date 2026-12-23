@@ -16,7 +16,7 @@ export const AttributesPanel = memo(function AttributesPanel({
     <Panel variant="inner" className="p-5">
       <SectionHeader title="Atributos" icon="sparkles" />
       <p className="mb-4 font-sans text-sm text-muted-strong">
-        Clique no modificador para rolar o teste.
+        Toque ou clique no modificador para rolar o teste.
       </p>
       <div className="grid grid-cols-2 gap-3 @min-[37rem]:grid-cols-3 @min-[93rem]:grid-cols-6">
         {ATTRIBUTE_KEYS.map((key) => (

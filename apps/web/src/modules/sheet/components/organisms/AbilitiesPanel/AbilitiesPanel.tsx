@@ -3,8 +3,14 @@
 import { memo } from "react";
 
 import { AbilityForm } from "@/modules/sheet/components/molecules";
-import { Button, Icon, Text } from "@/shared/components/atoms";
-import { ConfirmDialog, EditorModal, Panel, SectionHeader } from "@/shared/components/molecules";
+import { Button, Icon } from "@/shared/components/atoms";
+import {
+  ConfirmDialog,
+  EditorModal,
+  Panel,
+  SectionHeader,
+  EmptyHint,
+} from "@/shared/components/molecules";
 import { SortableList } from "@/shared/components/organisms";
 
 import { useAbilitiesPanel } from "./AbilitiesPanel.hook";
@@ -12,7 +18,7 @@ import type { AbilitiesPanelProps } from "./AbilitiesPanel.types";
 import { AbilityEntry } from "./subcomponents";
 
 export const AbilitiesPanel = memo(function AbilitiesPanel(props: AbilitiesPanelProps) {
-  const { sheet, derived, onRoll, list, title, entityLabel, icon, emptyLabel } = props;
+  const { sheet, derived, onRoll, list, title, entityLabel, icon, emptyLabel, emptyHint } = props;
   const { editor, openCreate, moveAbility, abilityName } = useAbilitiesPanel(props);
   const entries = sheet[list];
   const formId = `${list}-form`;
@@ -33,9 +39,7 @@ export const AbilitiesPanel = memo(function AbilitiesPanel(props: AbilitiesPanel
         }
       />
       {entries.length === 0 ? (
-        <Text variant="lore" className="py-4 text-center">
-          {emptyLabel}
-        </Text>
+        <EmptyHint title={emptyLabel} hint={emptyHint} />
       ) : (
         <SortableList
           label={title}

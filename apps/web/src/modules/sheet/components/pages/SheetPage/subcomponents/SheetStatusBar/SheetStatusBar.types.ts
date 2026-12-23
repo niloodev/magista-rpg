@@ -6,8 +6,5 @@ export interface SheetStatusBarProps {
   characterId: string;
   characterName: string;
   saveStatus: SaveStatus;
-  saveError: string | null;
   connection: ConnectionStatus;
-  rollError: string | null;
-  onRetrySave: () => void;
 }

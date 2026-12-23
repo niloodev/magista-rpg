@@ -13,10 +13,7 @@ export function SheetStatusBar({
   characterId,
   characterName,
   saveStatus,
-  saveError,
   connection,
-  rollError,
-  onRetrySave,
 }: SheetStatusBarProps) {
   return (
     <div className="mb-4 flex min-h-9 flex-wrap items-center gap-x-6 gap-y-2 font-sans text-sm text-muted-strong">
@@ -35,24 +32,8 @@ export function SheetStatusBar({
         <LatencyBadge connected={connection === "connected"} />
       </span>
       <span aria-live="polite" className={saveStatus === "error" ? "text-error" : ""}>
-        {saveStatus === "error"
-          ? (saveError ?? SAVE_STATUS_LABELS.error)
-          : SAVE_STATUS_LABELS[saveStatus]}
-        {saveStatus === "error" && (
-          <button
-            type="button"
-            onClick={onRetrySave}
-            className="ml-2 inline-flex min-h-8 cursor-pointer items-center text-accent-text underline"
-          >
-            Tentar de novo
-          </button>
-        )}
+        {SAVE_STATUS_LABELS[saveStatus]}
       </span>
-      {rollError && (
-        <span role="alert" className="text-error">
-          {rollError}
-        </span>
-      )}
       {variant === "page" && (
         <span className="ml-auto">
           <PopoutButton

@@ -126,6 +126,7 @@ export function MarkedSoulPanel(props: MarkedSoulPanelProps) {
         title={MARKED_TEXTS.stopConfirmTitle}
         message={MARKED_TEXTS.stopConfirmMessage}
         confirmLabel={STOP_LABEL}
+        icon="x"
         onConfirm={confirmStop}
         onCancel={cancelStop}
       />

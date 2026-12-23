@@ -1,11 +1,18 @@
 "use client";
 
 import { TraitForm } from "@/modules/sheet/components/molecules";
-import { Button, Icon, Text } from "@/shared/components/atoms";
-import { ConfirmDialog, EditorModal, Panel, SectionHeader } from "@/shared/components/molecules";
+import { Button, Icon } from "@/shared/components/atoms";
+import {
+  ConfirmDialog,
+  EditorModal,
+  Panel,
+  SectionHeader,
+  EmptyHint,
+} from "@/shared/components/molecules";
 import { SortableList } from "@/shared/components/organisms";
 
 import { useTraitsPanel } from "./TraitsPanel.hook";
+import { TRAITS_EMPTY_HINT } from "./TraitsPanel.constants";
 import type { TraitsPanelProps } from "./TraitsPanel.types";
 import { TraitEntry } from "./subcomponents";
 
@@ -29,9 +36,7 @@ export function TraitsPanel({ sheet, onEdit, onPing, pingedId, addon }: TraitsPa
       />
       {addon}
       {sheet.traits.length === 0 ? (
-        <Text variant="lore" className="py-4 text-center">
-          Nenhum traço registrado.
-        </Text>
+        <EmptyHint title="Nenhum traço registrado." hint={TRAITS_EMPTY_HINT} />
       ) : (
         <SortableList
           label="Traços"

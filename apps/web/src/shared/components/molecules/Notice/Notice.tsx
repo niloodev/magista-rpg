@@ -1,10 +1,10 @@
-import { Icon } from "@/shared/components/atoms";
+import { Button, Icon } from "@/shared/components/atoms";
 
 import { NOTICE_DISMISS_LABEL, NOTICE_TONES } from "./Notice.constants";
 import type { NoticeProps } from "./Notice.types";
 
 /** The answer to something the person just did, above the list it is about: what failed, or what worked. */
-export function Notice({ tone = "error", children, onDismiss }: NoticeProps) {
+export function Notice({ tone = "error", children, action, onDismiss }: NoticeProps) {
   const style = NOTICE_TONES[tone];
   return (
     <div
@@ -18,6 +18,11 @@ export function Notice({ tone = "error", children, onDismiss }: NoticeProps) {
         className={`shrink-0 ${style.iconClassName}`}
       />
       <p className="min-w-0 flex-1">{children}</p>
+      {action && (
+        <Button variant="secondary" size="sm" onClick={action.onSelect} className="shrink-0">
+          {action.label}
+        </Button>
+      )}
       {onDismiss && (
         <button
           type="button"

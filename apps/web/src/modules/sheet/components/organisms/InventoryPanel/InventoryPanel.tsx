@@ -6,7 +6,7 @@ import { formatWeight } from "@magista/shared";
 
 import { ItemForm } from "@/modules/sheet/components/molecules";
 import type { SheetSectionProps } from "@/modules/sheet/sheet.types";
-import { Button, Icon, Text } from "@/shared/components/atoms";
+import { Button, Icon } from "@/shared/components/atoms";
 import {
   ConfirmDialog,
   EditorModal,
@@ -14,10 +14,12 @@ import {
   NumberField,
   Panel,
   SectionHeader,
+  EmptyHint,
 } from "@/shared/components/molecules";
 import { SortableList } from "@/shared/components/organisms";
 
 import { useInventoryPanel } from "./InventoryPanel.hook";
+import { INVENTORY_EMPTY_HINT } from "./InventoryPanel.constants";
 import { InventoryEntry } from "./subcomponents";
 
 export const InventoryPanel = memo(function InventoryPanel(props: SheetSectionProps) {
@@ -83,9 +85,7 @@ export const InventoryPanel = memo(function InventoryPanel(props: SheetSectionPr
         </FormField>
       </div>
       {items.length === 0 ? (
-        <Text variant="lore" className="py-4 text-center">
-          Mochila vazia.
-        </Text>
+        <EmptyHint title="Mochila vazia." hint={INVENTORY_EMPTY_HINT} />
       ) : (
         <SortableList
           label="Itens do inventário"

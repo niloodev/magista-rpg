@@ -5,7 +5,7 @@ import { memo } from "react";
 import { LibraryRowsSkeleton } from "@/modules/library/components/molecules";
 import { LIBRARY_SIDEBAR_FRAME, LIBRARY_TITLES } from "@/modules/library/library.constants";
 import { folderSummary } from "@/modules/library/library.utils";
-import { Skeleton, Text } from "@/shared/components/atoms";
+import { Skeleton } from "@/shared/components/atoms";
 import { Notice, Panel, SectionHeader } from "@/shared/components/molecules";
 
 import { LibraryDialogs } from "../LibraryDialogs";
@@ -13,6 +13,7 @@ import {
   CHARACTER_TREE_LABELS,
   EMPTY_PLAYER_TEXT,
   EMPTY_SEARCH_TEXT,
+  LIBRARY_RETRY_LABEL,
 } from "./CharacterLibrary.constants";
 import { useCharacterLibrary } from "./CharacterLibrary.hook";
 import type { CharacterLibraryProps } from "./CharacterLibrary.types";
@@ -98,9 +99,9 @@ export const CharacterLibrary = memo(function CharacterLibrary({
           </Notice>
         )}
         {error && (
-          <Text variant="body" role="alert" className="text-error">
+          <Notice action={{ label: LIBRARY_RETRY_LABEL, onSelect: () => void reload() }}>
             {error}
-          </Text>
+          </Notice>
         )}
         {loading && <LibraryRowsSkeleton shape={shapeHint} tree={isGm} />}
         {status === "ready" && isGm && !searching && (

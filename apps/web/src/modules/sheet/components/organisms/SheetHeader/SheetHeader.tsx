@@ -4,6 +4,7 @@ import { ALIGNMENTS, CLASSES } from "@magista/shared";
 
 import { toMediaUrl } from "@/core/services/http";
 import { FeatureBadges } from "@/modules/features/components";
+import { LEVEL_UP_LOCKED_TEXT } from "@/modules/sheet/sheet.constants";
 import { CharacterImagesDialog } from "@/modules/library/components";
 import { IdentityForm } from "@/modules/sheet/components/molecules";
 import { portraitOf } from "@/modules/sheet/sheet.utils";
@@ -60,10 +61,11 @@ export function SheetHeader(props: SheetHeaderProps) {
       <div className="flex min-w-0 flex-1 flex-col gap-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <div className="mb-2 flex min-h-6 flex-wrap items-center gap-x-4 gap-y-2">
-              <Text variant="micro">Ficha do jogador</Text>
-              <FeatureBadges features={character.features} />
-            </div>
+            {character.features.length > 0 && (
+              <div className="mb-2 flex min-h-6 flex-wrap items-center gap-x-4 gap-y-2">
+                <FeatureBadges features={character.features} />
+              </div>
+            )}
             <Text variant="h1" as={headingAs} className="truncate text-4xl @min-[45rem]:text-5xl">
               {character.name}
             </Text>
@@ -105,20 +107,10 @@ export function SheetHeader(props: SheetHeaderProps) {
                 Subir de nível
               </Button>
             ) : (
-              <Button
-                variant="mystic"
-                size="sm"
-                disabled
-                aria-describedby="level-up-locked"
-                icon={<Icon name="lock" size={14} />}
-              >
-                Subir de nível
-              </Button>
-            )}
-            {!isGm && (
-              <span id="level-up-locked" className="sr-only">
-                Somente o Mestre pode subir o nível.
-              </span>
+              <p className="flex min-h-8 items-center gap-2 font-sans text-sm text-muted-strong">
+                <Icon name="lock" size={14} aria-hidden="true" />
+                {LEVEL_UP_LOCKED_TEXT}
+              </p>
             )}
           </div>
         </div>

@@ -1,4 +1,5 @@
-import { Skeleton, Text } from "@/shared/components/atoms";
+import { LEVEL_UP_LOCKED_TEXT } from "@/modules/sheet/sheet.constants";
+import { Icon, Skeleton } from "@/shared/components/atoms";
 import { AvatarSkeleton, ButtonSkeleton, Panel } from "@/shared/components/molecules";
 
 import { HEADER_FACT_LABELS } from "../../SheetSkeleton.constants";
@@ -21,9 +22,6 @@ export function SheetHeaderSkeleton({ gm, art }: SheetHeaderSkeletonProps) {
       <div className="flex min-w-0 flex-1 flex-col gap-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <div className="mb-2 flex min-h-6 flex-wrap items-center gap-x-4 gap-y-2">
-              <Text variant="micro">Ficha do jogador</Text>
-            </div>
             <p className="font-serif text-4xl @min-[45rem]:text-5xl">
               <Skeleton shape="text" className="w-80 max-w-full" />
             </p>
@@ -32,13 +30,19 @@ export function SheetHeaderSkeleton({ gm, art }: SheetHeaderSkeletonProps) {
             <ButtonSkeleton label="Editar identidade" size="sm" icon="pen-line" />
             <ButtonSkeleton label="Animações" size="sm" icon="wand-sparkles" />
             {gm && <ButtonSkeleton label="Imagens" size="sm" icon="image" />}
-            <ButtonSkeleton
-              label="Subir de nível"
-              size="sm"
-              variant="mystic"
-              icon={gm ? "chevrons-up" : "lock"}
-              disabled={!gm}
-            />
+            {gm ? (
+              <ButtonSkeleton
+                label="Subir de nível"
+                size="sm"
+                variant="mystic"
+                icon="chevrons-up"
+              />
+            ) : (
+              <p className="flex min-h-8 items-center gap-2 font-sans text-sm text-muted-strong">
+                <Icon name="lock" size={14} aria-hidden="true" />
+                {LEVEL_UP_LOCKED_TEXT}
+              </p>
+            )}
           </div>
         </div>
         <div className="grid grid-cols-2 gap-3 @min-[61rem]:grid-cols-4">

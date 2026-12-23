@@ -23,10 +23,10 @@ import { DiceRollOverlay, TableRollFeed } from "@/modules/table/components/organ
 import { Button, Text } from "@/shared/components/atoms";
 import { TabPanel, Tabs } from "@/shared/components/molecules";
 
-import { SHEET_RETRY_LABEL } from "./SheetPage.constants";
+import { ABILITY_EMPTY_HINTS, SHEET_LOAD_TEXTS, SHEET_RETRY_LABEL } from "./SheetPage.constants";
 import { useSheetPage } from "./SheetPage.hook";
 import type { SheetPageProps } from "./SheetPage.types";
-import { SheetStatusBar, SheetTraits } from "./subcomponents";
+import { SheetAlerts, SheetStatusBar, SheetTraits } from "./subcomponents";
 
 export const SheetPage = memo(function SheetPage(props: SheetPageProps) {
   const { characterId, variant = "page" } = props;
@@ -60,6 +60,8 @@ export const SheetPage = memo(function SheetPage(props: SheetPageProps) {
     tabItems,
     tabsIdPrefix,
     onReload,
+    onCloseWindow,
+    onDismissRollError,
     skeletonArt,
   } = useSheetPage(props);
 
@@ -79,10 +81,24 @@ export const SheetPage = memo(function SheetPage(props: SheetPageProps) {
   if (status === "error") {
     return (
       <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-void-900 p-6">
-        <Text variant="h2">{loadError}</Text>
-        <Link href="/mesa" className="font-sans text-base text-accent-text underline">
-          Voltar para a mesa
-        </Link>
+        <Text variant="h2" as="h1" role="alert">
+          {loadError}
+        </Text>
+        <Button variant="primary" size="md" onClick={onReload}>
+          {SHEET_RETRY_LABEL}
+        </Button>
+        {variant === "window" ? (
+          <Button variant="ghost" size="sm" onClick={onCloseWindow}>
+            {SHEET_LOAD_TEXTS.closeWindow}
+          </Button>
+        ) : (
+          <Link
+            href="/mesa"
+            className="flex min-h-11 items-center font-sans text-base text-accent-text underline"
+          >
+            {SHEET_LOAD_TEXTS.back}
+          </Link>
+        )}
       </main>
     );
   }
@@ -123,10 +139,7 @@ export const SheetPage = memo(function SheetPage(props: SheetPageProps) {
               characterId={characterId}
               characterName={character.name}
               saveStatus={saveStatus}
-              saveError={saveError}
               connection={connection}
-              rollError={rollError}
-              onRetrySave={onRetrySave}
             />
             <SheetHeader
               character={character}
@@ -176,6 +189,7 @@ export const SheetPage = memo(function SheetPage(props: SheetPageProps) {
                     entityLabel="habilidade"
                     icon="sword"
                     emptyLabel="Nenhuma habilidade ainda."
+                    emptyHint={ABILITY_EMPTY_HINTS.abilities}
                   />
                   <AbilitiesPanel
                     {...section}
@@ -184,6 +198,7 @@ export const SheetPage = memo(function SheetPage(props: SheetPageProps) {
                     entityLabel="manifestação"
                     icon="sparkles"
                     emptyLabel="Nenhuma manifestação ainda."
+                    emptyHint={ABILITY_EMPTY_HINTS.innerRealm}
                   />
                 </TabPanel>
                 <TabPanel
@@ -224,6 +239,12 @@ export const SheetPage = memo(function SheetPage(props: SheetPageProps) {
             </div>
           </div>
         </div>
+        <SheetAlerts
+          saveError={saveError}
+          rollError={rollError}
+          onRetrySave={onRetrySave}
+          onDismissRollError={onDismissRollError}
+        />
         <LevelUpModal
           open={levelUpOpen}
           sheet={character.sheet}

@@ -379,6 +379,8 @@ export function ArenaPage() {
           title={fillConfirm?.title ?? ""}
           message={fillConfirm?.message ?? ""}
           confirmLabel={fillConfirm?.confirmLabel ?? ""}
+          icon={fillConfirm?.icon}
+          tone="primary"
           onConfirm={onConfirmFill}
           onCancel={onCancelFill}
         />
@@ -390,6 +392,7 @@ export function ArenaPage() {
           title={ARENA_TURN_TEXTS.clearTitle}
           message={ARENA_TURN_TEXTS.clearMessage}
           confirmLabel={ARENA_TURN_TEXTS.clearConfirm}
+          icon="list-x"
           onConfirm={onConfirmClearTurns}
           onCancel={onCancelClearTurns}
         />

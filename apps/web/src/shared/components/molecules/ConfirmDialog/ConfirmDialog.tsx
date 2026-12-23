@@ -11,6 +11,8 @@ export function ConfirmDialog({
   title,
   message,
   confirmLabel,
+  icon = "trash-2",
+  tone = "destructive",
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
@@ -28,11 +30,11 @@ export function ConfirmDialog({
             Cancelar
           </Button>
           <Button
-            variant="destructive"
+            variant={tone}
             size="sm"
             onClick={run}
             loading={pending}
-            icon={<Icon name="trash-2" size={14} />}
+            icon={<Icon name={icon} size={14} />}
           >
             {confirmLabel}
           </Button>

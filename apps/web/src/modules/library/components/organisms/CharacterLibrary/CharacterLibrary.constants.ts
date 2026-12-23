@@ -20,3 +20,5 @@ export const CHARACTER_TREE_LABELS: IFolderTreeLabels = {
 };
 
 export const PLACE_ON_MAP_LABEL = "Colocar no mapa";
+
+export const LIBRARY_RETRY_LABEL = "Tentar de novo";

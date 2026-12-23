@@ -9,4 +9,5 @@ export interface AbilitiesPanelProps extends SheetSectionProps {
   entityLabel: string;
   icon: IconName;
   emptyLabel: string;
+  emptyHint: string;
 }

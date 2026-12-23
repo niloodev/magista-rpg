@@ -18,6 +18,7 @@ import {
   PING_FEEDBACK_MS,
   SHEET_ART_HINT_KEY,
   SHEET_TABS,
+  SAVE_STATUS_LABELS,
 } from "@/modules/sheet/sheet.constants";
 import type { SheetMutator, SheetTab } from "@/modules/sheet/sheet.types";
 import { EMPTY_SHEET_ENTRY } from "@/modules/sheet/store";
@@ -27,7 +28,7 @@ import { useTableSocket } from "@/modules/table/providers";
 import { pingEntry, requestRoll } from "@/modules/table/services";
 import { useStableCallback } from "@/shared/hooks";
 
-import { SHEET_TABS_ID, UNSAVED_ACTION_ERROR } from "./SheetPage.constants";
+import { SHEET_TABS_ID, sheetTabTitle, UNSAVED_ACTION_ERROR } from "./SheetPage.constants";
 import type { SheetPageProps } from "./SheetPage.types";
 
 /**
@@ -121,6 +122,10 @@ export function useSheetPage({ characterId, variant = "page" }: SheetPageProps) 
   useEffect(() => {
     if (hasArt !== null && variant !== "panel") setHint(SHEET_ART_HINT_KEY, hasArt ? 1 : 0);
   }, [hasArt, setHint, variant]);
+  const tabName = variant === "panel" ? undefined : character?.name;
+  useEffect(() => {
+    if (tabName) document.title = sheetTabTitle(tabName);
+  }, [tabName]);
   const sheet = character?.sheet;
   const features = character?.features;
   const derived = useMemo(
@@ -201,7 +206,8 @@ export function useSheetPage({ characterId, variant = "page" }: SheetPageProps) 
     character,
     derived,
     saveStatus: sheetState.saveStatus,
-    saveError: sheetState.saveError,
+    saveError:
+      sheetState.saveStatus === "error" ? (sheetState.saveError ?? SAVE_STATUS_LABELS.error) : null,
     connection,
     rollError,
     activeTab,
@@ -225,5 +231,7 @@ export function useSheetPage({ characterId, variant = "page" }: SheetPageProps) 
     flush,
     onRetrySave: () => void flush(),
     onReload: load,
+    onCloseWindow: () => window.close(),
+    onDismissRollError: () => setRollError(null),
   };
 }
