@@ -111,6 +111,11 @@ describe("limits behind a shared IP", () => {
     const session = `magista_session=${signSessionToken({ sub: "acc", ver: 0 })}`;
     expect(await post("/api", {}, session)).toBe(200);
     expect(await post("/api", {}, "magista_session=forjado")).toBe(429);
+    const flood = Array.from({ length: API_MAX_REQUESTS }, () => post("/api", {}, session));
+    await Promise.all(flood);
+    expect(await post("/api", {}, session)).toBe(429);
+    const renewed = `magista_session=${signSessionToken({ sub: "acc", ver: 1 })}`;
+    expect(await post("/api", {}, renewed)).toBe(200);
     expect(await post("/api", {}, device("d3", "lyra"))).toBe(200);
   });
 });

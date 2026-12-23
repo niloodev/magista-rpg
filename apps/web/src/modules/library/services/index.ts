@@ -4,6 +4,7 @@ export * from "./createFolder";
 export * from "./deleteCharacter";
 export * from "./deleteFolder";
 export * from "./fetchLibrary";
+export * from "./loadLibrary";
 export * from "./moveLibraryItem";
 export * from "./renameCharacter";
 export * from "./renameFolder";

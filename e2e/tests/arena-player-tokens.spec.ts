@@ -105,4 +105,65 @@ test.describe("arena: tokens dos jogadores", () => {
     expect((await player.delete(`/arena/tokens/${npc?.id}`)).status()).toBe(403);
     await player.dispose();
   });
+
+  test("o nome escondido não chega ao jogador, e o dono lê o próprio com o painel fechado", async ({
+    page,
+  }) => {
+    const { playerCharacterId } = e2eState();
+    const { name } = await payloadOf<{ name: string }>(
+      await gm.get(`/characters/${playerCharacterId}`),
+    );
+    const secret = `Espião ${Date.now().toString(36)}`;
+    const frames: string[] = [];
+    page.on("websocket", (socket) =>
+      socket.on("framereceived", ({ payload }) => void frames.push(String(payload))),
+    );
+    const received = (text: string) => frames.filter((frame) => frame.includes(text));
+    try {
+      await gm.put(`/characters/${playerCharacterId}/token`, { data: { showName: false } });
+      await gm.post(`/arena/scenes/${sceneId}/tokens`, {
+        data: { characterId: playerCharacterId },
+      });
+      await loginAs(page, PLAYER);
+      await openArena(page);
+      await page.evaluate(() => {
+        const key = "magista:arena:sidebar";
+        const saved = JSON.parse(window.localStorage.getItem(key) ?? "{}") as object;
+        window.localStorage.setItem(
+          key,
+          JSON.stringify({ tab: "characters", rollsOpen: true, ...saved, open: false }),
+        );
+      });
+      await page.reload();
+      const tray = page.getByRole("navigation", { name: "Meus tokens" });
+      await expect(tray.getByRole("button", { name, exact: true }).first()).toBeVisible({
+        timeout: 40_000,
+      });
+
+      const npc = (await readArena(gm, sceneId)).tokens.find((token) => token.characterId === null);
+      await gm.patch(`/arena/tokens/${npc?.id}`, { data: { name: secret, showName: false } });
+      await expect.poll(() => received(`"arena:token"`).length).toBeGreaterThan(0);
+      expect(received(secret)).toEqual([]);
+      const player = await apiAs(PLAYER);
+      expect(JSON.stringify(await readArena(player))).not.toContain(secret);
+      await player.dispose();
+    } finally {
+      await gm.put(`/characters/${playerCharacterId}/token`, { data: { showName: true } });
+    }
+  });
+
+  test("o jogador põe até 10 tokens da mesma ficha na cena; o Mestre passa do teto", async () => {
+    const { playerCharacterId } = e2eState();
+    const path = `/arena/scenes/${sceneId}/tokens`;
+    const data = { characterId: playerCharacterId };
+    const missing = 10 - (await ownTokens()).length;
+    const player = await apiAs(PLAYER);
+    const statuses = await Promise.all(
+      Array.from({ length: missing + 2 }, async () => (await player.post(path, { data })).status()),
+    );
+    expect(statuses.filter((status) => status === 201)).toHaveLength(missing);
+    expect(statuses.filter((status) => status === 409)).toHaveLength(2);
+    expect((await gm.post(path, { data })).status()).toBe(201);
+    await player.dispose();
+  });
 });

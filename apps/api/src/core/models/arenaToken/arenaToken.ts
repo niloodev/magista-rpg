@@ -54,9 +54,9 @@ const moveMany: IArenaTokenModels["moveMany"] = async (moves, guard) => {
 const create: IArenaTokenModels["create"] = async (sceneId, input, maxPerSheet) => {
   const row = await getDatabase().$transaction(async (tx) => {
     if (maxPerSheet !== undefined && input.characterId) {
-      await tx.$queryRaw`SELECT 1 FROM "characters" WHERE "id" = ${input.characterId}::uuid FOR UPDATE`;
+      await tx.$queryRaw`SELECT 1 FROM "characters" WHERE "id" = ${input.characterId}::uuid FOR NO KEY UPDATE`;
       const placed = await tx.arenaToken.count({
-        where: { sceneId, characterId: input.characterId },
+        where: { sceneId, characterId: input.characterId, hidden: false },
       });
       if (placed >= maxPerSheet) return null;
     }

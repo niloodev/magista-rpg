@@ -3,6 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 
 import {
   pickAttacker,
+  lacksOwnTokenName,
+  ownTokenName,
   tokenDisplayName,
   dropPlacements,
   hasTransparentEdges,
@@ -450,5 +452,26 @@ describe("toRenderTokens on the world map", () => {
       toRenderTokens({ ...world, worldLive: true }, false, (path) => path)[0]?.controllable,
     ).toBe(true);
     expect(toRenderTokens(world, true, (path) => path)[0]?.controllable).toBe(true);
+  });
+});
+
+describe("own token names", () => {
+  const sheets = [{ id: "lyra", name: "Lyra" }];
+
+  it("reads a hidden name from the player's own sheets", () => {
+    expect(ownTokenName({ characterId: "lyra", showName: false }, "Token", sheets)).toBe("Lyra");
+    expect(ownTokenName({ characterId: "talis", showName: false }, "Token", sheets)).toBe("Token");
+    expect(ownTokenName({ characterId: "lyra", showName: true }, "Lyra Prime", sheets)).toBe(
+      "Lyra Prime",
+    );
+  });
+
+  it("asks for the sheets only for a controlled token with a hidden name", () => {
+    const hidden = [{ id: "t", characterId: "lyra", showName: false }];
+    expect(lacksOwnTokenName(hidden, [{ id: "t", controllable: true }], [])).toBe(true);
+    expect(lacksOwnTokenName(hidden, [{ id: "t", controllable: true }], sheets)).toBe(false);
+    expect(lacksOwnTokenName(hidden, [{ id: "t", controllable: false }], [])).toBe(false);
+    const shown = [{ id: "t", characterId: "lyra", showName: true }];
+    expect(lacksOwnTokenName(shown, [{ id: "t", controllable: true }], [])).toBe(false);
   });
 });

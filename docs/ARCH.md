@@ -89,7 +89,7 @@ Cada feature (estado, services, eventos e telas) está descrita no doc do seu co
 
 ## Tempo real
 
-- Socket.IO autenticado pelo mesmo cookie de sessão (`realtime/realtime.auth.ts`).
+- Socket.IO autenticado pelo mesmo cookie de sessão (`realtime/realtime.auth.ts`). Só o transporte `websocket` é aceito, no cliente e no servidor.
 - Eventos tipados em `packages/shared/src/contracts/socket.events.ts` (`ServerToClientEvents`, `ClientToServerEvents`, `SocketData`). Todo evento novo nasce ali.
 - Salas: `table:main` (mesa), `table:gm` (Mestre), `character:<id>` (sockets de todas as contas com acesso à ficha; entram ao conectar e são sincronizados por `syncCharacterAccess` quando o acesso muda ou a ficha é excluída) e `account:<id>` (para derrubar sockets no logout e avisar a conta).
 - Handshake só aceito da origem `WEB_ORIGIN`; cada socket tem limite de rolagens (6 a cada 5s).

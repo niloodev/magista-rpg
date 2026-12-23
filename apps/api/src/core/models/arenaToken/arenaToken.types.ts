@@ -81,8 +81,10 @@ export interface IArenaTokenModels {
   listByScene: (sceneId: string, options: { includeHidden: boolean }) => Promise<IArenaToken[]>;
   findById: (id: string) => Promise<IArenaToken | null>;
   findManyByIds: (ids: string[]) => Promise<IArenaToken[]>;
-  /** Appends a token on top of the scene's others (a character token shows its name as its sheet chose). */
-  /** With `maxPerSheet`, resolves to null when the scene already has that many tokens of the sheet. */
+  /**
+   * Appends a token on top of the scene's others (a character token shows its name as its sheet chose). With
+   * `maxPerSheet`, resolves to null when the scene already has that many visible tokens of the sheet.
+   */
   create: (
     sceneId: string,
     input: ICreateArenaTokenRow,

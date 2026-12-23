@@ -65,11 +65,11 @@ Se algum link não sair, resolva o envio e rode a mesma lista de novo: quem já 
 
 Os containers usam `restart: unless-stopped`: desligados pelo `prod:down`, ficam desligados. Se o Docker ou o PC reiniciarem com a mesa ligada, ela volta sozinha. Para que ela volte depois de reiniciar o PC, o Docker precisa iniciar com o sistema.
 
-O `prod:restore` desliga a mesa, guarda os dados atuais em `<data>_antes-do-restore` e carrega o backup num banco à parte. A troca só acontece se tudo entrou; se algo falhar antes, o banco da produção não muda e a mesa volta como estava. Backups anteriores a uma migração servem: as que faltam são aplicadas ao religar. As imagens são só acrescentadas, nunca apagadas.
+O `prod:restore` desliga a mesa, guarda os dados atuais em `<data>_antes-do-restore` e carrega o backup num banco à parte. A troca só acontece se tudo entrou; se algo falhar antes, o banco da produção não muda e a mesa volta como estava (se estava desligada, só o banco e o storage ficam ligados). Todas as sessões e links de e-mail caem: cada um entra de novo, para uma sessão encerrada depois do backup não voltar a valer. Backups anteriores a uma migração servem: as que faltam são aplicadas ao religar. As imagens são só acrescentadas, nunca apagadas.
 
 As pastas de backup só podem ser lidas pelo usuário que rodou o comando (elas têm e-mails e hashes de senha). Um backup interrompido não deixa pasta pela metade.
 
-Para o `BACKUP_DIR` ficar fora do WSL (outro disco, uma pasta sincronizada), use um caminho como `/mnt/d/Magista/backups`.
+Para o `BACKUP_DIR` ficar fora do WSL (outro disco, uma pasta sincronizada), use um caminho como `/mnt/d/Magista/backups`. Em discos do Windows a restrição de leitura acima pode não valer: proteja a pasta pelo próprio Windows.
 
 ## IP real e `TRUST_PROXY`
 

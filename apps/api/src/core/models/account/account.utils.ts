@@ -4,12 +4,7 @@ import type { Account, Prisma } from "@/generated/prisma/client";
 
 import type { IAccountContact } from "./account.types";
 
-/**
- * Normalizes a login so lookups ignore case and surrounding spaces.
- */
-export function toLoginKey(login: string): string {
-  return login.trim().toLocaleLowerCase("pt-BR");
-}
+export { toLoginKey } from "@/core/services/auth/auth.utils";
 
 /**
  * Maps a database account row to the public account DTO.

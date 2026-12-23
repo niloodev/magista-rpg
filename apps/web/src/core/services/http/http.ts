@@ -56,11 +56,11 @@ export function toMediaUrl(path: string | null): string | null {
 }
 
 /**
- * Downloads a public media file (absolute URL from `toMediaUrl`) without credentials, as needed for WebGL
- * textures (CORS-clean images).
+ * Downloads a public media file (absolute URL from `toMediaUrl`) for WebGL textures (CORS-clean images). In
+ * production it shares the page origin, so the cookie goes along and the download counts on the account's limit.
  */
 export async function fetchMediaBlob(url: string): Promise<Blob> {
-  const response = await fetch(url, { mode: "cors", credentials: "omit" });
+  const response = await fetch(url, { mode: "cors", credentials: "same-origin" });
   if (!response.ok) throw new Error(`Mídia indisponível (${response.status})`);
   return response.blob();
 }

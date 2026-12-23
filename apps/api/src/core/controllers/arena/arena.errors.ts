@@ -1,4 +1,4 @@
-import { ARENA_SCENE_NOT_FOUND_MESSAGE } from "@magista/shared";
+import { ARENA_PLAYER_TOKENS_PER_SHEET, ARENA_SCENE_NOT_FOUND_MESSAGE } from "@magista/shared";
 
 export const arenaErrors = {
   gmOnly: "Somente o Mestre pode fazer isso.",
@@ -7,7 +7,7 @@ export const arenaErrors = {
   characterNotFound: "Personagem não encontrado.",
   forbidden: "Você não controla este token.",
   ownSheetsOnly: "Você só pode colocar no mapa os tokens das suas fichas.",
-  tooManyTokens: "Esta ficha já tem 10 tokens nesta cena. Remova um para pôr outro.",
+  tooManyTokens: `Esta ficha já tem ${ARENA_PLAYER_TOKENS_PER_SHEET} tokens nesta cena. Remova um para pôr outro.`,
   invalidName: "Informe um nome de até 60 caracteres.",
   invalidToken: "Dados do token inválidos.",
   invalidMove: "Posição inválida.",

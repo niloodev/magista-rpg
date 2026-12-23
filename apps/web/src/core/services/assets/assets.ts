@@ -71,7 +71,7 @@ export function loadAsset(url: string, onBytes?: (bytes: IAssetBytes) => void): 
 const warmed = new Map<string, Promise<void>>();
 
 async function warm(url: string, onBytes: (bytes: IAssetBytes) => void): Promise<void> {
-  const response = await fetch(url, { mode: "cors", credentials: "omit" });
+  const response = await fetch(url, { mode: "cors", credentials: "same-origin" });
   if (!response.ok) throw new Error(`Falha ao carregar ${url}: ${response.status}`);
   const total = Number(response.headers.get("content-length")) || 0;
   if (!response.body) {

@@ -1,10 +1,10 @@
 import type { Request, Response } from "express";
 import { ipKeyGenerator, rateLimit } from "express-rate-limit";
 
-import { toLoginKey } from "@/core/models/account";
 import {
   DEVICE_COOKIE_NAME,
   SESSION_COOKIE_NAME,
+  toLoginKey,
   verifyDeviceToken,
   verifySessionToken,
   type IKnownDevice,
@@ -59,7 +59,7 @@ function loginKey(req: Request): string {
 function requesterKey(req: Request): string {
   const token = cookieText(req, SESSION_COOKIE_NAME);
   const session = token ? verifySessionToken(token) : null;
-  if (session) return `account:${session.sub}`;
+  if (session) return `account:${session.sub}:${session.ver}`;
   const device = knownDevice(req);
   return device ? `device:${device.id}` : ipKeyGenerator(req.ip ?? "");
 }

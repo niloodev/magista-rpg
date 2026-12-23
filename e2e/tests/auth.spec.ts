@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 
+import { apiAs } from "../support/api";
 import {
   controlConnection,
   RECONNECT_TEST_TIMEOUT_MS,
@@ -114,6 +115,22 @@ test.describe("autenticação", () => {
       timeout: RECONNECT_TIMEOUT_MS,
     });
     await expect(page.getByText("Conectado", { exact: true })).toBeVisible();
+  });
+
+  test("só um login com a senha certa marca o navegador como conhecido", async () => {
+    const api = await apiAs(PLAYER);
+    const deviceOf = async () =>
+      (await api.storageState()).cookies.find((cookie) => cookie.name === "magista_device");
+    const device = await deviceOf();
+    expect(device?.httpOnly).toBe(true);
+    const { cookies } = await api.storageState();
+    const session = cookies.find((cookie) => cookie.name === "magista_session");
+    const me = await api.get("/auth/me", {
+      headers: { Cookie: `magista_session=${session?.value}` },
+    });
+    expect(me.ok()).toBe(true);
+    expect((await deviceOf())?.value).toBe(device?.value);
+    await api.dispose();
   });
 
   test("acesso rápido de teste entra como Mestre ou personagem (quando ligado)", async ({

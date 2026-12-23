@@ -60,6 +60,8 @@ import {
   dockedTabsOf,
   sheetNameOf,
   tokenDisplayName,
+  lacksOwnTokenName,
+  ownTokenName,
 } from "@/modules/arena/arena.utils";
 import {
   deleteArenaTokens,
@@ -78,6 +80,7 @@ import {
 } from "@/modules/arena/hooks";
 import { sheetNames } from "@/modules/sheet/store";
 import { useSkeletonHintActions } from "@/modules/shell/providers";
+import { loadLibrary } from "@/modules/library/services";
 import { useApp, useAppStoreApi } from "@/modules/shell/store";
 import { useTableSocket } from "@/modules/table/providers";
 import { useIsDesktopViewport, useStableCallback, useViewportWidth } from "@/shared/hooks";
@@ -237,7 +240,7 @@ export function useArenaPage() {
           const token = view?.tokens.find((entry) => entry.id === id);
           return {
             id,
-            name: libraryCharacters.find((entry) => entry.id === token?.characterId)?.name ?? name,
+            name: ownTokenName(token, name, libraryCharacters),
             imageUrl: token?.imageThumbUrl ? toMediaUrl(token.imageThumbUrl) : imageUrl,
             style,
             tone,
@@ -246,6 +249,13 @@ export function useArenaPage() {
         }),
     [renderTokens, isGm, view, libraryCharacters],
   );
+
+  const missingOwnName =
+    !isGm && view !== null && lacksOwnTokenName(view.tokens, renderTokens, libraryCharacters);
+
+  useEffect(() => {
+    if (missingOwnName && store.getState().library.status !== "loading") void loadLibrary(store);
+  }, [missingOwnName, store]);
 
   const sceneName = worldView ? WORLD_TEXTS.name : (view?.scene?.name ?? null);
   const trayCount = trayTokens.length;

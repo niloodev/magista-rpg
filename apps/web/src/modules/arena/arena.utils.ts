@@ -567,6 +567,36 @@ export function tokenDisplayName(
 }
 
 /**
+ * Name of a token its own player reads in "Meus tokens": the server sends a neutral word when the GM hid the name,
+ * so it comes from the player's sheets.
+ */
+export function ownTokenName(
+  token: Pick<IArenaToken, "characterId" | "showName"> | undefined,
+  name: string,
+  sheets: { id: string; name: string }[],
+): string {
+  if (!token || token.showName) return name;
+  return sheets.find((sheet) => sheet.id === token.characterId)?.name ?? name;
+}
+
+/**
+ * Whether the viewer controls a token with a hidden name whose sheet is not loaded yet.
+ */
+export function lacksOwnTokenName(
+  tokens: Pick<IArenaToken, "id" | "characterId" | "showName">[],
+  shown: { id: string; controllable: boolean }[],
+  sheets: { id: string }[],
+): boolean {
+  const own = new Set(shown.filter((token) => token.controllable).map((token) => token.id));
+  return tokens.some(
+    (token) =>
+      !token.showName &&
+      own.has(token.id) &&
+      !sheets.some((sheet) => sheet.id === token.characterId),
+  );
+}
+
+/**
  * Attacker of "Aplicar mudança": the one chosen while the menu is open ("" is nobody), else, for a player, their
  * first token on the scene (the GM starts with nobody); a choice no longer on the list falls back to nobody.
  */

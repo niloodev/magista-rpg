@@ -59,6 +59,12 @@ BACKUP_TARGET="$safety" "$ROOT/scripts/prod/backup.sh"
 admin_sql -c "DROP DATABASE IF EXISTS \"$restored_db\" WITH (FORCE)"
 admin_sql -c "CREATE DATABASE \"$restored_db\" TEMPLATE template0"
 compose exec -T db pg_restore -U "$POSTGRES_USER" -d "$restored_db" --no-owner --exit-on-error --single-transaction < "$source_dir/db.dump"
+compose exec -T -e PGOPTIONS="-c client_min_messages=warning" db psql -q -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$restored_db" <<SQL
+UPDATE "accounts" SET "sessionVersion" = extract(epoch FROM now())::int;
+DO \$\$ BEGIN
+  IF to_regclass('account_tokens') IS NOT NULL THEN DELETE FROM "account_tokens"; END IF;
+END \$\$;
+SQL
 "$ROOT/scripts/prod/cli.sh" storage:restore "$source_dir/storage"
 
 replaced_db="${POSTGRES_DB}_replaced"
@@ -69,8 +75,9 @@ ALTER DATABASE "$POSTGRES_DB" RENAME TO "$replaced_db";
 ALTER DATABASE "$restored_db" RENAME TO "$POSTGRES_DB";
 SQL
 stage="swapped"
-admin_sql -c "DROP DATABASE \"$replaced_db\" WITH (FORCE)"
 
 compose up -d
 wait_healthy
+admin_sql -c "DROP DATABASE \"$replaced_db\" WITH (FORCE)" ||
+  echo "Sobrou o banco antigo $replaced_db: a próxima restauração o remove." >&2
 echo "Os dados de antes estão em $safety"

@@ -27,9 +27,9 @@ import type { ITreeMove, LibraryDialog } from "@/modules/library/library.types";
 import { characterSubtitle, libraryShape, searchCharacters } from "@/modules/library/library.utils";
 import { portraitOf } from "@/modules/sheet/sheet.utils";
 import { toMediaUrl } from "@/core/services/http";
-import { fetchLibrary, moveLibraryItem } from "@/modules/library/services";
+import { loadLibrary, moveLibraryItem } from "@/modules/library/services";
 import { useSkeletonHintActions } from "@/modules/shell/providers";
-import { currentAccountId, useApp, useAppStoreApi } from "@/modules/shell/store";
+import { useApp, useAppStoreApi } from "@/modules/shell/store";
 import { useTableSocket } from "@/modules/table/providers";
 
 import { NOTICE_CLASSES, NOTICE_TIMEOUT_MS } from "./CharacterLibrary.constants";
@@ -70,13 +70,7 @@ export function useCharacterLibrary({
     if (!role) return;
     latestRequest.current += 1;
     const request = latestRequest.current;
-    store.getState().startLibraryLoad();
-    const accountId = currentAccountId(store.getState());
-    const result = await fetchLibrary(role === "GM");
-    if (request !== latestRequest.current) return;
-    if (accountId !== currentAccountId(store.getState())) return;
-    if (isErrorResult(result)) store.getState().failLibraryLoad(result.error);
-    else store.getState().finishLibraryLoad(result.payload);
+    await loadLibrary(store, () => request !== latestRequest.current);
   }, [role, store]);
 
   useEffect(() => {
