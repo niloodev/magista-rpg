@@ -12,7 +12,7 @@ O núcleo (`CLAUDE.md` com `docs/ARCH.md`, `docs/RULES.md` e `docs/DESIGN.md`) c
 
 ## Passo 1: mapa de impacto
 
-1. Escopo: `git status --short`, `git diff HEAD`, arquivos novos não rastreados e, se quem chamou informou uma base, `git diff <base>...HEAD`.
+1. Escopo: `git status --short`, `git diff <base>` com a base que quem chamou informou (pega o que já foi commitado; sem base, use `git diff HEAD`) e arquivos novos não rastreados.
 2. Para cada unidade alterada, ache quem a usa (`grep` pelos exports, eventos de socket, rotas, chaves do store, classes CSS e tokens) e siga até a tela ou a rota. Liste os fluxos que podem quebrar, **inclusive fora dos arquivos alterados**.
 3. Compare os contratos com a base: schemas e tipos do shared, corpo e status das rotas, nome e payload dos eventos, props e exports públicos, cookies, `localStorage`, variáveis de ambiente, migrações. Mudança de contrato sem ser pedida é achado.
 4. Compare os testes com a base: teste apagado, `skip`, asserção afrouxada, tempo aumentado ou valor esperado trocado só para passar é achado, salvo se a demanda mudou aquele comportamento.

@@ -12,7 +12,7 @@ Leia antes de revisar: `docs/reference/SECURITY.md` (controles existentes e chec
 
 ## O que revisar
 
-1. Descubra o escopo: `git status --short`, `git diff HEAD --stat`, `git diff HEAD` e arquivos novos não rastreados (`git ls-files --others --exclude-standard`). Foque no que mudou, mas siga as chamadas até onde for preciso.
+1. Descubra o escopo: `git status --short`, `git diff <base>` com a base que quem chamou informou (pega o que já foi commitado; sem base, use `git diff HEAD`), primeiro com `--stat`, e arquivos novos não rastreados (`git ls-files --others --exclude-standard`). Foque no que mudou, mas siga as chamadas até onde for preciso.
 2. Para cada mudança, verifique:
    - **Autorização**: toda rota, handler de socket e CLI checa quem pode agir no controller (`canAccessCharacter`, `role === "GM"`), nunca só na tela; papel vem do banco (`res.locals.auth`), nunca do token; campos só do Mestre continuam protegidos (`touchesGmOnlyFields`).
    - **Autenticação e sessão**: JWT HS256, `sessionVersion`, cookie httpOnly/SameSite/Secure, limite de tentativas, sem enumeração de contas.

@@ -22,7 +22,7 @@ Uma falha só conta como bug do app depois de você ler o erro e confirmar; se f
 
 ## Passo 2: revisão do código alterado
 
-Escopo: `git status --short`, `git diff HEAD` e arquivos novos não rastreados. Verifique:
+Escopo: `git status --short`, `git diff <base>` com a base que quem chamou informou (pega o que já foi commitado; sem base, use `git diff HEAD`) e arquivos novos não rastreados. Verifique:
 
 - **Arquitetura**: regra de dependência entre camadas, pasta por unidade acessada pelo `index`, view sem lógica, tipos em `.types`, constantes em `.constants`, imports por barrel e alias, entry (rota, handler, page) fino, controller validando com schema do shared e devolvendo o envelope com erro do catálogo.
 - **Regras**: sem comentários fora de JSDoc, sem travessão em textos, código em inglês e textos de UI em português, sem `any`.
