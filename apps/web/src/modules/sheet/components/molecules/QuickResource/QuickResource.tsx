@@ -14,7 +14,7 @@ export function QuickResource({ label, tone, resource, onCurrentChange }: QuickR
         >
           <Icon name={styles.icon} size={14} />
           {label}
-          <span className="font-normal text-muted-strong normal-case">
+          <span className="font-normal whitespace-nowrap text-muted-strong normal-case">
             máx. {resource.max ?? "-"}
           </span>
         </span>
