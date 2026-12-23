@@ -32,6 +32,12 @@ const findManyByIds: IArenaTokenModels["findManyByIds"] = async (ids) => {
   return rows.map(toArenaToken);
 };
 
+const listByCharacter: IArenaTokenModels["listByCharacter"] = async (characterId) =>
+  getDatabase().arenaToken.findMany({
+    where: { characterId },
+    select: { id: true, sceneId: true },
+  });
+
 /**
  * Moves a batch of tokens in one statement (the guard keeps a player's moves on visible tokens of the live scene).
  */
@@ -245,43 +251,12 @@ const listStatuses: IArenaTokenModels["listStatuses"] = async (query) => {
   }));
 };
 
-const NPC_RESOURCE_COLUMNS = {
-  health: { current: "healthCurrent", max: "healthMax" },
-  sanity: { current: "sanityCurrent", max: "sanityMax" },
-} as const;
-
-const changeNpcResource: IArenaTokenModels["changeNpcResource"] = async (ids, resource, change) => {
-  if (ids.length === 0) return [];
-  const columns = NPC_RESOURCE_COLUMNS[resource];
-  return getDatabase().$transaction(async (tx) => {
-    const rows = await tx.$queryRaw<{ id: string; current: number | null; max: number | null }[]>`
-      SELECT "id", ${Prisma.raw(`"${columns.current}"`)} AS "current", ${Prisma.raw(`"${columns.max}"`)} AS "max"
-      FROM "arena_tokens"
-      WHERE "id" IN (${Prisma.join(ids.map((id) => Prisma.sql`${id}::uuid`))}) AND "characterId" IS NULL
-      ORDER BY "id" FOR UPDATE`;
-    const updates = rows.flatMap((row) => {
-      const next = change({ current: row.current, max: row.max });
-      return next ? [{ id: row.id, current: next.current }] : [];
-    });
-    if (updates.length === 0) return [];
-    const values = Prisma.join(
-      updates.map(({ id, current }) => Prisma.sql`(${id}::uuid, ${current}::int)`),
-    );
-    await tx.$executeRaw`
-      UPDATE "arena_tokens" t SET ${Prisma.raw(`"${columns.current}"`)} = v."current", "updatedAt" = ${new Date()}
-      FROM (VALUES ${values}) AS v("id", "current")
-      WHERE t."id" = v."id"`;
-    const changed = updates.map((update) => update.id);
-    return changed;
-  });
-};
-
 export const arenaTokenModels: IArenaTokenModels = {
   listStatuses,
-  changeNpcResource,
   listByScene,
   findById,
   findManyByIds,
+  listByCharacter,
   moveMany,
   create,
   copyMany,

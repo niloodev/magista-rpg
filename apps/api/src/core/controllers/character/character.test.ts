@@ -1,6 +1,7 @@
 import { createEmptySheet, type ICharacter, type ICharacterSummary } from "@magista/shared";
 import { describe, expect, it, vi } from "vitest";
 
+import type { IArenaTurnModels } from "@/core/models/arenaTurn";
 import type { ICharacterModels } from "@/core/models/character";
 
 import { createCharacterController } from "./character";
@@ -87,7 +88,6 @@ function buildController(
       .mockImplementation(async ({ name, folderId }) => ({ ...summary, name, folderId })),
     rename: vi.fn().mockImplementation(async (_id, name) => ({ ...summary, name })),
     remove: vi.fn().mockResolvedValue(undefined),
-    changeResource: vi.fn().mockResolvedValue([]),
     setAccess: vi.fn().mockImplementation(async (_id, accountIds) => ({
       character: { ...summary, accountIds },
       previousAccountIds: ["owner"],
@@ -134,6 +134,21 @@ function buildController(
       ),
   };
   const accounts = { countPlayersByIds: vi.fn().mockResolvedValue(extra.players ?? 1) };
+  const tokens = {
+    listByCharacter: vi.fn().mockResolvedValue([{ id: "hero-token", sceneId: "scene" }]),
+  };
+  const turns = {
+    findOrder: vi.fn().mockResolvedValue({
+      sceneId: "scene",
+      round: 1,
+      currentTokenId: "hero-token",
+      entries: [
+        { tokenId: "hero-token", initiative: 15 },
+        { tokenId: "wolf-token", initiative: 9 },
+      ],
+    }),
+    change: vi.fn<IArenaTurnModels["change"]>().mockResolvedValue(null),
+  };
   const images = {
     sizeOf: vi.fn((body: Buffer) =>
       body.toString() === "huge" ? { width: 9000, height: 10 } : { width: 100, height: 100 },
@@ -155,7 +170,16 @@ function buildController(
   return {
     images,
     assets,
-    controller: createCharacterController({ characters, folders, accounts, images, assets }),
+    controller: createCharacterController({
+      characters,
+      folders,
+      accounts,
+      tokens,
+      turns,
+      images,
+      assets,
+    }),
+    turns,
     characters,
     folders,
     accounts,
@@ -367,6 +391,17 @@ describe("character controller", () => {
       payload: { id: CHARACTER_ID, previousAccountIds: ["owner"] },
     });
     expect(characters.remove).toHaveBeenCalledWith(CHARACTER_ID);
+  });
+
+  it("passes the turn on before deleting the character that holds it", async () => {
+    const { controller, characters, turns } = buildController();
+    await controller.deleteCharacter(gm, CHARACTER_ID);
+    const [sceneId, apply] = turns.change.mock.calls[0] ?? [];
+    expect(sceneId).toBe("scene");
+    expect(apply?.(await turns.findOrder())).toMatchObject({ currentTokenId: "wolf-token" });
+    expect(turns.change.mock.invocationCallOrder[0]).toBeLessThan(
+      vi.mocked(characters.remove).mock.invocationCallOrder[0] ?? 0,
+    );
   });
 
   it("removes the stored images (including legacy keys) together with the character", async () => {

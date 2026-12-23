@@ -22,9 +22,12 @@ function build(characterExists = true) {
     list: vi.fn().mockResolvedValue(tree),
     findById: vi.fn().mockImplementation(async (id) => tree.find((f) => f.id === id) ?? null),
     create: vi.fn().mockImplementation(async (input) => ({ id: "new", position: 2, ...input })),
-    rename: vi.fn().mockImplementation(async (id, name) => ({ ...tree[0], id, name })),
-    remove: vi.fn().mockResolvedValue(undefined),
-    moveFolder: vi.fn().mockResolvedValue(undefined),
+    rename: vi.fn().mockImplementation(async (id, name) => {
+      const found = tree.find((folder) => folder.id === id);
+      return found ? { ...found, name } : null;
+    }),
+    remove: vi.fn().mockImplementation(async (id) => tree.some((folder) => folder.id === id)),
+    moveFolder: vi.fn().mockResolvedValue(true),
     moveCharacter: vi.fn().mockResolvedValue(undefined),
   };
   const characters = { exists: vi.fn().mockResolvedValue(characterExists) };
@@ -73,6 +76,14 @@ describe("library controller", () => {
     expect(folders.moveFolder).toHaveBeenCalledWith(CHILD, ROOT_B, 3);
   });
 
+  it("refuses a move that became a cycle meanwhile", async () => {
+    const { controller, folders } = build();
+    vi.mocked(folders.moveFolder).mockResolvedValue(false);
+    expect(
+      await controller.moveItem(gm, { kind: "folder", id: CHILD, parentId: ROOT_B, index: 0 }),
+    ).toEqual({ error: libraryErrors.cycle });
+  });
+
   it("moves characters into folders and back to the root", async () => {
     const { controller, folders } = build();
     await controller.moveItem(gm, { kind: "character", id: CHARACTER, parentId: CHILD, index: 0 });
@@ -98,6 +109,9 @@ describe("library controller", () => {
     });
     expect(await controller.renameFolder(gm, ROOT_B, { name: "Mortos" })).toMatchObject({
       payload: { name: "Mortos" },
+    });
+    expect(await controller.renameFolder(gm, CHARACTER, { name: "Mortos" })).toEqual({
+      error: libraryErrors.folderNotFound,
     });
   });
 });

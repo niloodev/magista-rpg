@@ -17,12 +17,14 @@ import {
 } from "@magista/shared";
 
 import { accountModels } from "@/core/models/account";
+import { arenaTokenModels } from "@/core/models/arenaToken";
+import { arenaTurnModels } from "@/core/models/arenaTurn";
 import { characterModels } from "@/core/models/character";
 import { folderModels } from "@/core/models/folder";
 import { imageAssets } from "@/core/controllers/mediaAsset";
 import { characterImages, MEDIA_MAX_BYTES } from "@/core/services/media";
 
-import { canAccessCharacter } from "../controllers.utils";
+import { canAccessCharacter, passTurnsOf } from "../controllers.utils";
 import { CHARACTER_IMAGE_NAMES } from "./character.constants";
 import { touchesGmOnlyFields } from "./character.utils";
 import { characterErrors } from "./character.errors";
@@ -37,6 +39,8 @@ export function createCharacterController({
   characters,
   folders,
   accounts,
+  tokens,
+  turns,
   images,
   assets,
 }: ICharacterControllerDeps): ICharacterController {
@@ -141,6 +145,7 @@ export function createCharacterController({
       if (!(await characters.exists(id))) return { error: characterErrors.notFound };
       const previousAccountIds = await characters.listAccountIds(id);
       const keys = await characters.findImageKeys(id);
+      await passTurnsOf(turns, await tokens.listByCharacter(id));
       await characters.remove(id);
       const cleanup = [
         ...new Set([keys?.avatarKey ?? null, keys?.artKey ?? null, keys?.figureKey ?? null]),
@@ -306,6 +311,8 @@ export const characterController = createCharacterController({
   characters: characterModels,
   folders: folderModels,
   accounts: accountModels,
+  tokens: arenaTokenModels,
+  turns: arenaTurnModels,
   images: characterImages,
   assets: imageAssets,
 });

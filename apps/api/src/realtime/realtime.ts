@@ -326,12 +326,13 @@ export function forgetCharacterStatus(characterId: string): void {
 /**
  * Sends the new health and sanity of saved characters to the accounts that see them only through a token
  * permission on the live scene (the GM and the accounts with access already got `character:updated`), with one
- * query for all of them. Saves that do not change the resources send nothing; a failed lookup is retried on the
- * next save.
+ * query for all of them. Saves that do not change the resources send nothing; after a failed lookup the
+ * next save sends them again, even without a new change.
  */
 async function broadcastCharacterStatuses(characters: ICharacter[]): Promise<void> {
+  const keyOf = (character: ICharacter) => JSON.stringify(character.sheet.resources);
   const changed = characters.filter((character) => {
-    const key = JSON.stringify(character.sheet.resources);
+    const key = keyOf(character);
     if (sentCharacterResources.get(character.id) === key) return false;
     sentCharacterResources.set(character.id, key);
     return true;
@@ -340,6 +341,13 @@ async function broadcastCharacterStatuses(characters: ICharacter[]): Promise<voi
   const deliveries = await arenaController.characterStatusDeliveries(
     changed.map((character) => character.id),
   );
+  if (!deliveries) {
+    for (const character of changed) {
+      if (sentCharacterResources.get(character.id) === keyOf(character))
+        sentCharacterResources.delete(character.id);
+    }
+    return;
+  }
   for (const delivery of deliveries) {
     const rooms = delivery.public ? [TABLE_ROOM] : delivery.accountIds.map(accountRoom);
     io?.to(rooms)

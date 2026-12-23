@@ -7,6 +7,8 @@ import type {
 } from "@magista/shared";
 
 import type { IAccountModels } from "@/core/models/account";
+import type { IArenaTokenModels } from "@/core/models/arenaToken";
+import type { IArenaTurnModels } from "@/core/models/arenaTurn";
 import type { ICharacterModels } from "@/core/models/character";
 import type { IFolderModels } from "@/core/models/folder";
 import type { IImageAssets } from "@/core/controllers/mediaAsset";
@@ -19,6 +21,8 @@ export interface ICharacterControllerDeps {
   characters: ICharacterModels;
   folders: Pick<IFolderModels, "findById">;
   accounts: Pick<IAccountModels, "countPlayersByIds">;
+  tokens: Pick<IArenaTokenModels, "listByCharacter">;
+  turns: Pick<IArenaTurnModels, "findOrder" | "change">;
   images: ICharacterImageStore;
   assets: Pick<IImageAssets, "ingest" | "link" | "release">;
 }

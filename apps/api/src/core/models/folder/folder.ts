@@ -1,10 +1,10 @@
-import { insertAt } from "@magista/shared";
+import { insertAt, isSameOrDescendant } from "@magista/shared";
 
 import { getDatabase } from "@/core/services/database";
 import type { Prisma } from "@/generated/prisma/client";
 
 import type { IFolderModels } from "./folder.types";
-import { toFolder } from "./folder.utils";
+import { toFolder, toFolderLink } from "./folder.utils";
 
 type Tx = Prisma.TransactionClient;
 
@@ -75,13 +75,17 @@ const create: IFolderModels["create"] = async ({ name, parentId }) => {
 };
 
 const rename: IFolderModels["rename"] = async (id, name) => {
-  const row = await getDatabase().characterFolder.update({ where: { id }, data: { name } });
-  return toFolder(row);
+  const { count } = await getDatabase().characterFolder.updateMany({
+    where: { id },
+    data: { name },
+  });
+  return count === 1 ? findById(id) : null;
 };
 
-const remove: IFolderModels["remove"] = async (id) => {
-  await getDatabase().$transaction(async (tx) => {
-    const folder = await tx.characterFolder.findUniqueOrThrow({ where: { id } });
+const remove: IFolderModels["remove"] = async (id) =>
+  getDatabase().$transaction(async (tx) => {
+    const folder = await tx.characterFolder.findUnique({ where: { id } });
+    if (!folder) return false;
     const parentId = folder.parentId;
     const movedFolders = await folderIdsIn(tx, id);
     const movedCharacters = await characterIdsIn(tx, id);
@@ -96,19 +100,23 @@ const remove: IFolderModels["remove"] = async (id) => {
     );
     await writeFolderOrder(tx, [...siblingFolders, ...movedFolders]);
     await writeCharacterOrder(tx, [...siblingCharacters, ...movedCharacters]);
+    return true;
   });
-};
 
-const moveFolder: IFolderModels["moveFolder"] = async (id, parentId, index) => {
-  await getDatabase().$transaction(async (tx) => {
-    const folder = await tx.characterFolder.findUniqueOrThrow({ where: { id } });
+const moveFolder: IFolderModels["moveFolder"] = async (id, parentId, index) =>
+  getDatabase().$transaction(async (tx) => {
+    const rows = await tx.$queryRaw<{ id: string; parentId: string | null }[]>`
+      SELECT "id", "parentId" FROM "character_folders" FOR UPDATE`;
+    if (parentId && isSameOrDescendant(rows.map(toFolderLink), parentId, id)) return false;
+    const folder = rows.find((row) => row.id === id);
+    if (!folder) return false;
     await tx.characterFolder.update({ where: { id }, data: { parentId } });
     if (folder.parentId !== parentId) {
       await writeFolderOrder(tx, await folderIdsIn(tx, folder.parentId));
     }
     await writeFolderOrder(tx, insertAt(await folderIdsIn(tx, parentId), id, index));
+    return true;
   });
-};
 
 const moveCharacter: IFolderModels["moveCharacter"] = async (id, folderId, index) => {
   await getDatabase().$transaction(async (tx) => {

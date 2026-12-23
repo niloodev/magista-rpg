@@ -15,6 +15,7 @@ import type {
   IArenaView,
 } from "@magista/shared";
 
+import type { IArenaResourceModels } from "@/core/models/arenaResource";
 import type { IArenaSceneModels } from "@/core/models/arenaScene";
 import type { IArenaSceneFolderModels } from "@/core/models/arenaSceneFolder";
 import type { IArenaTokenModels } from "@/core/models/arenaToken";
@@ -33,10 +34,8 @@ export interface IArenaControllerDeps {
   folders: IArenaSceneFolderModels;
   tokens: IArenaTokenModels;
   turns: Pick<IArenaTurnModels, "findOrder" | "change">;
-  characters: Pick<
-    ICharacterModels,
-    "exists" | "findSheetEffects" | "listAccessibleIds" | "changeResource"
-  >;
+  resources: IArenaResourceModels;
+  characters: Pick<ICharacterModels, "exists" | "findSheetEffects" | "listAccessibleIds">;
   accounts: Pick<IAccountModels, "countPlayersByIds">;
   images: IArenaImageStore;
   assets: Pick<IImageAssets, "ingest" | "link" | "release">;
@@ -174,7 +173,9 @@ export interface IArenaController {
   /** Who sees a character status only through token permissions on the live scene (null: nobody extra). */
   /**
    * Who sees each character status only through token permissions on the live scene, in one query; characters
-   * nobody extra sees are left out.
+   * nobody extra sees are left out. Null when the lookup failed, so the caller can try again later.
    */
-  characterStatusDeliveries: (characterIds: string[]) => Promise<IArenaCharacterStatusDelivery[]>;
+  characterStatusDeliveries: (
+    characterIds: string[],
+  ) => Promise<IArenaCharacterStatusDelivery[] | null>;
 }

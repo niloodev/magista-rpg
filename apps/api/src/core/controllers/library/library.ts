@@ -53,8 +53,9 @@ export function createLibraryController({
     const parsed = renameFolderInputSchema.safeParse(input);
     if (!parsed.success) return { error: libraryErrors.invalidName };
     try {
-      if (!(await folders.findById(id))) return { error: libraryErrors.folderNotFound };
-      return { message: "Pasta renomeada", payload: await folders.rename(id, parsed.data.name) };
+      const renamed = await folders.rename(id, parsed.data.name);
+      if (!renamed) return { error: libraryErrors.folderNotFound };
+      return { message: "Pasta renomeada", payload: renamed };
     } catch (error) {
       return failed("renameFolder", error);
     }
@@ -64,8 +65,7 @@ export function createLibraryController({
     if (viewer.role !== "GM") return { error: libraryErrors.gmOnly };
     if (!folderIdSchema.safeParse(id).success) return { error: libraryErrors.folderNotFound };
     try {
-      if (!(await folders.findById(id))) return { error: libraryErrors.folderNotFound };
-      await folders.remove(id);
+      if (!(await folders.remove(id))) return { error: libraryErrors.folderNotFound };
       return { message: "Pasta excluída", payload: { id } };
     } catch (error) {
       return failed("deleteFolder", error);
@@ -84,7 +84,7 @@ export function createLibraryController({
       if (kind === "folder") {
         if (!all.some((folder) => folder.id === id)) return { error: libraryErrors.folderNotFound };
         if (isSameOrDescendant(all, parentId, id)) return { error: libraryErrors.cycle };
-        await folders.moveFolder(id, parentId, index);
+        if (!(await folders.moveFolder(id, parentId, index))) return { error: libraryErrors.cycle };
       } else {
         if (!(await characters.exists(id))) return { error: libraryErrors.characterNotFound };
         await folders.moveCharacter(id, parentId, index);

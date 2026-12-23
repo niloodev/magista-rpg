@@ -7,12 +7,13 @@ import {
   type IArenaScene,
   type IArenaToken,
   type IArenaTurnOrder,
-  type ArenaResourceKey,
+  type IArenaTokenStatus,
   type ICharacter,
   type ISheetEffects,
 } from "@magista/shared";
 import { describe, expect, it, vi } from "vitest";
 
+import type { IArenaResourceModels } from "@/core/models/arenaResource";
 import type { IArenaSceneModels } from "@/core/models/arenaScene";
 import type { IArenaSceneFolderModels } from "@/core/models/arenaSceneFolder";
 import type {
@@ -21,7 +22,6 @@ import type {
   IArenaTokenMove,
   IArenaTokenStatusRow,
   IUpdateArenaTokenRow,
-  ResourceChange,
 } from "@/core/models/arenaToken";
 import type { IArenaImageStore } from "@/core/services/media";
 
@@ -291,21 +291,12 @@ function build(
         )
         .map(statusRow);
     }),
-    changeNpcResource: vi.fn(
-      async (ids: string[], resource: ArenaResourceKey, change: ResourceChange) =>
-        ids.flatMap((id) => {
-          const own = npcStatus[id];
-          const next = own ? change(own[resource]) : null;
-          if (!own || !next) return [];
-          npcStatus[id] = { ...own, [resource]: next };
-          return [id];
-        }),
-    ),
     removeMany: vi.fn(async (ids: string[]) =>
       tokenList
         .filter((entry) => ids.includes(entry.id))
         .map(({ id, sceneId, hidden }) => ({ id, sceneId, hidden, imageKey: null })),
     ),
+    listByCharacter: vi.fn(async () => []),
     copyMany: vi.fn(async (sceneId: string, copies: { sourceId: string; x: number; y: number }[]) =>
       copies.flatMap(({ sourceId, x, y }, index) => {
         const source = tokenList.find((entry) => entry.id === sourceId);
@@ -364,15 +355,23 @@ function build(
       id === ANA ? { damage: { health: "ember" } } : null,
     ),
     listAccessibleIds: vi.fn(async (accountId) => access[accountId] ?? []),
-    changeResource: vi.fn(
-      async (ids: string[], resource: ArenaResourceKey, change: ResourceChange) =>
-        ids.flatMap((id) => {
-          const sheet = sheets[id];
-          const next = sheet ? change(sheet[resource]) : null;
-          if (!sheet || !next) return [];
-          sheets[id] = { ...sheet, [resource]: next };
-          return [{ id } as ICharacter];
-        }),
+  };
+  const resources: IArenaResourceModels = {
+    change: vi.fn<IArenaResourceModels["change"]>(
+      async ({ npcIds, characterIds }, resource, change) => {
+        const applyTo = (store: Record<string, IArenaTokenStatus>, ids: string[]) =>
+          ids.filter((id) => {
+            const own = store[id];
+            const next = own ? change(own[resource]) : null;
+            if (!own || !next) return false;
+            store[id] = { ...own, [resource]: next };
+            return true;
+          });
+        return {
+          npcIds: applyTo(npcStatus, npcIds),
+          characters: applyTo(sheets, characterIds).map((id) => ({ id }) as ICharacter),
+        };
+      },
     ),
   };
   const turns = {
@@ -394,6 +393,7 @@ function build(
     folders,
     tokens,
     turns,
+    resources,
     images,
     assets,
     characters,
@@ -1438,5 +1438,11 @@ describe("arena controller: apply change", () => {
       },
     ]);
     expect(await controller.characterStatusDeliveries([])).toEqual([]);
+  });
+
+  it("tells a failed status lookup apart from nobody to tell", async () => {
+    const { controller, tokens } = build();
+    vi.mocked(tokens.listStatuses).mockRejectedValue(new Error("down"));
+    expect(await controller.characterStatusDeliveries([BRUNO])).toBeNull();
   });
 });

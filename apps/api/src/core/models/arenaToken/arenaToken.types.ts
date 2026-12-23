@@ -1,9 +1,7 @@
 import type {
-  ArenaResourceKey,
   IArenaToken,
   IArenaTokenStatus,
   IArenaTokenStatusAccess,
-  ISheetResource,
   TokenStyle,
 } from "@magista/shared";
 
@@ -56,9 +54,6 @@ export type ArenaStatusQuery =
   | { ids: string[] }
   | { characterIds: string[]; sceneId: string };
 
-/** Computes the new value of a resource, or null to leave it as it is. */
-export type ResourceChange = (resource: ISheetResource) => ISheetResource | null;
-
 export interface IRemovedArenaToken {
   id: string;
   sceneId: string;
@@ -110,10 +105,6 @@ export interface IArenaTokenModels {
   ) => Promise<{ token: IArenaToken; previousKey: string | null } | null>;
   /** Status and status permissions of tokens (a character token reads only the resources of its sheet). */
   listStatuses: (query: ArenaStatusQuery) => Promise<IArenaTokenStatusRow[]>;
-  /** Changes one resource of NPC tokens under a row lock and returns the ids that changed. */
-  changeNpcResource: (
-    ids: string[],
-    resource: ArenaResourceKey,
-    change: ResourceChange,
-  ) => Promise<string[]>;
+  /** Tokens of a character in every scene (the ones that go away with the sheet). */
+  listByCharacter: (characterId: string) => Promise<Pick<IArenaToken, "id" | "sceneId">[]>;
 }

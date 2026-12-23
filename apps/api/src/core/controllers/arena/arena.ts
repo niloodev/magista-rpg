@@ -27,7 +27,6 @@ import {
   setActiveSceneInputSchema,
   updateArenaTokenInputSchema,
   updateArenaTokensInputSchema,
-  removeTurnEntries,
   visibleTurnOrder,
   encodeFogMask,
   contextImageName,
@@ -36,6 +35,7 @@ import {
   tokenForPlayers,
 } from "@magista/shared";
 
+import { arenaResourceModels } from "@/core/models/arenaResource";
 import { arenaSceneModels } from "@/core/models/arenaScene";
 import { arenaSceneFolderModels } from "@/core/models/arenaSceneFolder";
 import { arenaTokenModels } from "@/core/models/arenaToken";
@@ -49,6 +49,7 @@ import type { IArenaToken } from "@magista/shared";
 import type { IUpdateArenaTokenRow } from "@/core/models/arenaToken";
 
 import type { IViewer } from "../controllers.types";
+import { passTurnsOf } from "../controllers.utils";
 import { arenaErrors } from "./arena.errors";
 import type {
   IArenaController,
@@ -74,6 +75,7 @@ export function createArenaController({
   folders,
   tokens,
   turns,
+  resources,
   characters,
   accounts,
   images,
@@ -130,22 +132,6 @@ export function createArenaController({
     const visible = found.filter((token) => token.sceneId === activeSceneId && !token.hidden);
     const allowed = visible.filter((token) => canControlToken(viewer, token, accessible));
     return { allowed, forbidden: visible.length > allowed.length, activeSceneId };
-  };
-
-  /**
-   * Passes the turn on before tokens are removed, when one of them holds it (their entries go with them).
-   */
-  const passTurnsOf = async (removing: Pick<IArenaToken, "id" | "sceneId">[]) => {
-    for (const sceneId of new Set(removing.map((token) => token.sceneId))) {
-      const ids = removing.filter((token) => token.sceneId === sceneId).map((token) => token.id);
-      const current = (await turns.findOrder(sceneId))?.currentTokenId ?? null;
-      if (current === null || !ids.includes(current)) continue;
-      await turns.change(sceneId, (order) =>
-        order.currentTokenId !== null && ids.includes(order.currentTokenId)
-          ? { ...order, ...removeTurnEntries(order, ids) }
-          : null,
-      );
-    }
   };
 
   const validViewers = async (patches: IUpdateArenaTokenRow[]) => {
@@ -634,7 +620,7 @@ export function createArenaController({
         if (auth.allowed.length !== parsed.data.ids.length)
           return { error: arenaErrors.tokenNotFound };
       }
-      await passTurnsOf(await tokens.findManyByIds(parsed.data.ids));
+      await passTurnsOf(turns, await tokens.findManyByIds(parsed.data.ids));
       const removed = await tokens.removeMany(parsed.data.ids);
       if (removed.length === 0) return { error: arenaErrors.tokenNotFound };
       for (const { id } of removed) await cleanup(images.removeToken(id));
@@ -659,7 +645,7 @@ export function createArenaController({
         if (auth.forbidden) return { error: arenaErrors.forbidden };
         if (auth.allowed.length === 0) return { error: arenaErrors.tokenNotFound };
       }
-      await passTurnsOf(await tokens.findManyByIds([id]));
+      await passTurnsOf(turns, await tokens.findManyByIds([id]));
       const removed = await tokens.remove(id);
       if (!removed) return { error: arenaErrors.tokenNotFound };
       await cleanup(images.removeToken(id));
@@ -832,8 +818,9 @@ export function createArenaController({
       const characterIds = [
         ...new Set(visible.flatMap((token) => (token.characterId ? [token.characterId] : []))),
       ];
-      const changedNpcIds = new Set(await tokens.changeNpcResource(npcIds, resource, change));
-      const changedCharacters = await characters.changeResource(characterIds, resource, change);
+      const changed = await resources.change({ npcIds, characterIds }, resource, change);
+      const changedNpcIds = new Set(changed.npcIds);
+      const changedCharacters = changed.characters;
       const changedCharacterIds = new Set(changedCharacters.map((character) => character.id));
       const applied = visible.filter((token) =>
         token.characterId
@@ -897,7 +884,7 @@ export function createArenaController({
       });
     } catch (error) {
       console.error("characterStatusDeliveries failed:", error);
-      return [];
+      return null;
     }
   };
 
@@ -937,6 +924,7 @@ export const arenaController = createArenaController({
   folders: arenaSceneFolderModels,
   tokens: arenaTokenModels,
   turns: arenaTurnModels,
+  resources: arenaResourceModels,
   characters: characterModels,
   accounts: accountModels,
   images: arenaImages,

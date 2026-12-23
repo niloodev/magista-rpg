@@ -189,4 +189,45 @@ test.describe("arena: ordem de turnos", () => {
     await expect.poll(() => valueOf(npcId), { timeout: 8000 }).not.toBeNull();
     await expect(feedCard("Goblin")).toHaveCount(0);
   });
+
+  test("excluir a ficha que está com a vez passa a vez para o próximo", async ({ page }) => {
+    const name = `E2E Turno ${Date.now().toString(36)}`;
+    const sheet = await payloadOf<{ id: string }>(await gm.post("/characters", { data: { name } }));
+    try {
+      const { token } = await payloadOf<{ token: { id: string } }>(
+        await gm.post(`/arena/scenes/${sceneId}/tokens`, {
+          data: { characterId: sheet.id, x: 450, y: 450 },
+        }),
+      );
+      await loginAs(page, GM);
+      await openArena(page);
+      const turns = await openTurns(page);
+      await page.getByRole("application", { name: /Mapa da cena/ }).focus();
+      await page.keyboard.press("Control+a");
+      await (await openTokenMenu(page)).getByRole("menuitem", { name: "Rolar iniciativa" }).click();
+      await expect
+        .poll(async () => (await orderOf(gm))?.entries.map((entry) => entry.tokenId), {
+          timeout: 8000,
+        })
+        .toContain(token.id);
+      await expect(turns.getByText(/: rolando/)).toHaveCount(0, { timeout: 8000 });
+      await turns.getByRole("button", { name: "Começar" }).click();
+      await expect(turns.locator('[aria-current="step"]')).toHaveCount(1);
+      if ((await orderOf(gm))?.currentTokenId !== token.id) {
+        await turns.getByRole("button", { name: `Ações de ${name} na ordem` }).click();
+        await page.getByRole("menuitem", { name: `Passar a vez para ${name}` }).click();
+      }
+      await expect.poll(async () => (await orderOf(gm))?.currentTokenId).toBe(token.id);
+
+      const { entries } = (await orderOf(gm)) ?? { entries: [] };
+      const index = entries.findIndex((entry) => entry.tokenId === token.id);
+      const next = entries[(index + 1) % entries.length]?.tokenId;
+      await payloadOf(await gm.delete(`/characters/${sheet.id}`));
+      expect((await orderOf(gm))?.currentTokenId).toBe(next);
+      await expect(turns.getByRole("listitem")).toHaveCount(2);
+      await expect(turns.locator('[aria-current="step"]')).toHaveCount(1);
+    } finally {
+      await gm.delete(`/characters/${sheet.id}`);
+    }
+  });
 });
