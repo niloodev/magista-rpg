@@ -24,7 +24,7 @@ Formato: rota: quem pode usar. Controller.
 - `POST /auth/password/forgot`: todos; corpo `{ email }`, sempre a mesma resposta (503 só quando o envio está desligado); 5 pedidos por e-mail e 60 por IP a cada 15 min. Controller: `accountEmail.requestPasswordReset`
 - `POST /auth/password/reset`: todos; corpo `{ token, newPassword }` (30 min, uso único); revoga todas as sessões e sockets da conta. Controller: `accountEmail.resetPassword`. As duas rotas que usam um link dividem um limite de 300 por IP a cada 15 min
 - `GET /characters` · `GET /characters/:id`: Mestre: todas · Jogador: as liberadas para a conta (`character_access`). Controller: `character.listCharacters` · `getCharacter`
-- `PUT /characters/:id/sheet`: com acesso ou Mestre; corpo `{ sheet, baseUpdatedAt }` (409 se outro salvou antes); jogador não muda classe, nível nem máximos nem passa do máximo. Controller: `character.updateSheet`
+- `PUT /characters/:id/sheet`: com acesso ou Mestre; corpo `{ sheet, baseUpdatedAt }` (409 se outro salvou antes); jogador não muda classe, nível nem máximos nem sobe Vida ou Sanidade acima do máximo (o que já estava acima pode ficar ou baixar). Controller: `character.updateSheet`
 - `POST /characters` · `PATCH /characters/:id` · `DELETE /characters/:id`: só Mestre (criar em branco numa pasta, renomear, excluir). Controller: `character.createCharacter` · `renameCharacter` · `deleteCharacter`
 - `PUT /characters/:id/access`: só Mestre; corpo `{ accountIds }` (só contas `PLAYER`). Controller: `character.setAccess`
 - `PUT /characters/:id/features`: só Mestre; corpo `{ features }` (chaves de `SPECIAL_FEATURES`, sem repetir). Controller: `character.setFeatures`

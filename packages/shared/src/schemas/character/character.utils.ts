@@ -38,9 +38,6 @@ export function migrateSheet(raw: unknown, version: number): ICharacterSheet {
 }
 
 /**
- * True when a current value goes above its maximum (Vida or Sanidade).
- */
-/**
  * Reads one resource of a stored sheet's `resources` (any JSON), falling back to an empty one when it is missing
  * or malformed.
  */
@@ -50,11 +47,16 @@ export function sheetResourceOf(resources: unknown, key: "health" | "sanity"): I
   return parsed.success ? parsed.data : { current: null, max: null };
 }
 
-export function exceedsResourceMax(sheet: ICharacterSheet): boolean {
-  return [sheet.resources.health, sheet.resources.sanity].some(
-    (resource) =>
-      resource.max !== null && resource.current !== null && resource.current > resource.max,
-  );
+/**
+ * True when an edit raises Vida or Sanidade above the maximum. A value that was already above it (the GM lowered the
+ * maximum or went past it on purpose) may stay or go down, so the rest of the sheet can still be saved.
+ */
+export function raisesAboveMaximum(stored: ICharacterSheet, edited: ICharacterSheet): boolean {
+  return (["health", "sanity"] as const).some((key) => {
+    const { current, max } = edited.resources[key];
+    if (current === null || max === null || current <= max) return false;
+    return current > (stored.resources[key].current ?? 0);
+  });
 }
 
 /**

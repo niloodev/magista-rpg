@@ -4,8 +4,8 @@ import { characterSheetSchema } from "./character.schemas";
 import {
   characterPortrait,
   createEmptySheet,
-  exceedsResourceMax,
   mergeGmOnlyFields,
+  raisesAboveMaximum,
   sheetResourceOf,
 } from "./character.utils";
 
@@ -28,14 +28,26 @@ describe("character sheet schema", () => {
 });
 
 describe("resource limits and GM-only merge", () => {
-  it("detects current values above the maximum", () => {
+  it("detects edits that raise a current value above the maximum", () => {
+    const stored = createEmptySheet();
     const sheet = createEmptySheet();
     sheet.resources.health = { current: 10, max: 10 };
-    expect(exceedsResourceMax(sheet)).toBe(false);
+    expect(raisesAboveMaximum(stored, sheet)).toBe(false);
     sheet.resources.health.current = 11;
-    expect(exceedsResourceMax(sheet)).toBe(true);
+    expect(raisesAboveMaximum(stored, sheet)).toBe(true);
     sheet.resources.health.max = null;
-    expect(exceedsResourceMax(sheet)).toBe(false);
+    expect(raisesAboveMaximum(stored, sheet)).toBe(false);
+  });
+
+  it("accepts a value that was already above the maximum, as long as it does not grow", () => {
+    const stored = createEmptySheet();
+    stored.resources.sanity = { current: 25, max: 20 };
+    const sheet = structuredClone(stored);
+    expect(raisesAboveMaximum(stored, sheet)).toBe(false);
+    sheet.resources.sanity.current = 22;
+    expect(raisesAboveMaximum(stored, sheet)).toBe(false);
+    sheet.resources.sanity.current = 26;
+    expect(raisesAboveMaximum(stored, sheet)).toBe(true);
   });
 
   it("keeps local edits but takes level and maximums from the server", () => {

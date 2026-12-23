@@ -4,7 +4,7 @@ import {
   type CharacterImageKind,
   createCharacterInputSchema,
   createEmptySheet,
-  exceedsResourceMax,
+  raisesAboveMaximum,
   renameCharacterInputSchema,
   setCharacterAccessInputSchema,
   setFeaturesInputSchema,
@@ -95,7 +95,7 @@ export function createCharacterController({
       if (viewer.role !== "GM" && touchesGmOnlyFields(character.sheet, parsed.data.sheet)) {
         return { error: characterErrors.gmOnlyFields };
       }
-      if (viewer.role !== "GM" && exceedsResourceMax(parsed.data.sheet)) {
+      if (viewer.role !== "GM" && raisesAboveMaximum(character.sheet, parsed.data.sheet)) {
         return { error: characterErrors.aboveMaximum };
       }
       const saved = await characters.updateSheet(id, parsed.data.sheet, character.updatedAt);

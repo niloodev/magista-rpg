@@ -272,6 +272,22 @@ describe("character controller", () => {
     });
   });
 
+  it("keeps saving the player's sheet when a value was already above the maximum", async () => {
+    const stored = createEmptySheet();
+    stored.resources.health = { current: 25, max: 20 };
+    const { controller } = buildController({
+      findById: vi.fn().mockResolvedValue({ ...character, sheet: stored }),
+    });
+    const sheet = structuredClone(stored);
+    sheet.identity.alignmentNote = "nota";
+    expect(
+      await controller.updateSheet(owner, CHARACTER_ID, {
+        sheet,
+        baseUpdatedAt: character.updatedAt,
+      }),
+    ).toMatchObject({ payload: { sheet } });
+  });
+
   it("answers conflict (not forbidden) when the player's base is stale, before checking GM fields", async () => {
     const { controller, characters } = buildController();
     const sheet = createEmptySheet();
