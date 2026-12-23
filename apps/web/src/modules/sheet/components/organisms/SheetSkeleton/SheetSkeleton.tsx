@@ -21,8 +21,8 @@ import {
 /**
  * Full-page placeholder of the sheet, with the same layout as `SheetPage` on its first tab.
  */
-export function SheetSkeleton({ gm = false, variant = "page", art: knownArt }: SheetSkeletonProps) {
-  const { art } = useSheetSkeleton(knownArt);
+export function SheetSkeleton({ gm = false, variant = "page", art, tagged }: SheetSkeletonProps) {
+  const known = useSheetSkeleton({ art, tagged });
   const panel = variant === "panel";
   const Root = panel ? "div" : "main";
   return (
@@ -51,7 +51,7 @@ export function SheetSkeleton({ gm = false, variant = "page", art: knownArt }: S
               </span>
             )}
           </div>
-          <SheetHeaderSkeleton gm={gm} art={art} />
+          <SheetHeaderSkeleton gm={gm} {...known} />
         </div>
         <div className="mx-auto max-w-[1440px]">
           <SheetSummarySkeleton />

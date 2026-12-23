@@ -23,6 +23,7 @@ import {
   parseArenaHint,
   helpGroups,
   onePanelOnNarrow,
+  patchSidebar,
   parseSidebarState,
   roundPoint,
   selectionSummary,
@@ -518,6 +519,29 @@ describe("onePanelOnNarrow", () => {
   it("keeps the one just opened on a narrow screen, the right one by default", () => {
     expect(onePanelOnNarrow(both, 1024)).toMatchObject({ open: true, rollsOpen: false });
     expect(onePanelOnNarrow(both, 1024, { rollsOpen: true })).toMatchObject({
+      open: false,
+      rollsOpen: true,
+    });
+  });
+});
+
+describe("patchSidebar", () => {
+  const both = { ...parseSidebarState(null), open: true, rollsOpen: true };
+
+  it("keeps both panels stored when a narrow screen only changes the tab", () => {
+    expect(patchSidebar(both, { tab: "journal" }, 1100)).toEqual({ ...both, tab: "journal" });
+  });
+
+  it("opens one closing the other, and closing one never opens the other", () => {
+    expect(patchSidebar(both, { rollsOpen: true }, 1100)).toMatchObject({
+      open: false,
+      rollsOpen: true,
+    });
+    expect(patchSidebar(both, { open: false }, 1100)).toMatchObject({
+      open: false,
+      rollsOpen: false,
+    });
+    expect(patchSidebar(both, { open: false }, 1440)).toMatchObject({
       open: false,
       rollsOpen: true,
     });

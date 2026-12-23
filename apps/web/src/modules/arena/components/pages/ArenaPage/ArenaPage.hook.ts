@@ -59,6 +59,7 @@ import {
   dockSideOf,
   fitPanels,
   onePanelOnNarrow,
+  patchSidebar,
   dockedTabsOf,
   sheetNameOf,
   tokenDisplayName,
@@ -198,7 +199,7 @@ export function useArenaPage() {
   const moveParty = world.moveParty;
 
   const updateSidebar = (patch: Partial<IArenaSidebarState>, persist = true) => {
-    const next = onePanelOnNarrow({ ...sidebar, ...patch }, viewportWidth, patch);
+    const next = patchSidebar(savedSidebar, patch, viewportWidth);
     setSidebar(next);
     if (persist) saveSidebarState(next);
   };

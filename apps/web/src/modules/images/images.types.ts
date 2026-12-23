@@ -23,7 +23,7 @@ export type ImageDialog =
   | { type: "deleteFolder"; folder: IFolder }
   | { type: "renameImage"; image: ILibraryImage }
   | { type: "moveImages"; images: ILibraryImage[] }
-  | { type: "deleteImage"; image: ILibraryImage };
+  | { type: "deleteImage"; image: ILibraryImage; error?: string };
 
 /** Places that use an image, loaded when it is selected or about to be deleted. */
 export type ImageUsagesState =

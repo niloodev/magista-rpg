@@ -62,7 +62,7 @@ export const SheetPage = memo(function SheetPage(props: SheetPageProps) {
     onReload,
     onCloseWindow,
     onDismissRollError,
-    skeletonArt,
+    skeleton,
   } = useSheetPage(props);
 
   if (status === "error" && panel) {
@@ -81,9 +81,11 @@ export const SheetPage = memo(function SheetPage(props: SheetPageProps) {
   if (status === "error") {
     return (
       <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-void-900 p-6">
-        <Text variant="h2" as="h1" role="alert">
-          {loadError}
-        </Text>
+        <div role="alert">
+          <Text variant="h2" as="h1">
+            {loadError}
+          </Text>
+        </div>
         <Button variant="primary" size="md" onClick={onReload}>
           {SHEET_RETRY_LABEL}
         </Button>
@@ -103,8 +105,7 @@ export const SheetPage = memo(function SheetPage(props: SheetPageProps) {
     );
   }
 
-  if (!character || !derived)
-    return <SheetSkeleton gm={isGm} variant={variant} art={skeletonArt} />;
+  if (!character || !derived) return <SheetSkeleton gm={isGm} variant={variant} {...skeleton} />;
 
   const section = { sheet: character.sheet, derived, onEdit, onRoll, onPing, pingedId, isGm };
   const isActive = (key: string) => activeTab === key;

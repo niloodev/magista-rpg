@@ -61,6 +61,7 @@ export function ImageLibraryDialogs({ actions, folders }: ImageLibraryDialogsPro
         <ImageDeleteDialog
           image={dialog.image}
           usages={usages}
+          error={dialog.error}
           onConfirm={confirmDelete}
           onCancel={close}
         />

@@ -121,6 +121,33 @@ test.describe("biblioteca de imagens", () => {
     await expect(details).toHaveCount(0);
   });
 
+  test("em tela estreita, dá para selecionar várias imagens e ver o erro ao excluir", async ({
+    page,
+  }) => {
+    const gm = await apiAs(GM);
+    const first = await uploadImage(gm, `${PREFIX} par um.png`);
+    const second = await uploadImage(gm, `${PREFIX} par dois.png`);
+    await gm.dispose();
+    await page.setViewportSize({ width: 800, height: 900 });
+    await openLibrary(page);
+    await page.getByRole("searchbox", { name: "Buscar imagem por nome" }).fill(`${PREFIX} par`);
+    const details = page.getByRole("dialog", { name: "Detalhes da imagem" });
+    const pick = (name: string) => page.getByRole("button", { name, exact: true });
+    await pick(first.name).click({ modifiers: ["ControlOrMeta"] });
+    await expect(details).toHaveCount(0);
+    await pick(second.name).click({ modifiers: ["ControlOrMeta"] });
+    const bar = page.getByRole("region", { name: "2 imagens selecionadas" });
+    await expect(bar.getByRole("button", { name: "Mover" })).toBeVisible();
+    await pick(first.name).click();
+    await page.route(/\/images\/[^/]+$/, (route) =>
+      route.request().method() === "DELETE" ? route.abort() : route.continue(),
+    );
+    await details.getByRole("button", { name: "Excluir" }).click();
+    const confirm = page.getByRole("dialog", { name: `Excluir ${first.name}?` });
+    await confirm.getByRole("button", { name: "Excluir" }).click();
+    await expect(confirm.getByRole("alert")).toBeVisible();
+  });
+
   test("o jogador não acessa a biblioteca", async ({ page }) => {
     await loginAs(page, PLAYER);
     await expect(page.getByRole("link", { name: "Imagens" })).toHaveCount(0);

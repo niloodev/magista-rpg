@@ -17,6 +17,7 @@ import {
   AUTOSAVE_DEBOUNCE_MS,
   PING_FEEDBACK_MS,
   SHEET_ART_HINT_KEY,
+  SHEET_TAGS_HINT_KEY,
   SHEET_TABS,
   SAVE_STATUS_LABELS,
 } from "@/modules/sheet/sheet.constants";
@@ -38,9 +39,9 @@ import type { SheetPageProps } from "./SheetPage.types";
 export function useSheetPage({ characterId, variant = "page" }: SheetPageProps) {
   const store = useAppStoreApi();
   const socket = useTableSocket();
-  const libraryArt = useApp((state) =>
+  const listed = useApp((state) =>
     variant === "panel"
-      ? state.library.characters.find((item) => item.id === characterId)?.artUrl
+      ? state.library.characters.find((item) => item.id === characterId)
       : undefined,
   );
   const sheetState = useApp((state) => {
@@ -122,6 +123,13 @@ export function useSheetPage({ characterId, variant = "page" }: SheetPageProps) 
   useEffect(() => {
     if (hasArt !== null && variant !== "panel") setHint(SHEET_ART_HINT_KEY, hasArt ? 1 : 0);
   }, [hasArt, setHint, variant]);
+
+  const hasTags = character ? character.features.length > 0 : null;
+
+  useEffect(() => {
+    if (hasTags !== null && variant !== "panel") setHint(SHEET_TAGS_HINT_KEY, hasTags ? 1 : 0);
+  }, [hasTags, setHint, variant]);
+
   const tabName = variant === "panel" ? undefined : character?.name;
   useEffect(() => {
     if (tabName) document.title = sheetTabTitle(tabName);
@@ -198,7 +206,7 @@ export function useSheetPage({ characterId, variant = "page" }: SheetPageProps) 
 
   return {
     panel,
-    skeletonArt: libraryArt === undefined ? undefined : Boolean(libraryArt),
+    skeleton: listed && { art: Boolean(listed.artUrl), tagged: listed.features.length > 0 },
     tabItems: panel ? SHEET_TABS.filter((item) => item.key !== "rolagens") : SHEET_TABS,
     tabsIdPrefix: panel ? `${SHEET_TABS_ID}-${characterId}` : SHEET_TABS_ID,
     status: sheetState.status === "idle" ? "loading" : sheetState.status,

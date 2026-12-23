@@ -1,7 +1,27 @@
 import { Button, Icon } from "@/shared/components/atoms";
 
 import { NOTICE_DISMISS_LABEL, NOTICE_TONES } from "./Notice.constants";
-import type { NoticeProps } from "./Notice.types";
+import type { NoticeProps, NoticeRegionProps } from "./Notice.types";
+
+/**
+ * A success notice in a live region that is always mounted (some screen readers only read what changes inside
+ * one) and an error as an alert. Takes no space while there is nothing to say.
+ */
+export function NoticeRegion({ notice, onDismiss }: NoticeRegionProps) {
+  const view = notice && (
+    <Notice tone={notice.tone} onDismiss={onDismiss}>
+      {notice.text}
+    </Notice>
+  );
+  return (
+    <>
+      {notice?.tone === "error" && view}
+      <div role="status" className="contents">
+        {notice?.tone === "success" && view}
+      </div>
+    </>
+  );
+}
 
 /** The answer to something the person just did, above the list it is about: what failed, or what worked. */
 export function Notice({ tone = "error", children, action, onDismiss }: NoticeProps) {

@@ -2,7 +2,7 @@
 
 import { IMAGE_TEXTS } from "@/modules/images/images.constants";
 import { Button, Icon } from "@/shared/components/atoms";
-import { Modal } from "@/shared/components/molecules";
+import { Modal, Notice } from "@/shared/components/molecules";
 
 import { ImageUsageList } from "../../molecules";
 import { useImageDeleteDialog } from "./ImageDeleteDialog.hook";
@@ -12,7 +12,13 @@ import type { ImageDeleteDialogProps } from "./ImageDeleteDialog.types";
  * Confirms deleting a library image. An image in use lists where (sheets, scenes, tokens) and cannot be
  * deleted until it is swapped there; the focus starts on Cancelar.
  */
-export function ImageDeleteDialog({ image, usages, onConfirm, onCancel }: ImageDeleteDialogProps) {
+export function ImageDeleteDialog({
+  image,
+  usages,
+  error,
+  onConfirm,
+  onCancel,
+}: ImageDeleteDialogProps) {
   const { inUse, canDelete, pending, confirm } = useImageDeleteDialog({
     image,
     usages,
@@ -44,6 +50,7 @@ export function ImageDeleteDialog({ image, usages, onConfirm, onCancel }: ImageD
       }
     >
       <div className="grid gap-4">
+        {error && <Notice>{error}</Notice>}
         <p className="font-sans text-[15px] leading-relaxed text-muted-strong">
           {inUse ? IMAGE_TEXTS.inUseBlocked : IMAGE_TEXTS.deleteImageMessage}
         </p>

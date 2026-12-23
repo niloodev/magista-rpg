@@ -89,7 +89,6 @@ export const JOURNAL_TEXTS = {
   backToTable: "Mesa",
   offline: "Sem conexão com a mesa. Tente de novo em instantes.",
   notFound: "Este documento não está mais disponível.",
-  dismiss: "Fechar aviso",
 } as const;
 
 export const JOURNAL_TREE_LABELS = {

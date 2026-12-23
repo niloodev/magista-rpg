@@ -6,7 +6,7 @@ import { LibraryRowsSkeleton } from "@/modules/library/components/molecules";
 import { LIBRARY_SIDEBAR_FRAME, LIBRARY_TITLES } from "@/modules/library/library.constants";
 import { folderSummary } from "@/modules/library/library.utils";
 import { Skeleton } from "@/shared/components/atoms";
-import { Notice, Panel, SectionHeader } from "@/shared/components/molecules";
+import { Notice, NoticeRegion, Panel, SectionHeader } from "@/shared/components/molecules";
 
 import { LibraryDialogs } from "../LibraryDialogs";
 import {
@@ -93,11 +93,7 @@ export const CharacterLibrary = memo(function CharacterLibrary({
           onNewCharacter={newCharacter}
           onAccounts={manageAccounts}
         />
-        {notice && (
-          <Notice tone={notice.tone} onDismiss={dismissNotice}>
-            {notice.text}
-          </Notice>
-        )}
+        <NoticeRegion notice={notice} onDismiss={dismissNotice} />
         {error && (
           <Notice action={{ label: LIBRARY_RETRY_LABEL, onSelect: () => void reload() }}>
             {error}

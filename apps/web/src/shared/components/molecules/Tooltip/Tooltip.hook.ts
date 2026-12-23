@@ -6,7 +6,7 @@ import type { ITooltipAnchor } from "./Tooltip.types";
 import { tooltipPosition } from "./Tooltip.utils";
 
 /**
- * Measures the rendered tooltip and places it next to its anchor, inside the viewport.
+ * Shows the tooltip in the top layer, measures it and places it next to its anchor, inside the viewport.
  */
 export function useTooltip(anchor: ITooltipAnchor | null) {
   const ref = useRef<HTMLDivElement>(null);
@@ -18,6 +18,7 @@ export function useTooltip(anchor: ITooltipAnchor | null) {
       setPosition(null);
       return;
     }
+    if (!element.matches(":popover-open")) element.showPopover();
     setPosition(
       tooltipPosition(
         anchor,

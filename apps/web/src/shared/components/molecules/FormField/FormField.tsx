@@ -7,7 +7,6 @@ import { describeField, fieldNoteIds } from "./FormField.utils";
  * Label, field and its hint or error. The field (the direct child with the same `id`) is described by them, so a
  * screen reader says why it is invalid every time the focus comes back.
  */
-
 export function FormField({
   id,
   label,

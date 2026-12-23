@@ -676,3 +676,17 @@ export function onePanelOnNarrow(
   if (viewportWidth >= ARENA_TWO_PANELS_MIN_WIDTH || !state.open || !state.rollsOpen) return state;
   return opened?.rollsOpen ? { ...state, open: false } : { ...state, rollsOpen: false };
 }
+
+/**
+ * The side panels to store after a change. Opening or closing one starts from what a narrow screen shows; any
+ * other change (tab, width) keeps both as stored, so they come back when the window grows.
+ */
+export function patchSidebar(
+  stored: IArenaSidebarState,
+  patch: Partial<IArenaSidebarState>,
+  viewportWidth: number,
+): IArenaSidebarState {
+  if (patch.open === undefined && patch.rollsOpen === undefined) return { ...stored, ...patch };
+  const shown = onePanelOnNarrow(stored, viewportWidth);
+  return onePanelOnNarrow({ ...shown, ...patch }, viewportWidth, patch);
+}

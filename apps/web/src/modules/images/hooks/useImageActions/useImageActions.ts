@@ -87,8 +87,7 @@ export function useImageActions({
     if (current?.type === "deleteImage") {
       const result = await deleteLibraryImage(current.image.id);
       if (isErrorResult(result)) {
-        setNotice(result.error);
-        setDialog(null);
+        setDialog({ ...current, error: result.error });
         return;
       }
       store.getState().removeLibraryImage(current.image.id);

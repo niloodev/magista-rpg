@@ -9,6 +9,7 @@ import {
   SHEET_ART_BUTTON_TEXT,
   SHEET_FACT_CLASSES,
   SHEET_HEADER_CLASSES,
+  SHEET_TAGS_ROW_CLASSES,
 } from "@/modules/sheet/sheet.constants";
 import { CharacterImagesDialog } from "@/modules/library/components";
 import { IdentityForm } from "@/modules/sheet/components/molecules";
@@ -76,7 +77,7 @@ export function SheetHeader(props: SheetHeaderProps) {
         <div className="flex items-start justify-between gap-3 @min-[45rem]:flex-wrap">
           <div className="min-w-0">
             {character.features.length > 0 && (
-              <div className="mb-2 flex min-h-6 flex-wrap items-center gap-x-4 gap-y-2">
+              <div className={SHEET_TAGS_ROW_CLASSES}>
                 <FeatureBadges features={character.features} />
               </div>
             )}

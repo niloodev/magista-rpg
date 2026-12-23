@@ -4,7 +4,7 @@ import type { NoticeTone } from "./Notice.types";
 
 export const NOTICE_TONES: Record<
   NoticeTone,
-  { icon: IconName; role: "alert" | "status"; className: string; iconClassName: string }
+  { icon: IconName; role?: "alert"; className: string; iconClassName: string }
 > = {
   error: {
     icon: "circle-x",
@@ -14,7 +14,6 @@ export const NOTICE_TONES: Record<
   },
   success: {
     icon: "check",
-    role: "status",
     className: "border-teal-500/40 border-l-teal-400 text-teal-200",
     iconClassName: "text-teal-400",
   },

@@ -1,13 +1,17 @@
 "use client";
 
-import { SHEET_ART_HINT_KEY } from "@/modules/sheet/sheet.constants";
+import { SHEET_ART_HINT_KEY, SHEET_TAGS_HINT_KEY } from "@/modules/sheet/sheet.constants";
 import { useSkeletonHint } from "@/modules/shell/providers";
 
+import type { SheetSkeletonProps } from "./SheetSkeleton.types";
+
 /**
- * Whether the last sheet opened on this device had full art (shows the "Ver arte completa" button);
- * defaults to yes, the common case for imported characters.
+ * What the header of the sheet will have: full art (the "Ver arte completa" button; yes by default, the common
+ * case for imported characters) and special tags (no by default). What is not known comes from the last sheet
+ * opened on this device.
  */
-export function useSheetSkeleton(known?: boolean) {
-  const hinted = useSkeletonHint(SHEET_ART_HINT_KEY) !== 0;
-  return { art: known ?? hinted };
+export function useSheetSkeleton({ art, tagged }: Pick<SheetSkeletonProps, "art" | "tagged">) {
+  const artHint = useSkeletonHint(SHEET_ART_HINT_KEY) !== 0;
+  const tagsHint = useSkeletonHint(SHEET_TAGS_HINT_KEY) === 1;
+  return { art: art ?? artHint, tagged: tagged ?? tagsHint };
 }

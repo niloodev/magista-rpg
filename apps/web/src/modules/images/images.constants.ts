@@ -135,7 +135,6 @@ export const IMAGE_TEXTS = {
   pickedFromLibrary: (name: string) => `Da biblioteca: ${name}`,
   loadMore: "Carregando mais imagens",
   retry: "Tentar de novo",
-  notice: "Fechar aviso",
   tokenHint: "Arraste uma imagem para o mapa para criar um token avulso com ela.",
   noScene: "Abra uma cena para colocar imagens no mapa.",
   showMore: "Mostrar mais imagens",

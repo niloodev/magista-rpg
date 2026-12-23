@@ -25,6 +25,7 @@ export function ImageLibraryPage() {
     onSelect,
     imageMenu,
     current,
+    detailsOpen,
     selectionCount,
     moveSelection,
     clearSelection,
@@ -54,7 +55,7 @@ export function ImageLibraryPage() {
             folders={library.folders}
             actions={actions}
             onShowcase={openShowcase}
-            modalOpen={selectionCount === 1}
+            modalOpen={detailsOpen}
             onClose={clearSelection}
           />
         </div>

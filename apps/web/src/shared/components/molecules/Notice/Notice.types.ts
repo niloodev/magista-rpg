@@ -20,3 +20,8 @@ export interface NoticeProps {
   action?: INoticeAction;
   onDismiss?: () => void;
 }
+
+export interface NoticeRegionProps {
+  notice: INotice | null;
+  onDismiss: () => void;
+}

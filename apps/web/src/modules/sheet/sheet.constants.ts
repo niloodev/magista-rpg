@@ -67,6 +67,11 @@ export const OPENING_PIPS = 4;
 
 export const SHEET_ART_HINT_KEY = "a";
 
+export const SHEET_TAGS_HINT_KEY = "t";
+
+/** Row of special tags above the name, only on the sheets that have one. */
+export const SHEET_TAGS_ROW_CLASSES = "mb-2 flex min-h-6 flex-wrap items-center gap-x-4 gap-y-2";
+
 export const PING_FEEDBACK_MS = 2500;
 
 export const SHEET_MAIN_CLASSES: Record<SheetVariant, string> = {

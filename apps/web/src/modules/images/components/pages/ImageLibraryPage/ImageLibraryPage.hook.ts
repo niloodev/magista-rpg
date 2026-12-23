@@ -25,6 +25,7 @@ export function useImageLibraryPage() {
   const [linkedId] = useState(readLinkedImage);
   const [chosenFolder, setFolderId] = useState<string | null | undefined>(undefined);
   const [chosenIds, setSelectedIds] = useState<string[] | undefined>(undefined);
+  const [detailsWanted, setDetailsWanted] = useState(true);
   const [showcaseImage, setShowcaseImage] = useState<ILibraryImage | null>(null);
   const linked = useMemo(
     () => (linkedId ? (library.images.find((image) => image.id === linkedId) ?? null) : null),
@@ -49,6 +50,7 @@ export function useImageLibraryPage() {
 
   const onSelect = useCallback((image: ILibraryImage, event: MouseEvent<HTMLButtonElement>) => {
     const adding = event.ctrlKey || event.metaKey;
+    setDetailsWanted(!adding);
     setSelectedIds((current) => {
       const ids = current ?? [];
       if (!adding) return [image.id];
@@ -89,6 +91,7 @@ export function useImageLibraryPage() {
     onSelect,
     imageMenu,
     current: selected[selected.length - 1] ?? null,
+    detailsOpen: detailsWanted && selected.length === 1,
     selectionCount: selected.length,
     moveSelection: () => open({ type: "moveImages", images: selected }),
     clearSelection: () => setSelectedIds([]),

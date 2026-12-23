@@ -118,7 +118,7 @@ test.describe("ficha", () => {
     const { otherCharacterId } = e2eState();
     await loginAs(page, PLAYER);
     await page.goto(`/ficha/${otherCharacterId}`);
-    await expect(page.getByRole("heading", { level: 2 })).toHaveText(
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
       "Você não tem acesso a esta ficha.",
     );
   });

@@ -10,7 +10,7 @@ import {
 } from "@/modules/journal/journal.constants";
 import { FolderTree, TreeSearchResults } from "@/modules/library/components";
 import { Button, Icon, Input } from "@/shared/components/atoms";
-import { ConfirmDialog, Notice } from "@/shared/components/molecules";
+import { ConfirmDialog, NoticeRegion } from "@/shared/components/molecules";
 
 import { JournalTreeSkeleton } from "../../molecules";
 import { JournalAudienceDialog } from "../JournalAudienceDialog";
@@ -80,11 +80,7 @@ export const JournalTree = memo(function JournalTree(props: JournalTreeProps) {
         value={query}
         onChange={(event) => setQuery(event.target.value)}
       />
-      {notice && (
-        <Notice tone={notice.tone} onDismiss={dismissNotice}>
-          {notice.text}
-        </Notice>
-      )}
+      <NoticeRegion notice={notice} onDismiss={dismissNotice} />
       {(status === "idle" || status === "loading") && (
         <JournalTreeSkeleton rows={skeletonRows} gm={isGm} announce={false} />
       )}
