@@ -89,9 +89,11 @@ test.describe("telas de erro", () => {
     const sheetUrl = `${API_URL}/characters/${playerCharacterId}`;
     await page.route(sheetUrl, fail);
     await page.goto(`/ficha/${playerCharacterId}`);
+    const reload = page.getByRole("button", { name: "Tentar de novo" });
+    await expect(reload).toBeVisible();
     await expect(page.getByRole("link", { name: "Voltar para a mesa" })).toBeVisible();
     await page.unroute(sheetUrl, fail);
-    await page.getByRole("button", { name: "Tentar de novo" }).click();
+    await reload.click();
     await expect(page.locator("#sheet-tab-geral")).toBeVisible();
 
     const libraryUrl = `${API_URL}/library`;
