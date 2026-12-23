@@ -15,7 +15,7 @@ import {
 } from "@/modules/arena/arena.constants";
 import { ProfileDialog } from "@/modules/profile/components";
 import { Button, Icon } from "@/shared/components/atoms";
-import { ConfirmDialog } from "@/shared/components/molecules";
+import { ConfirmDialog, ErrorBoundary } from "@/shared/components/molecules";
 import { AssetLoadingScreen } from "@/shared/components/organisms";
 
 import {
@@ -223,32 +223,34 @@ export function ArenaPage() {
           docked={{ ...dockedLeft, render: renderDocked }}
         />
         {mapShown && (
-          <ArenaStage
-            className="absolute inset-0"
-            scene={stageScene}
-            tokens={renderTokens}
-            selectedTokenIds={selectedTokenIds}
-            turnTokenId={turnTokenId}
-            controlsRef={controlsRef}
-            label={stageLabel}
-            onSelect={onSelect}
-            onDrop={onDrop}
-            onBounds={onBounds}
-            onResize={onResize}
-            resizable={isGm && Boolean(scene)}
-            worldFog={worldFog}
-            fogAlpha={fogAlpha}
-            brush={brush}
-            onFogStroke={onFogStroke}
-            passages={!isGm}
-            insetRight={stageInsetRight}
-            insetLeft={stageInsetLeft}
-            onMapError={onMapError}
-            onTokenMenu={onTokenMenu}
-            onDropFiles={onDropFiles}
-            onDropCharacterId={onDropCharacterId}
-            onKeyDown={onStageKeyDown}
-          />
+          <ErrorBoundary>
+            <ArenaStage
+              className="absolute inset-0"
+              scene={stageScene}
+              tokens={renderTokens}
+              selectedTokenIds={selectedTokenIds}
+              turnTokenId={turnTokenId}
+              controlsRef={controlsRef}
+              label={stageLabel}
+              onSelect={onSelect}
+              onDrop={onDrop}
+              onBounds={onBounds}
+              onResize={onResize}
+              resizable={isGm && Boolean(scene)}
+              worldFog={worldFog}
+              fogAlpha={fogAlpha}
+              brush={brush}
+              onFogStroke={onFogStroke}
+              passages={!isGm}
+              insetRight={stageInsetRight}
+              insetLeft={stageInsetLeft}
+              onMapError={onMapError}
+              onTokenMenu={onTokenMenu}
+              onDropFiles={onDropFiles}
+              onDropCharacterId={onDropCharacterId}
+              onKeyDown={onStageKeyDown}
+            />
+          </ErrorBoundary>
         )}
         <div aria-hidden="true" className="arena-vignette pointer-events-none absolute inset-0" />
         <div className="pointer-events-none absolute inset-y-0" style={hudStyle}>

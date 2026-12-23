@@ -1,3 +1,5 @@
+import { ErrorBoundary } from "../ErrorBoundary";
+
 import type { TabPanelProps } from "./Tabs.types";
 import { tabIds } from "./Tabs.utils";
 
@@ -12,7 +14,7 @@ export function TabPanel({ idPrefix, tabKey, active, children, className }: TabP
       tabIndex={-1}
       className={className}
     >
-      {active && children}
+      {active && <ErrorBoundary>{children}</ErrorBoundary>}
     </div>
   );
 }

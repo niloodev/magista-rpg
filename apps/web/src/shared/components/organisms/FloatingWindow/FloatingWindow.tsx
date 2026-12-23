@@ -1,6 +1,7 @@
 "use client";
 
 import { Icon } from "@/shared/components/atoms";
+import { ErrorBoundary } from "@/shared/components/molecules";
 
 import { WINDOW_KEYS_HINT } from "./FloatingWindow.constants";
 import { useFloatingWindow } from "./FloatingWindow.hook";
@@ -71,7 +72,7 @@ export function FloatingWindow(props: FloatingWindowProps) {
         data-window-body=""
         className="min-h-0 flex-1 overflow-y-auto overscroll-contain focus-visible:outline-none"
       >
-        {children}
+        <ErrorBoundary>{children}</ErrorBoundary>
       </div>
       <span
         aria-hidden="true"

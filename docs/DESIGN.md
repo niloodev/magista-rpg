@@ -69,6 +69,11 @@ Regra obrigatória (`docs/RULES.md`, cobrada na revisão visual do usuário): to
 - **Estabilidade do componente real**: se algo do componente muda de tamanho durante o carregamento, o componente reserva o espaço (status da conexão com a largura do maior rótulo; lista do feed com `scrollbar-gutter: stable`).
 - **Garantia**: na revisão visual, segura-se a API (`holdApi` de `e2e/support/hold.ts` ou `page.route`) e compara-se o skeleton com a tela pronta (prints e `getBoundingClientRect()` das seções, em 390, 1024 e 1440px, Mestre e jogador). Não há teste e2e de medidas: o e2e fica nas funcionalidades. Ao mudar a moldura de um componente, atualize o skeleton dele junto.
 
+## Telas de erro
+
+- **Página que quebra**: `app/(table)/error.tsx` mostra o `RouteError` ("Tentar de novo" e "Ir para a mesa") sem derrubar a conexão nem os rascunhos de ficha, que ficam no layout; `global-error.tsx` cobre uma falha no layout raiz e `not-found.tsx` o endereço que não existe. As três usam o `PageNotice`, o mesmo do servidor fora do ar (`SessionGate`).
+- **Parte que quebra**: `ErrorBoundary` (molecule) já vem dentro do `FloatingWindow` e do `TabPanel` e em volta do mapa da Arena: só aquela janela, aba ou mapa vira o aviso "Esta parte não abriu", com "Tentar de novo". Janela ou painel novo que não use esses dois ganha o próprio `ErrorBoundary`.
+
 ## Design por conceito
 
 O visual de cada feature (ficha, Marca, biblioteca, imagens, Arena, turnos, Mapa Mundi, efeitos) fica no doc do conceito em `docs/concepts/` (índice no `CLAUDE.md`). Mapa Figma → código: `docs/reference/FIGMA.md`.
