@@ -5,7 +5,13 @@ import helmet from "helmet";
 
 import { getEnv } from "@/core/services/env";
 import { MEDIA_ROUTE } from "@/core/services/media";
-import { apiRateLimit, errorHandler, mediaRateLimit, notFoundHandler } from "@/middlewares";
+import {
+  apiRateLimit,
+  errorHandler,
+  mediaRateLimit,
+  notFoundHandler,
+  sameOrigin,
+} from "@/middlewares";
 import {
   accountRoutes,
   arenaRoutes,
@@ -28,6 +34,7 @@ export function createApp(): Express {
   app.set("trust proxy", getEnv().TRUST_PROXY);
   app.use(helmet({ crossOriginResourcePolicy: { policy: "same-site" } }));
   app.use(cors({ origin: getEnv().WEB_ORIGIN, credentials: true }));
+  app.use(sameOrigin(getEnv().WEB_ORIGIN));
   app.use("/health", healthRoutes);
   app.use(cookieParser());
   app.use(MEDIA_ROUTE, mediaRateLimit, mediaRoutes);

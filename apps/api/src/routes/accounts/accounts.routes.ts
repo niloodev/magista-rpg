@@ -23,7 +23,8 @@ accountRoutes.post("/", async (req, res: AuthedResponse) => {
 
 accountRoutes.post("/:id/password", async (req, res: AuthedResponse) => {
   res.setHeader("Cache-Control", "no-store");
-  const result = await accountController.resetPassword(viewerOf(res), req.params.id);
-  if (!isErrorResult(result)) disconnectAccount(req.params.id);
+  const accountId = req.params.id.toLowerCase();
+  const result = await accountController.resetPassword(viewerOf(res), accountId);
+  if (!isErrorResult(result)) disconnectAccount(accountId);
   sendResult(res, result, ACCOUNT_ERROR_STATUS);
 });

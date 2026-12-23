@@ -134,10 +134,18 @@ export function searchLeaves<L extends ITreeLeaf>(
   tree: ITreeData<L>,
   query: string,
 ): { leaf: L; path: string }[] {
+  const paths = new Map<string | null, string>();
+  const pathOf = (folderId: string | null): string => {
+    const known = paths.get(folderId);
+    if (known !== undefined) return known;
+    const path = folderPathLabel(tree.folders, folderId);
+    paths.set(folderId, path);
+    return path;
+  };
   return tree.leaves
     .filter((leaf) => matchesSearch(leaf.name, query))
     .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"))
-    .map((leaf) => ({ leaf, path: folderPathLabel(tree.folders, leaf.folderId) }));
+    .map((leaf) => ({ leaf, path: pathOf(leaf.folderId) }));
 }
 
 /**

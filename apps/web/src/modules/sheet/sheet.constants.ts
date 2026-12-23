@@ -77,7 +77,7 @@ export const SHEET_MAIN_CLASSES: Record<SheetVariant, string> = {
 
 /** Summary bar, stuck to the top. In a narrow sheet it has a fixed height, so the tab bar can stick right below it. */
 export const SHEET_SUMMARY_CLASSES =
-  "sticky top-0 z-30 -mx-4 h-16 border-b border-primary/30 bg-void-900/90 px-4 backdrop-blur-md @min-[45rem]:h-auto @min-[45rem]:py-3";
+  "sticky top-0 z-30 -mx-4 h-16 border-b border-primary/30 bg-void-900/95 px-4 @min-[45rem]:h-auto @min-[45rem]:bg-void-900/90 @min-[45rem]:backdrop-blur-md @min-[45rem]:py-3";
 
 export const SHEET_SUMMARY_ROW_CLASSES =
   "flex h-full items-center gap-x-5 gap-y-3 @min-[45rem]:h-auto @min-[45rem]:flex-wrap";

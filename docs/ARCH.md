@@ -27,7 +27,7 @@ realtime/            ENTRY Socket.IO: auth do handshake, handlers por domínio e
 core/controllers/    borda do domínio: valida (Zod do shared), chama models por interface, devolve envelope (exceção: mediaAsset é um orquestrador interno de model + service de mídia, sem envelope, usado pelos outros controllers e pela CLI via `@/core/controllers/mediaAsset`)
 core/models/         acesso a dados (Prisma) + mapeamento linha ↔ DTO (*.utils.ts); mediaAsset e mediaFolder são a biblioteca de imagens; accountToken guarda os links de uso único dos e-mails
 core/services/       infra: database (Prisma), auth (argon2/JWT), env (Zod), mail (SMTP com nodemailer e os textos dos e-mails), media (storage S3 local, SeaweedFS: mediaStorage + characterImages + arenaImages + assetFiles com optimizeMap e makeThumbnail, servido em /media), roll20 (conversão pura do export), dice (`serverRandomInt`, o dado do servidor das rolagens e da iniciativa)
-middlewares/         requireAuth (sessão + papel lidos do banco), rateLimit (login, senha, e-mails e API), errorHandler
+middlewares/         requireAuth (sessão + papel lidos do banco), rateLimit (login, senha, e-mails e API), sameOrigin (recusa alteração vinda de outro site), errorHandler
 ```
 
 Fluxo: `route → controller → model → services/database`. Routes e handlers nunca tocam Prisma.
