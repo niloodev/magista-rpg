@@ -1,4 +1,5 @@
 import {
+  ARENA_PLAYER_TOKENS_PER_SHEET,
   ARENA_MAP_MAX_BYTES,
   emptyFogMask,
   encodeFogMask,
@@ -457,6 +458,21 @@ describe("arena controller: view", () => {
     expect(await controller.getView(gm, MISSING)).toEqual({ error: arenaErrors.sceneNotFound });
   });
 
+  it("never sends players a name the GM hid", async () => {
+    const { controller, tokens } = build();
+    const list = await tokens.listByScene(LIVE, { includeHidden: false });
+    vi.mocked(tokens.listByScene).mockResolvedValue(
+      list.map((entry) => ({ ...entry, showName: entry.id !== T_WOLF })),
+    );
+    const nameOf = async (viewer: typeof gm | typeof alice) => {
+      const result = await controller.getView(viewer);
+      if ("error" in result) throw new Error(result.error);
+      return result.payload.tokens.find((entry) => entry.id === T_WOLF)?.name;
+    };
+    expect(await nameOf(alice)).toBe("Token");
+    expect(await nameOf(gm)).toBe(list.find((entry) => entry.id === T_WOLF)?.name);
+  });
+
   it("returns an empty view when no scene is live", async () => {
     const { controller } = build({ active: null });
     const result = await controller.getView(alice);
@@ -706,7 +722,11 @@ describe("arena controller: GM tools", () => {
       error: arenaErrors.characterNotFound,
     });
     await controller.createToken(gm, LIVE, { characterId: ANA, name: "Ignorado" });
-    expect(tokens.create).toHaveBeenLastCalledWith(LIVE, expect.objectContaining({ name: null }));
+    expect(tokens.create).toHaveBeenLastCalledWith(
+      LIVE,
+      expect.objectContaining({ name: null }),
+      undefined,
+    );
     const npc = await controller.createToken(gm, PREP, { name: "Lobo", hidden: true });
     expect(npc).toMatchObject({ payload: { audience: "gm" } });
   });
@@ -743,7 +763,12 @@ describe("arena controller: GM tools", () => {
     expect(tokens.create).toHaveBeenLastCalledWith(
       LIVE,
       expect.objectContaining({ characterId: ANA, hidden: false }),
+      ARENA_PLAYER_TOKENS_PER_SHEET,
     );
+    vi.mocked(tokens.create).mockResolvedValueOnce(null);
+    expect(await controller.createToken(alice, LIVE, { characterId: ANA })).toEqual({
+      error: arenaErrors.tooManyTokens,
+    });
   });
 
   it("lets a player remove only visible tokens they control on the live scene", async () => {
@@ -769,11 +794,13 @@ describe("arena controller: GM tools", () => {
     expect(tokens.create).toHaveBeenLastCalledWith(
       LIVE,
       expect.objectContaining({ tokenStyle: "portrait" }),
+      undefined,
     );
     await controller.createToken(gm, LIVE, { name: "Ogro", style: "figure" });
     expect(tokens.create).toHaveBeenLastCalledWith(
       LIVE,
       expect.objectContaining({ tokenStyle: "figure" }),
+      undefined,
     );
     await controller.updateToken(gm, T_WOLF, { style: "figure" });
     expect(tokens.updateMany).toHaveBeenLastCalledWith([
@@ -1180,7 +1207,11 @@ describe("arena controller: board size", () => {
     await controller.move(gm, { moves: [{ tokenId: T_WOLF, x: 5000, y: 120 }] });
     expect(tokens.moveMany).toHaveBeenCalledWith([{ tokenId: T_WOLF, x: 2000, y: 120 }], undefined);
     await controller.createToken(gm, LIVE, { name: "Lobo", x: 9000, y: 9000 });
-    expect(tokens.create).toHaveBeenCalledWith(LIVE, expect.objectContaining({ x: 2000, y: 1000 }));
+    expect(tokens.create).toHaveBeenCalledWith(
+      LIVE,
+      expect.objectContaining({ x: 2000, y: 1000 }),
+      undefined,
+    );
   });
 });
 

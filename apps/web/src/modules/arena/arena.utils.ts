@@ -4,6 +4,7 @@ import {
   type ArenaEffectStyle,
   type ArenaResourceKey,
   ARENA_EFFECT_STYLES,
+  ARENA_HIDDEN_NAME,
   ARENA_CHANGE_AMOUNT_MAX,
   ARENA_CHANGE_KINDS,
   ARENA_RESOURCE_KEYS,
@@ -28,7 +29,6 @@ import {
 import { toMediaUrl } from "@/core/services/http";
 import {
   ARENA_CHANGE_STORAGE_KEY,
-  ARENA_HIDDEN_NAME,
   ARENA_TRANSPARENT_ALPHA,
   ARENA_TRANSPARENT_EDGE_SHARE,
   ARENA_STATUS_TEXTS,

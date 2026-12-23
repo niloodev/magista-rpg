@@ -51,8 +51,15 @@ const moveMany: IArenaTokenModels["moveMany"] = async (moves, guard) => {
   return findManyByIds(moved.map((row) => row.id));
 };
 
-const create: IArenaTokenModels["create"] = async (sceneId, input) => {
+const create: IArenaTokenModels["create"] = async (sceneId, input, maxPerSheet) => {
   const row = await getDatabase().$transaction(async (tx) => {
+    if (maxPerSheet !== undefined && input.characterId) {
+      await tx.$queryRaw`SELECT 1 FROM "characters" WHERE "id" = ${input.characterId}::uuid FOR UPDATE`;
+      const placed = await tx.arenaToken.count({
+        where: { sceneId, characterId: input.characterId },
+      });
+      if (placed >= maxPerSheet) return null;
+    }
     const last = await tx.arenaToken.aggregate({ where: { sceneId }, _max: { position: true } });
     const character = input.characterId
       ? await tx.character.findUnique({
@@ -70,7 +77,7 @@ const create: IArenaTokenModels["create"] = async (sceneId, input) => {
       include: TOKEN_INCLUDE,
     });
   });
-  return toArenaToken(row);
+  return row ? toArenaToken(row) : null;
 };
 
 /**

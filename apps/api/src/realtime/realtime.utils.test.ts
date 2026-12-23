@@ -100,6 +100,15 @@ describe("token batches", () => {
     expect(batches.hiddenFromTable).toEqual([{ id: "b", sceneId: "s" }]);
   });
 
+  it("keeps a hidden name from the players, not from the GM", () => {
+    const hiddenName = { ...token("a"), name: "Espião", showName: false };
+    const batches = groupTokenChanges([
+      { token: hiddenName, audience: "table", previousAudience: "table" },
+    ]);
+    expect(batches.players[0]?.name).toBe("Token");
+    expect(batches.gm[0]?.name).toBe("Espião");
+  });
+
   it("groups removals by who could see each token", () => {
     const groups = groupTokenRemovals([
       { event: { id: "a", sceneId: "s" }, audience: "table" },

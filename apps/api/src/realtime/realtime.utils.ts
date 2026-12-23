@@ -1,4 +1,4 @@
-import { GM_ROOM, TABLE_ROOM } from "@magista/shared";
+import { GM_ROOM, TABLE_ROOM, tokenForPlayers } from "@magista/shared";
 import type {
   IArenaEffectEvent,
   IArenaStatusEvent,
@@ -231,7 +231,7 @@ export function groupTokenChanges(changes: IArenaTokenChange[]): IArenaTokenBatc
   const batches: IArenaTokenBatches = { players: [], gm: [], hiddenFromTable: [] };
   for (const { token, audience, previousAudience } of changes) {
     batches.gm.push(token);
-    if (audience === "table") batches.players.push(token);
+    if (audience === "table") batches.players.push(tokenForPlayers(token));
     if (audience === "gm" && previousAudience === "table")
       batches.hiddenFromTable.push({ id: token.id, sceneId: token.sceneId });
   }

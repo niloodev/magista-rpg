@@ -11,6 +11,9 @@ export * from "./arena.world";
 
 export const ARENA_NAME_MAX_LENGTH = 60;
 
+/** Tokens of one sheet a player may have in a scene (the GM has no such limit). */
+export const ARENA_PLAYER_TOKENS_PER_SHEET = 10;
+
 /** Message of the API when a scene does not exist (the web uses it to drop a preview of a deleted scene). */
 export const ARENA_SCENE_NOT_FOUND_MESSAGE = "Cena não encontrada.";
 

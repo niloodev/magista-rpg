@@ -1,4 +1,4 @@
-import { isErrorResult } from "@magista/shared";
+import { isErrorResult, tokenForPlayers } from "@magista/shared";
 import { Router } from "express";
 
 import { arenaController, arenaErrors } from "@/core/controllers/arena";
@@ -126,9 +126,21 @@ arenaRoutes.put("/world/live", async (req, res: AuthedResponse) => {
 });
 
 arenaRoutes.post("/scenes/:id/tokens", async (req, res: AuthedResponse) => {
-  const result = await arenaController.createToken(viewerOf(res), req.params.id ?? "", req.body);
-  const created = sendResult(res, result, ARENA_ERROR_STATUS, 201);
-  if (created) broadcastArenaToken(created);
+  const viewer = viewerOf(res);
+  const result = await arenaController.createToken(viewer, req.params.id ?? "", req.body);
+  if (isErrorResult(result)) {
+    sendResult(res, result, ARENA_ERROR_STATUS);
+    return;
+  }
+  const { token } = result.payload;
+  const seen = viewer.role === "GM" ? token : tokenForPlayers(token);
+  sendResult(
+    res,
+    { ...result, payload: { ...result.payload, token: seen } },
+    ARENA_ERROR_STATUS,
+    201,
+  );
+  broadcastArenaToken(result.payload);
 });
 
 arenaRoutes.post("/scenes/:id/tokens/copy", async (req, res: AuthedResponse) => {

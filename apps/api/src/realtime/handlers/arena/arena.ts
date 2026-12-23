@@ -1,4 +1,4 @@
-import { isErrorResult } from "@magista/shared";
+import { isErrorResult, tokenForPlayers } from "@magista/shared";
 
 import { arenaController } from "@/core/controllers/arena";
 
@@ -47,7 +47,10 @@ export function registerArenaHandlers(
     const { changes, refused } = result.payload;
     ack({
       message: result.message,
-      payload: { tokens: changes.map((change) => change.token), refused },
+      payload: {
+        tokens: changes.map(({ token }) => (role === "GM" ? token : tokenForPlayers(token))),
+        refused,
+      },
     });
     onMoved(changes);
   });

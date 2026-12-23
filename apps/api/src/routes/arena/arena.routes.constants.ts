@@ -8,6 +8,7 @@ export const ARENA_ERROR_STATUS: Record<ArenaError, number> = {
   [arenaErrors.tokenNotFound]: 404,
   [arenaErrors.characterNotFound]: 404,
   [arenaErrors.forbidden]: 403,
+  [arenaErrors.tooManyTokens]: 409,
   [arenaErrors.invalidName]: 400,
   [arenaErrors.invalidToken]: 400,
   [arenaErrors.invalidMove]: 400,

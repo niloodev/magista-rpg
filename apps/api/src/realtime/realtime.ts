@@ -13,6 +13,7 @@ import {
   type IArenaTurnEntry,
   type IMarkedShare,
   type IRollResult,
+  tokenForPlayers,
 } from "@magista/shared";
 import { Server } from "socket.io";
 
@@ -119,6 +120,7 @@ async function sendCurrentShare(socket: RealtimeSocket): Promise<void> {
 export function createRealtime(httpServer: HttpServer): RealtimeServer {
   const server: RealtimeServer = new Server(httpServer, {
     cors: { origin: getEnv().WEB_ORIGIN, credentials: true },
+    transports: ["websocket"],
     allowRequest: (req, callback) => callback(null, req.headers.origin === getEnv().WEB_ORIGIN),
   });
   server.use((socket, next) => {
@@ -506,7 +508,7 @@ export async function syncMarkedCharacter(characterId: string): Promise<void> {
 const arenaRoom = (audience: ArenaAudience) => (audience === "table" ? TABLE_ROOM : GM_ROOM);
 
 /**
- * Pushes a created or changed token to who may see it. A token that left the players' view (hidden) is removed
+ * Pushes a created or changed token to who may see it (players never get a name the GM hid). A token that left the players' view (hidden) is removed
  * from their tabs; GM sockets are also in the table room, so they are excluded from that removal.
  */
 export function broadcastArenaToken({
@@ -515,7 +517,9 @@ export function broadcastArenaToken({
   previousAudience,
   status,
 }: IArenaTokenChange): void {
-  io?.to(arenaRoom(audience)).emit("arena:token", token);
+  io?.to(GM_ROOM).emit("arena:token", token);
+  if (audience === "table")
+    io?.to(TABLE_ROOM).except(GM_ROOM).emit("arena:token", tokenForPlayers(token));
   if (audience === "gm" && previousAudience === "table") {
     io?.to(TABLE_ROOM)
       .except(GM_ROOM)

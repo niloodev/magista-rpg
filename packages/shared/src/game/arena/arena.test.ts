@@ -9,6 +9,7 @@ import {
   updateArenaTokenInputSchema,
 } from "../../schemas/arena";
 import {
+  ARENA_HIDDEN_NAME,
   autoEffectStyle,
   resolveAutoEffect,
   applyResourceChange,
@@ -19,6 +20,7 @@ import {
   hasResource,
   resolveBoard,
   scaleBoardPoint,
+  tokenForPlayers,
 } from "./arena";
 
 const ID = "6f1c0b2e-8a43-4c4e-9b8d-2f3a1c5d7e90";
@@ -257,5 +259,17 @@ describe("resolveAutoEffect", () => {
     expect(resolveAutoEffect("damage", "sanity", effects)).toBe("fissure");
     expect(resolveAutoEffect("heal", "health", effects)).toBe("ember");
     expect(resolveAutoEffect("heal", "sanity", null)).toBe("clarity");
+  });
+});
+
+describe("tokenForPlayers", () => {
+  it("replaces only the names the GM hid", () => {
+    const shown = { id: "a", name: "Ogro", showName: true };
+    expect(tokenForPlayers(shown)).toBe(shown);
+    expect(tokenForPlayers({ ...shown, showName: false })).toEqual({
+      id: "a",
+      name: ARENA_HIDDEN_NAME,
+      showName: false,
+    });
   });
 });

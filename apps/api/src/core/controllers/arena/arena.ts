@@ -1,4 +1,5 @@
 import {
+  ARENA_PLAYER_TOKENS_PER_SHEET,
   ARENA_MAP_MAX_BYTES,
   ARENA_MAP_MAX_PIXELS,
   ARENA_MAP_MAX_SIDE,
@@ -32,6 +33,7 @@ import {
   contextImageName,
   imageFitsUse,
   useImageInputSchema,
+  tokenForPlayers,
 } from "@magista/shared";
 
 import { arenaSceneModels } from "@/core/models/arenaScene";
@@ -243,7 +245,7 @@ export function createArenaController({
         payload: {
           activeSceneId: isGm ? live.sceneId : activeSceneId,
           scene: shownScene,
-          tokens: list,
+          tokens: isGm ? list : list.map(tokenForPlayers),
           controllableCharacterIds,
           statuses,
           turnOrder,
@@ -516,13 +518,18 @@ export function createArenaController({
       } else if (characterId && !(await characters.exists(characterId)))
         return { error: arenaErrors.characterNotFound };
       if (!gm) placement.hidden = false;
-      const token = await tokens.create(sceneId, {
-        characterId,
-        name: characterId ? null : (name ?? null),
-        tokenStyle: characterId ? "portrait" : style,
-        ...placement,
-        ...clampToMap(placement, scene),
-      });
+      const token = await tokens.create(
+        sceneId,
+        {
+          characterId,
+          name: characterId ? null : (name ?? null),
+          tokenStyle: characterId ? "portrait" : style,
+          ...placement,
+          ...clampToMap(placement, scene),
+        },
+        gm ? undefined : ARENA_PLAYER_TOKENS_PER_SHEET,
+      );
+      if (!token) return { error: arenaErrors.tooManyTokens };
       const activeSceneId = liveSceneId;
       const audience = tokenAudience(token, activeSceneId);
       const [row] = await tokens.listStatuses({ ids: [token.id] });

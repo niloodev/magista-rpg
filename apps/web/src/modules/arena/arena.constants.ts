@@ -103,9 +103,6 @@ export const ARENA_SELECTION_TEXTS = {
       : "Os tokens saem da cena para todos. As fichas continuam na biblioteca e podem voltar ao mapa depois.",
 } as const;
 
-/** What players read instead of the name of a token whose name the GM hid. */
-export const ARENA_HIDDEN_NAME = "Token";
-
 /** Right-click menu of a token (and of the empty map, to paste). */
 export const ARENA_TOKEN_MENU_TEXTS = {
   label: (target: string) => `Ações de ${target}`,

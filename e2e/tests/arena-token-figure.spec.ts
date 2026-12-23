@@ -122,6 +122,10 @@ test.describe("arena: token isométrico, menu do token, copiar e colar", () => {
     const menu = await openTokenMenu(page);
     await expect(menu).toHaveAccessibleName("Ações de Token");
     await expect(menu.getByRole("menuitem")).toHaveText(["Aplicar mudança"]);
+    const player = await apiAs(PLAYER);
+    const { tokens } = await readArena(player);
+    await player.dispose();
+    expect(tokens.map((token) => token.name)).toEqual(["Token"]);
   });
 
   test("o Mestre copia e cola tokens com Ctrl+C e Ctrl+V", async ({ page }) => {

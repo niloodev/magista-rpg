@@ -105,6 +105,16 @@ export function resolveAutoEffect(
   return effects?.[kind]?.[resource] ?? autoEffectStyle(kind, resource);
 }
 
+/** What players read in place of a token name the GM hid. */
+export const ARENA_HIDDEN_NAME = "Token";
+
+/**
+ * A token as sent to players: the name the GM hid never leaves the server.
+ */
+export function tokenForPlayers<T extends { name: string; showName: boolean }>(token: T): T {
+  return token.showName ? token : { ...token, name: ARENA_HIDDEN_NAME };
+}
+
 /**
  * Keeps a point inside the board (coordinates are world pixels of the board).
  */

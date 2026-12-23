@@ -237,14 +237,14 @@ export function useArenaPage() {
           const token = view?.tokens.find((entry) => entry.id === id);
           return {
             id,
-            name,
+            name: libraryCharacters.find((entry) => entry.id === token?.characterId)?.name ?? name,
             imageUrl: token?.imageThumbUrl ? toMediaUrl(token.imageThumbUrl) : imageUrl,
             style,
             tone,
             hidden,
           };
         }),
-    [renderTokens, isGm, view],
+    [renderTokens, isGm, view, libraryCharacters],
   );
 
   const sceneName = worldView ? WORLD_TEXTS.name : (view?.scene?.name ?? null);
